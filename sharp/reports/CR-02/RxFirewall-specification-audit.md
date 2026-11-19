@@ -105,3 +105,7 @@ The pre-existing little-endian ipv4_length helper remains unchanged; callers of 
 new getters explicitly request network-order fields. No executable/generated Rust,
 requirements, ports or layouts were edited. Full-model type-check passes. Generated
 Verus checks remain pending regeneration; they cannot validate this model revision yet.
+
+## Approval
+
+Developer (user), 2026-11-19: “I approve RX firewall contract updates”. Includes the named IPv4/UDP readability revision. CompGUMBOSpec(RxFirewall).AP1 is complete.

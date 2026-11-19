@@ -28,5 +28,11 @@ Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-19
 | CompGUMBOSpec(component=RxFirewall).2 | done | 2026-11-19 | Full installed model Well-formed; reports/CR-02/rx-contracts-tipe.log |
 | CompGUMBOSpec(component=RxFirewall).3 | done | 2026-11-19 | Catalog audit; generated oracle stale, demonstrations deferred to CompDev.3 |
 | CompGUMBOSpec(component=RxFirewall).4 | done | 2026-11-19 | RX-1..5 addressed; no open catalog findings; shared Tx regression pending |
-| CompGUMBOSpec(component=RxFirewall).AP1 | blocked | 2026-11-19 | Await contract sign-off; reports/CR-02/RxFirewall-specification-audit.md |
+| CompGUMBOSpec(component=RxFirewall).AP1 | done | 2026-11-19 | Developer: “I approve RX firewall contract updates”; includes readability revision |
 | CR-02 Rx specification readability | done | 2026-11-19 | Developer requested named IPv4/UDP getters, byte counts and predicates; direct substitution equivalence inspected; full model tipe passes; contract approval pending |
+| CompGUMBOSpec(component=RxFirewall) | done | 2026-11-19 | Contracts tipe-clean, audited and developer-approved |
+| CompGUMBOSpec(component=MavlinkFirewall).1 | done | 2026-11-19 | Mode gating, all-lane saturated count/status and first-trigger temporal monitor; protocol hooks require W2 refinement |
+| CompGUMBOSpec(component=MavlinkFirewall).2 | done | 2026-11-19 | Installed full model Well-formed; mavlink-contracts-tipe.log |
+| CompGUMBOSpec(component=MavlinkFirewall).3 | done | 2026-11-19 | Catalog audit; protocol/refinement and runtime evidence boundaries explicit |
+| CompGUMBOSpec(component=MavlinkFirewall).4 | done | 2026-11-19 | MV-1..3 addressed; 336-case counter sanity check; generated tests deferred |
+| CompGUMBOSpec(component=MavlinkFirewall).AP1 | blocked | 2026-11-19 | Await dispatch/state/monitor contract sign-off; MavlinkFirewall-specification-audit.md; W2 hook definitions still required |

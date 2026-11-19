@@ -407,63 +407,133 @@ package SW {
     attribute :>> Implementation_Language = Rust;
 
     language "GUMBO" /*{
+      state
+        rejected_count: Base_Types::Unsigned_16;
+
       functions
+        // LLR-6/7: exactly one complete v1/v2 frame in the bounded payload;
+        // pinned dialect metadata, CRC-extra, flags, lengths and signature bounds.
+        // Component-owned specification hook: definition and independent executable
+        // validation must be supplied and reviewed in W2; not a parser proof here.
         @spec def msg_is_wellformed(msg: MAVLinkUDPMessage_Impl): Base_Types::Boolean;
 
+        // HLR-19: COMMAND_INT/LONG command 42650, with bounded field reads.
         @spec def msg_is_mav_cmd_flash_bootloader(msg: MAVLinkUDPMessage_Impl): Base_Types::Boolean;
 
+        // HLR-32: v2 SECURE_COMMAND 11004, operation 7, with bounded field reads.
+        @spec def msg_is_secure_command_flash_bootloader(msg: MAVLinkUDPMessage_Impl): Base_Types::Boolean;
+
+        // LLR-5: check storage bounds here, without repeating Rx network policy.
+        def payload_fits_carrier(msg: MAVLinkUDPMessage_Impl): Base_Types::Boolean :=
+          size(msg.ethernet_frame) == 1600 and
+          msg.payload_offset <= 1600[u16] and
+          msg.payload_length <= 1600[u16] - msg.payload_offset;
+
         def msg_is_blacklisted(msg: MAVLinkUDPMessage_Impl): Base_Types::Boolean :=
-          msg_is_mav_cmd_flash_bootloader(msg);
+          msg_is_mav_cmd_flash_bootloader(msg) or msg_is_secure_command_flash_bootloader(msg);
+
+        def msg_is_allowed(msg: MAVLinkUDPMessage_Impl): Base_Types::Boolean :=
+          payload_fits_carrier(msg) and msg_is_wellformed(msg) and not msg_is_blacklisted(msg);
+
+        def rejection_limit(): Base_Types::Unsigned_16 := 20[u16];
+        def error_threshold(): Base_Types::Unsigned_16 := 5[u16];
+
+        def rejection_total(lane0: Base_Types::Boolean, lane1: Base_Types::Boolean,
+                            lane2: Base_Types::Boolean, lane3: Base_Types::Boolean): Base_Types::Unsigned_16 :=
+          (if lane0 ? 1[u16] else 0[u16]) + (if lane1 ? 1[u16] else 0[u16]) +
+          (if lane2 ? 1[u16] else 0[u16]) + (if lane3 ? 1[u16] else 0[u16]);
+
+        // Guard subtraction/addition: never overflow, including a corrupted high count.
+        def saturated_rejection_count(count: Base_Types::Unsigned_16,
+                                      increment: Base_Types::Unsigned_16): Base_Types::Unsigned_16 :=
+          if count >= rejection_limit() ? rejection_limit()
+          else if increment >= rejection_limit() - count ? rejection_limit()
+          else count + increment;
+
+      integration
+        guarantee llr_9_output0_allowed:
+          msg_is_allowed(Out0);
+        guarantee llr_9_output1_allowed:
+          msg_is_allowed(Out1);
+        guarantee llr_9_output2_allowed:
+          msg_is_allowed(Out2);
+        guarantee llr_9_output3_allowed:
+          msg_is_allowed(Out3);
+
+      initialize
+        modifies rejected_count;
+        guarantee llr_11_initial_count: rejected_count == 0[u16];
+        guarantee llr_11_initial_error_status: ErrorStatus == false;
+        guarantee hlr_21_initial_output0: NoSend(Out0);
+        guarantee hlr_21_initial_output1: NoSend(Out1);
+        guarantee hlr_21_initial_output2: NoSend(Out2);
+        guarantee hlr_21_initial_output3: NoSend(Out3);
 
       compute
-  
-        guarantee hlr_19_mav0_drop_mav_cmd_flash_bootloader "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6":
-          ((HasEvent(In0) and msg_is_wellformed(In0) and msg_is_mav_cmd_flash_bootloader(In0)) implies
-            (NoSend(Out0)));
-        guarantee hlr_20_mav0_drop_malformed_msg "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-          ((HasEvent(In0) and not msg_is_wellformed(In0)) implies
-            (NoSend(Out0)));
-        guarantee hlr_21_mav0_no_input "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-           (HasEvent(In0) | NoSend(Out0));
-        guarantee hlr_22_mav0_allow "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-           (HasEvent(In0) and msg_is_wellformed(In0) and not msg_is_blacklisted(In0)) implies
-             (HasEvent(Out0) and GumboLib::GUMBO__Library::mav_input_eq_output(In0, Out0));
+        modifies rejected_count;
+        // Inductive state assumption, established by initialize and preserved below.
+        // This does not exclude any input lane, packet or mode value.
+        assume hlr_31_count_pre_bound: rejected_count <= rejection_limit();
+        guarantee hlr_31_count_post_bound: rejected_count <= rejection_limit();
+        guarantee llr_13_count_monotonic: rejected_count >= In(rejected_count);
+        guarantee hlr_31_llr_13_count_update:
+          rejected_count == saturated_rejection_count(In(rejected_count), rejection_total(
+            HasEvent(In0) and not msg_is_allowed(In0),
+            HasEvent(In1) and not msg_is_allowed(In1),
+            HasEvent(In2) and not msg_is_allowed(In2),
+            HasEvent(In3) and not msg_is_allowed(In3)));
+        // Final value; last-output-update ordering is an implementation obligation.
+        guarantee hlr_25_llr_12_post_count_status:
+          ErrorStatus == (rejected_count >= error_threshold());
 
-        guarantee hlr_19_mav1_drop_mav_cmd_flash_bootloader "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6":
-          ((HasEvent(In1) and msg_is_wellformed(In1) and msg_is_mav_cmd_flash_bootloader(In1)) implies
-            (NoSend(Out1)));
-        guarantee hlr_20_mav1_drop_malformed_msg "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-          ((HasEvent(In1) and not msg_is_wellformed(In1)) implies
-            (NoSend(Out1)));
-        guarantee hlr_21_mav1_no_input "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-           (HasEvent(In1) | NoSend(Out1));
-        guarantee hlr_22_mav1_allow "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-           (HasEvent(In1) and msg_is_wellformed(In1) and not msg_is_blacklisted(In1)) implies
-             (HasEvent(Out1) and GumboLib::GUMBO__Library::mav_input_eq_output(In1, Out1));
+        guarantee hlr_22_llr_3_lane0_allow:
+          (Mode == SW::OperatingMode.Normal and HasEvent(In0) and msg_is_allowed(In0)) implies
+            (HasEvent(Out0) and Out0 == In0);
+        guarantee hlr_19_20_32_lane0_reject:
+          (HasEvent(In0) and not msg_is_allowed(In0)) implies NoSend(Out0);
+        guarantee hlr_21_lane0_no_input:
+          not HasEvent(In0) implies NoSend(Out0);
+        guarantee hlr_28_llr_10_lane0_recovery:
+          Mode == SW::OperatingMode.Recovery implies NoSend(Out0);
 
-        guarantee hlr_19_mav2_drop_mav_cmd_flash_bootloader "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6":
-          ((HasEvent(In2) and msg_is_wellformed(In2) and msg_is_mav_cmd_flash_bootloader(In2)) implies
-            (NoSend(Out2)));
-        guarantee hlr_20_mav2_drop_malformed_msg "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-          ((HasEvent(In2) and not msg_is_wellformed(In2)) implies
-            (NoSend(Out2)));
-        guarantee hlr_21_mav2_no_input "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-           (HasEvent(In2) | NoSend(Out2));
-        guarantee hlr_22_mav2_allow "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-           (HasEvent(In2) and msg_is_wellformed(In2) and not msg_is_blacklisted(In2)) implies
-             (HasEvent(Out2) and GumboLib::GUMBO__Library::mav_input_eq_output(In2, Out2));
+        guarantee hlr_22_llr_3_lane1_allow:
+          (Mode == SW::OperatingMode.Normal and HasEvent(In1) and msg_is_allowed(In1)) implies
+            (HasEvent(Out1) and Out1 == In1);
+        guarantee hlr_19_20_32_lane1_reject:
+          (HasEvent(In1) and not msg_is_allowed(In1)) implies NoSend(Out1);
+        guarantee hlr_21_lane1_no_input:
+          not HasEvent(In1) implies NoSend(Out1);
+        guarantee hlr_28_llr_10_lane1_recovery:
+          Mode == SW::OperatingMode.Recovery implies NoSend(Out1);
 
-        guarantee hlr_19_mav3_drop_mav_cmd_flash_bootloader "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6":
-          ((HasEvent(In3) and msg_is_wellformed(In3) and msg_is_mav_cmd_flash_bootloader(In3)) implies
-            (NoSend(Out3)));
-        guarantee hlr_20_mav3_drop_malformed_msg "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-          ((HasEvent(In3) and not msg_is_wellformed(In3)) implies
-            (NoSend(Out3)));
-        guarantee hlr_21_mav3_no_input "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-           (HasEvent(In3) | NoSend(Out3));
-        guarantee hlr_22_mav3_allow "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-           (HasEvent(In3) and msg_is_wellformed(In3) and not msg_is_blacklisted(In3)) implies
-             (HasEvent(Out3) and GumboLib::GUMBO__Library::mav_input_eq_output(In3, Out3));
+        guarantee hlr_22_llr_3_lane2_allow:
+          (Mode == SW::OperatingMode.Normal and HasEvent(In2) and msg_is_allowed(In2)) implies
+            (HasEvent(Out2) and Out2 == In2);
+        guarantee hlr_19_20_32_lane2_reject:
+          (HasEvent(In2) and not msg_is_allowed(In2)) implies NoSend(Out2);
+        guarantee hlr_21_lane2_no_input:
+          not HasEvent(In2) implies NoSend(Out2);
+        guarantee hlr_28_llr_10_lane2_recovery:
+          Mode == SW::OperatingMode.Recovery implies NoSend(Out2);
+
+        guarantee hlr_22_llr_3_lane3_allow:
+          (Mode == SW::OperatingMode.Normal and HasEvent(In3) and msg_is_allowed(In3)) implies
+            (HasEvent(Out3) and Out3 == In3);
+        guarantee hlr_19_20_32_lane3_reject:
+          (HasEvent(In3) and not msg_is_allowed(In3)) implies NoSend(Out3);
+        guarantee hlr_21_lane3_no_input:
+          not HasEvent(In3) implies NoSend(Out3);
+        guarantee hlr_28_llr_10_lane3_recovery:
+          Mode == SW::OperatingMode.Recovery implies NoSend(Out3);
+
+      monitor
+        // Crossing the threshold occurs once per boot under the count contracts.
+        // Sample frozen Mode and final ErrorStatus once per MAVLink compute (D0).
+        // The generated monitor checks D1/D2; same-D2 one-time logging is a
+        // separate reporting obligation, to be exercised with negative traces.
+        guarantee hlr_30_llr_15_16_recovery_deadline:
+          (In(rejected_count) < error_threshold() and ErrorStatus) implies
+            Eventually [1,2] (Mode == SW::OperatingMode.Recovery);
     }*/			
   }
   
