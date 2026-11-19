@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-19",
+  "source_project": "/home/robertvanvossen/dev/agentic-hamr-experiments-02/mavlink_02",
+  "target_project": "/home/robertvanvossen/dev/INSPECTA-Open-Platform/sharp",
+  "baseline": "0e464b1190db52dfbdd722c009ce8b6847d809a8",
+  "supplied_files_sha256": {
+    "Open_Platform_HLRs_26_09_22_01.md": "6f0f5035ac47c70cec8c4c7d1622bc0877def5e2b5b728b623380692bc92e2fc",
+    "Open_Platform_HLRs_26_09_22_02.md": "009a4d562692298a3c1ed58a8cbaaa7ed3bf58c322ebe932376d5fd8cd0af2de",
+    "Open_Platform_HLRs_26_09_22_03.md": "cc4f602a2023be1eaa2ca4bdbb360c1ef175950559d89ed2be80809b92e89810",
+    "Open_Platform_HLRs_26_09_22_04.md": "d1ee97ec660f09b79be277103212b8173fc879554faf011dd1d98cd3e13a1ebc",
+    "Open_Platform_HLRs_26_09_22_05.md": "a738754b2af83cc86ea490261ea98bb1ee945a8a0b5b5bca316b511a7d10f847",
+    "Open_Platform_HLRs_26_09_22_06.md": "f41d7ef03e75a4603ea54b505ce862511cfc19ba095273d5fc1f6c91c427822f",
+    "Open_Platform_HLRs_26_09_22_06_reference_additions.md": "6799a97a9b20d071da670050f8461a80976ad84bdabf671db384a934c2293171",
+    "Open_Platform_HLRs_26_09_22_07.md": "aa8a7ac1ffeff977f26118df5fada1d58211881a5ece406684e71c3023161dfd",
+    "Open_Platform_HLRs_26_09_23_01.md": "cc7520f565fda438e59e0cac972686da9b457cc84307d7b445ffe1b513c16365",
+    "Open_Platform_HLRs_26_09_23_02.md": "feaf8facf23e0a22a1ae99ac17a9447810d45f9db43b5da3953080b9ac125646",
+    "add-mode-manager-sketch.md": "56f58921dcfe95ab25e2ec220e5cd2c6bbfea2aed31867f66a98360fdbbb930b",
+    "change-plan.md": "04fea48f9ca440b7f54c4be59c2feca8363432dc016f8f8be9b766b7580ced2c",
+    "changeplan-intake.md": "6e5bc9b2e2532d64d145d60e9f79534bebbbd559edcaad3cb0ede0896beeaa48",
+    "w1-requirements-feedback.md": "3e8d45824e433782166e8d2f1b992af8e90c657ca56815ccfc0d07514d38ec40",
+    "w1-requirements-planning-07.md": "8e7a8c1bf59e95a49edd8818921604e1ebc6d753f603a0f2d2478951d6427950",
+    "w1-sysmodeling-report.md": "b4799c8ed0351c13be6ab4ebc5e39083deb8b14d0e18924a9aef60c0d817f863"
+  },
+  "current_requirements_sha256": "feaf8facf23e0a22a1ae99ac17a9447810d45f9db43b5da3953080b9ac125646",
+  "clarification": "Adapt to current architecture",
+  "historical_plan_destination": "source-history/change-plan.md"
+}
