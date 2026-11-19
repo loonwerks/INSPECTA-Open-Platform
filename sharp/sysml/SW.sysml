@@ -649,8 +649,6 @@ package SW {
     part :>> ArduPilot : ArduPilot_MOCK;
   }
 
-  // CR-02 HLR-23/24/26/27, LLR-11/14/20.
-  // Stateful initialization/latching/publication contracts follow at CompGUMBOSpec.
   part def ModeManager :> Thread {
     port ErrorStatus : DataPort { in :>> type : Base_Types::Boolean; }
     port Mode : DataPort { out :>> type : OperatingMode; }
@@ -660,6 +658,31 @@ package SW {
     attribute :>> Compute_Execution_Time = 100[us] .. 100[us];
     attribute :>> Stack_Size = 1048576[byte];
     attribute :>> Implementation_Language = Rust;
+
+    language "GUMBO" /*{
+      state
+        retained_mode: OperatingMode;
+
+      initialize
+        modifies retained_mode;
+        guarantee hlr_23_llr_11_initial_mode:
+          retained_mode == SW::OperatingMode.Normal;
+        guarantee hlr_26_llr_11_initial_publication:
+          Mode == retained_mode;
+
+      compute
+        modifies retained_mode;
+        // ErrorStatus is the sampled value frozen before this dispatch (LLR-11/14).
+        // Recovery is latched; a later false ErrorStatus cannot clear it.
+        guarantee hlr_27_llr_14_latched_transition:
+          retained_mode ==
+            (if ErrorStatus or In(retained_mode) == SW::OperatingMode.Recovery
+             ? SW::OperatingMode.Recovery else SW::OperatingMode.Normal);
+        // Publish the resulting state, not the pre-dispatch state, through the
+        // one Mode output connected to RxFirewall.Mode and MavlinkFirewall.Mode.
+        guarantee hlr_26_27_llr_14_current_publication:
+          Mode == retained_mode;
+    }*/
   }
 
   part def ModeManager_seL4 :> Process {

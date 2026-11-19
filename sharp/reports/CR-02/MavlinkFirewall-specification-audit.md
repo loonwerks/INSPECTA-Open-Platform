@@ -112,3 +112,7 @@ separate mandatory W2 evidence. No Verus run claimed for this specification audi
 Approve this dispatch/state/monitor contract structure to continue with ModeManager
 contracts. Protocol-hook refinement, actual monitor timing/reporting and application
 proof/test evidence remain required by the approved W2/W3 plan.
+
+## Approval
+
+Developer (user), 2026-11-19: “I approve”, responding to the MAVLinkFirewall dispatch/state/monitor contract sign-off. CompGUMBOSpec(MavlinkFirewall).AP1 complete. W2 protocol-hook refinement and runtime-monitor validation remain required.
