@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Change ID | CR-02-add-mode-manager |
-| Status | Draft — all review items resolved; awaiting explicit ChangePlan.AP1 approval |
-| Approved by / date | Final plan approval pending; RD-1 through RD-5 resolved by Developer (user), 2026-11-19 |
+| Status | Approved |
+| Approved by / date | Developer (user), 2026-11-19 — explicit “approve” instruction; RD-1 through RD-5 resolved |
 | Target project | `sharp/` in `INSPECTA-Open-Platform` |
 | Baseline | `0e464b1190db52dfbdd722c009ce8b6847d809a8` (2026-11-19); surveyed 2026-11-19 |
 | Sketch | `add-mode-manager-sketch.md`, archived unchanged |
@@ -282,3 +282,24 @@ Approval requires every RD item resolved and a separate explicit developer appro
 of this repository's plan. Body changes require re-analysis of affected impact/waves
 and renewed review. No implementation, generation, tests, deployment or Git commit
 is performed by this planning run.
+
+## Plan approval — 2026-11-19
+
+Developer (user) explicitly approved this replication plan with “approve” after
+resolving RD-1 through RD-5. ChangePlan.AP1 is complete. Requirements remain
+developer-owned; the agent provides suggestions only. The developer performs
+hardware acceptance. ChangeExec is now eligible to start as a separate workflow;
+no implementation or execution is performed by this approval recording.
+
+## Scoped requirements-edit authorization — 2026-11-19
+
+After receiving five specific LLR suggestions, Developer (user) instructed:
+“You can make these updates to the LLRs”. This is a scoped exception to RD-4's
+suggestions-only rule, authorizing only the described edits to the current
+requirements/hlrs.md: LLR-6 metadata reproducibility, LLR-11 sampled-value
+retention, LLR-13 counting boundary, LLR-19 preserved interface layouts, and
+LLR-20 current two-platform MCS deployment/timing. The agent applied these
+approved edits. Original HLR text, requirement IDs, the data dictionary and
+archived requirements remain unchanged. Requirements ownership and hardware
+acceptance remain with the developer; this does not authorize unrelated
+requirements edits or start ChangeExec.

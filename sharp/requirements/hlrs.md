@@ -478,6 +478,10 @@ message metadata or framing shall not bypass validation. These checks
 establish structural validity; cryptographic signature authentication is
 not added by this requirement.
 
+The build shall identify the dialect source revision, included definitions,
+metadata-generation tool and version, and generation options. Validation
+metadata shall be reproducible from those recorded inputs.
+
 ### Legal MAVLink v2 truncation ([*RC\_INSPECTA\_00-LLR-7*])
 
 MAVLink v2 validation shall permit legal omission of a trailing all-zero
@@ -530,6 +534,9 @@ ErrorStatus shall be false. ModeManager shall initialize its retained
 mode to Normal and publish its current mode to both consumers on each
 compute dispatch.
 
+After initialization, each consumer shall retain the latest published
+sampled Mode or ErrorStatus value until replaced by a newer publication.
+
 ### Post-count ErrorStatus ([*RC\_INSPECTA\_00-LLR-12*])
 
 At each dispatch, MAVLinkFirewall shall process the available input on
@@ -546,6 +553,10 @@ Recovery. Malformed or blacklisted messages shall each contribute
 exactly one rejection, including when multiple rejection criteria apply.
 Messages suppressed solely because of Recovery, allowed messages and
 absent inputs shall contribute zero.
+
+Only messages presented to MAVLinkFirewall for classification shall
+contribute to its rejection count. Frames rejected upstream or lost before
+classification shall not contribute.
 
 For each dispatch:
 
@@ -621,14 +632,16 @@ Integration, deployment, and verification constraints
 The VMM shall continue receiving four direct RawEthernetMessage lanes
 and four MAVLinkUDPMessage\_Impl lanes. It shall inject the direct frame
 or the carrier's preserved ethernet\_frame into the existing virtio-net
-receive path. The data layouts, lane correspondence and
-VMM-to-TxFirewall path shall remain unchanged.
+receive path. The direct Ethernet carrier layout, original frame bytes,
+lane correspondence and VMM-to-TxFirewall interfaces shall remain unchanged.
+The MAVLink receive interface shall use the bounded carrier defined in LLR-3.
 
 ### Deployment and timing evidence ([*RC\_INSPECTA\_00-LLR-20*])
 
-The system shall retain ZCU102/seL4/Microkit deployment and its manually
-integrated VMM. Make invocations shall use
-\`SYSTEM\_MAKEFILE=custom.mk\`. The build shall include the generated
+The system shall support ZCU102 and QEMU seL4/Microkit deployments and
+retain its manually integrated VMM. Builds shall use the board-specific
+configurations: `make CONFIG=zcu102.mk` for ZCU102 and
+`make CONFIG=qemu.mk` for QEMU. The build shall include the generated
 R2U2 specification and runtime dependencies reproducibly, recording
 compiler/runtime versions and generation options.
 
@@ -643,12 +656,12 @@ wall-clock bound.
 
  
 
-RxFirewall and MAVLinkFirewall retain the baseline configured periodic
-dispatch of 1000 ms and compute-execution time of 300 ms. ModeManager's
-actual period, budget and domain placement shall be recorded and checked
-against the required propagation behavior, but should prefer being the
-first component in the schedule and having a compute-execution time of
-100 ms.
+The initial MCS schedule shall order ModeManager, ArduPilot, TxFirewall,
+LowLevelEthernetDriver, RxFirewall and MAVLinkFirewall. Their respective
+scheduled time allocations shall be 100, 600, 300, 300, 300 and 300
+microseconds, giving a 1900-microsecond cycle. Each periodic component
+shall be dispatched once per cycle. Deployed timing shall be validated
+against HLR-30, including the monitor runtime and memory cost.
 
 ### Independent implementation and regression evidence ([*RC\_INSPECTA\_00-LLR-21*])
 
