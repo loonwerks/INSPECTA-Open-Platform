@@ -41,4 +41,10 @@ Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-19
 | CompGUMBOSpec(component=ModeManager).2 | done | 2026-11-19 | Installed full model Well-formed; mode-manager-contracts-tipe.log |
 | CompGUMBOSpec(component=ModeManager).3 | done | 2026-11-19 | Catalog audit and four-case state/input partition reviewed; no open findings |
 | CompGUMBOSpec(component=ModeManager).4 | done | 2026-11-19 | No further revision required; generated publication/retention evidence pending |
-| CompGUMBOSpec(component=ModeManager).AP1 | blocked | 2026-11-19 | Await contract sign-off; reports/CR-02/ModeManager-specification-audit.md |
+| CompGUMBOSpec(component=ModeManager).AP1 | done | 2026-11-19 | Developer: “approve”; generated publication/retention evidence remains pending |
+| CompGUMBOSpec(component=ModeManager) | done | 2026-11-19 | Tipe-clean, audited and developer-approved |
+| CompGUMBOSpec(component=TxFirewall).1 | done | 2026-11-19 | Existing policy preserved; explicit output size bounds and empty initialization added |
+| CompGUMBOSpec(component=TxFirewall).2 | done | 2026-11-19 | Full installed model Well-formed; tx-contracts-tipe.log |
+| CompGUMBOSpec(component=TxFirewall).3 | done | 2026-11-19 | Four-lane/shared-bound catalog review; no open findings |
+| CompGUMBOSpec(component=TxFirewall).4 | done | 2026-11-19 | Existing exact sizing and explicit bounds agree; executable regressions pending |
+| CompGUMBOSpec(component=TxFirewall).AP1 | blocked | 2026-11-19 | Await Tx/shared-bound sign-off; reports/CR-02/TxFirewall-specification-audit.md |

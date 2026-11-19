@@ -285,6 +285,15 @@ package SW {
          
       integration
 
+        guarantee llr_4_tx0_carrier_size_bound:
+          EthernetFramesTxOut0.sz <= 1600[u16];
+        guarantee llr_4_tx1_carrier_size_bound:
+          EthernetFramesTxOut1.sz <= 1600[u16];
+        guarantee llr_4_tx2_carrier_size_bound:
+          EthernetFramesTxOut2.sz <= 1600[u16];
+        guarantee llr_4_tx3_carrier_size_bound:
+          EthernetFramesTxOut3.sz <= 1600[u16];
+
         guarantee valid_tx_out_message_port0 "Only valid ARP and IPV4 size messages transmitted by TxFirewall Port 0":
           (GumboLib::GUMBO__Library::valid_arp(EthernetFramesTxOut0.amessage) & GumboLib::GUMBO__Library::valid_output_arp_size(EthernetFramesTxOut0))
           | (GumboLib::GUMBO__Library::valid_ipv4(EthernetFramesTxOut0.amessage) & GumboLib::GUMBO__Library::valid_output_ipv4_size(EthernetFramesTxOut0.amessage,EthernetFramesTxOut0));
@@ -301,6 +310,12 @@ package SW {
           (GumboLib::GUMBO__Library::valid_arp(EthernetFramesTxOut3.amessage) & GumboLib::GUMBO__Library::valid_output_arp_size(EthernetFramesTxOut3))
           | (GumboLib::GUMBO__Library::valid_ipv4(EthernetFramesTxOut3.amessage) & GumboLib::GUMBO__Library::valid_output_ipv4_size(EthernetFramesTxOut3.amessage,EthernetFramesTxOut3));
           
+      initialize
+        guarantee hlr_16_initial_tx0: NoSend(EthernetFramesTxOut0);
+        guarantee hlr_16_initial_tx1: NoSend(EthernetFramesTxOut1);
+        guarantee hlr_16_initial_tx2: NoSend(EthernetFramesTxOut2);
+        guarantee hlr_16_initial_tx3: NoSend(EthernetFramesTxOut3);
+
       compute
   
         guarantee hlr_07_tx0_can_send_valid_arp "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=5":
