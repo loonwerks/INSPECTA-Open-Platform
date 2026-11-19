@@ -4,9 +4,9 @@ package Platform {
   private import SW::*;
   
   part def Proc :> Processor {
-    attribute :>> Frame_Period = 1800 [us];
+    attribute :>> Frame_Period = 1900 [us];
     attribute :>> Clock_Period = 1 [us];
-    attribute :>> Max_Domain = 6;
+    attribute :>> Max_Domain = 7;
   }
   
   part def ZCU102_Impl :> System {

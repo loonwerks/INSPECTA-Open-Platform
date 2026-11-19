@@ -12,5 +12,14 @@ Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-19
 | ChangePlan(cr=CR-02-add-mode-manager).5 | done | 2026-11-19 | Three gated waves proposed; no execution started |
 | ChangePlan(cr=CR-02-add-mode-manager).6 | done | 2026-11-19 | Approved plan reflects resolved RD-1..5; original sketch/history preserved |
 | ChangePlan(cr=CR-02-add-mode-manager).AP1 | done | 2026-11-19 | Approved by Developer (user); requirements edits and hardware acceptance remain developer-owned |
-| ChangeExec(cr=CR-02-add-mode-manager) | not-started | 2026-11-19 | Separate workflow; approval prerequisite met, execution not started |
+| ChangeExec(cr=CR-02-add-mode-manager) | in-progress | 2026-11-19 | Audited W1 started; approved plan and authorized requirements drift reconciled |
 | CR-02 scoped LLR updates | done | 2026-11-19 | Developer authorized the five proposed edits to LLR-6/11/13/19/20; HLRs, IDs, dictionary and source archives unchanged; other RD-4 restrictions retained |
+| ChangeExec(cr=CR-02-add-mode-manager).1 | done | 2026-11-19 | Approved/no open RD rows; source/model unchanged since plan baseline; authorized LLR and planning-record drift reconciled at 1c4be605c50885c78109d5cdd2c3a0e1aed5c074 |
+| ChangeExec(cr=CR-02-add-mode-manager).W1 | in-progress | 2026-11-19 | Baseline capture and structural SysModeling; no generation or deployment yet |
+| SysModeling(CR-02).1 | done | 2026-11-19 | Reuse sysml/ and vendored aadl-lib; no folder migration |
+| SysModeling(CR-02).2 | done | 2026-11-19 | OperatingMode and bounded frame/offset/length carrier defined; requirements unchanged |
+| SysModeling(CR-02).3 | done | 2026-11-19 | ModeManager native domain 7; single sampled Mode output fans out to Rx/Mavlink (developer requested); ErrorStatus feedback |
+| SysModeling(CR-02).4 | done | 2026-11-19 | Feedback/fan-out and four carrier lanes connected; 1900 us model frame; runtime meta.py pending |
+| SysModeling(CR-02).5 | done | 2026-11-19 | Installed full model reports Well-formed; sysmodeling-tipe.log recorded |
+| SysModeling(CR-02).AP1 | blocked | 2026-11-19 | Await developer architecture approval; reports/CR-02/w1-architecture-review.md |
+| CR-02 baseline support tests | done | 2026-11-19 | Ethernet core 8 pass; parser 0 tests; firewall_core test compile fails (pre-existing missing src_port), recorded for repair |

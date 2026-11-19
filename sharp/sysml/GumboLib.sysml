@@ -178,8 +178,9 @@ package GumboLib {
         (size(aframe) == 1600 & size(payload) == 1558) and
         ((0 .. (size(payload)- 1)) -> forAll {in i; aframe#(i + size(headers)) == payload#(i)});
 
-      def input_eq_mav_output(aframe: SW::RawEthernetMessage, output: SW::UdpFrame_Impl): Base_Types::Boolean :=
-        input_eq_mav_output_headers(aframe, output.headers) & input_eq_mav_output_payload(aframe, output.payload, output.headers);
+      // CR-02 structural carrier migration; payload-bound obligations are added in CompGUMBOSpec.
+      def input_eq_mav_output(aframe: SW::RawEthernetMessage, output: SW::MAVLinkUDPMessage_Impl): Base_Types::Boolean :=
+        aframe == output.ethernet_frame;
 
       // MavlinkFirewall
 
@@ -189,8 +190,8 @@ package GumboLib {
       def mav_input_payload_eq_output(payload: SW::UdpPayload, headers: SW::EthIpUdpHeaders, aframe: SW::RawEthernetMessage): Base_Types::Boolean :=
         (size(aframe) == 1600 & size(payload) == 1558) and (0 .. (size(payload) - 1)) -> forAll{in i; aframe#(i + size(headers)) == payload#(i)};
 
-      def mav_input_eq_output(input: SW::UdpFrame_Impl, aframe: SW::RawEthernetMessage): Base_Types::Boolean :=
-        mav_input_headers_eq_output(input.headers, aframe) & mav_input_payload_eq_output(input.payload, input.headers, aframe);
+      def mav_input_eq_output(input: SW::MAVLinkUDPMessage_Impl, output: SW::MAVLinkUDPMessage_Impl): Base_Types::Boolean :=
+        input == output;
 
   }*/
 }

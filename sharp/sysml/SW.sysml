@@ -37,6 +37,19 @@ package SW {
     part payload : UdpPayload;
   }
   
+  // CR-02 HLR-24/26 and LLR-10/11: Normal is the initial sampled value.
+  enum def OperatingMode {
+    enum Normal;
+    enum Recovery;
+  }
+
+  // CR-02 LLR-3/4/19: preserve the frame and its validated active payload bounds.
+  part def MAVLinkUDPMessage_Impl :> Struct {
+    part ethernet_frame : RawEthernetMessage;
+    part payload_offset : Unsigned_16;
+    part payload_length : Unsigned_16;
+  }
+
   part def SizedEthernetMessage_Impl :> Struct {
     part amessage : RawEthernetMessage;
     part sz : Unsigned_16;
@@ -44,7 +57,7 @@ package SW {
 
   part def LowLevelEthernetDriver :> Thread {
     attribute :>> Dispatch_Protocol = AADL_Project::Supported_Dispatch_Protocols::Periodic;
-    attribute :>> Period = 1800 [us];
+    attribute :>> Period = 1900 [us];
     attribute :>> Compute_Execution_Time = 300[us] .. 300[us];
     attribute :>> Implementation_Language = Rust;
     attribute :>> Stack_Size = 1048576[byte];
@@ -93,6 +106,9 @@ package SW {
   }
   
   part def RxFirewall :> Thread {
+    // CR-02 LLR-10/11: sampled once at the component's dispatch boundary.
+    port Mode : DataPort { in :>> type : OperatingMode; }
+
     port EthernetFramesRxIn0: EventDataPort {in :>> type : RawEthernetMessage; }
     port EthernetFramesRxIn1: EventDataPort {in :>> type : RawEthernetMessage; }
     port EthernetFramesRxIn2: EventDataPort {in :>> type : RawEthernetMessage; } 
@@ -101,13 +117,13 @@ package SW {
     port VmmOut1 : EventDataPort { out :>> type : RawEthernetMessage; }
     port VmmOut2 : EventDataPort { out :>> type : RawEthernetMessage; }
     port VmmOut3 : EventDataPort { out :>> type : RawEthernetMessage; }
-    port MavlinkOut0 : EventDataPort { out :>> type : UdpFrame_Impl; }
-    port MavlinkOut1 : EventDataPort { out :>> type : UdpFrame_Impl; }
-    port MavlinkOut2 : EventDataPort { out :>> type : UdpFrame_Impl; }
-    port MavlinkOut3 : EventDataPort { out :>> type : UdpFrame_Impl; }
+    port MavlinkOut0 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
+    port MavlinkOut1 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
+    port MavlinkOut2 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
+    port MavlinkOut3 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
 
     attribute :>> Dispatch_Protocol = AADL_Project::Supported_Dispatch_Protocols::Periodic;
-    attribute :>> Period = 1800 [us];
+    attribute :>> Period = 1900 [us];
     attribute :>> Compute_Execution_Time = 300[us] .. 300[us];
     attribute :>> Stack_Size = 1048576[byte];
     attribute :>> Implementation_Language = Rust;			
@@ -179,6 +195,9 @@ package SW {
   }
   
   part def RxFirewall_seL4 :> Process {
+    // CR-02 LLR-10/11: sampled once at the component's dispatch boundary.
+    port Mode : DataPort { in :>> type : OperatingMode; }
+
     port EthernetFramesRxIn0 : EventDataPort { in :>> type : RawEthernetMessage; }
     port EthernetFramesRxIn1 : EventDataPort { in :>> type : RawEthernetMessage; }
     port EthernetFramesRxIn2 : EventDataPort { in :>> type : RawEthernetMessage; }
@@ -187,12 +206,13 @@ package SW {
     port VmmOut1 : EventDataPort { out :>> type : RawEthernetMessage; }
     port VmmOut2 : EventDataPort { out :>> type : RawEthernetMessage; }
     port VmmOut3 : EventDataPort { out :>> type : RawEthernetMessage; }
-    port MavlinkOut0 : EventDataPort { out :>> type : UdpFrame_Impl; }
-    port MavlinkOut1 : EventDataPort { out :>> type : UdpFrame_Impl; }
-    port MavlinkOut2 : EventDataPort { out :>> type : UdpFrame_Impl; }
-    port MavlinkOut3 : EventDataPort { out :>> type : UdpFrame_Impl; }
+    port MavlinkOut0 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
+    port MavlinkOut1 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
+    port MavlinkOut2 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
+    port MavlinkOut3 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
 
     part RxFirewall : SW::RxFirewall;
+    connection mode_in : PortConnection connect Mode to RxFirewall.Mode;
     connection c1 : PortConnection 
       connect EthernetFramesRxIn0 to RxFirewall.EthernetFramesRxIn0;
     connection c2 : PortConnection 
@@ -232,7 +252,7 @@ package SW {
     port EthernetFramesTxOut3 : EventDataPort { out :>> type : SizedEthernetMessage_Impl; }
   
     attribute :>> Dispatch_Protocol = AADL_Project::Supported_Dispatch_Protocols::Periodic;
-    attribute :>> Period = 1800 [us];
+    attribute :>> Period = 1900 [us];
     attribute :>> Compute_Execution_Time = 300[us] .. 300[us];
     attribute :>> Stack_Size = 1048576[byte];
     attribute :>> Implementation_Language = Rust;
@@ -343,93 +363,103 @@ package SW {
   }
   
   part def MavlinkFirewall :> Thread {
-    port In0 : EventDataPort { in :>> type : UdpFrame_Impl; }
-    port In1 : EventDataPort { in :>> type : UdpFrame_Impl; }
-    port In2 : EventDataPort { in :>> type : UdpFrame_Impl; }
-    port In3 : EventDataPort { in :>> type : UdpFrame_Impl; }
-    port Out0 : EventDataPort { out :>> type : RawEthernetMessage; }
-    port Out1 : EventDataPort { out :>> type : RawEthernetMessage; }
-    port Out2 : EventDataPort { out :>> type : RawEthernetMessage; }
-    port Out3 : EventDataPort { out :>> type : RawEthernetMessage; }
+    // CR-02 HLR-25/28 and LLR-11/12: sampled mode and final error status.
+    port Mode : DataPort { in :>> type : OperatingMode; }
+    port ErrorStatus : DataPort { out :>> type : Base_Types::Boolean; }
+
+    port In0 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
+    port In1 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
+    port In2 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
+    port In3 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
+    port Out0 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
+    port Out1 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
+    port Out2 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
+    port Out3 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
     
     attribute :>> Dispatch_Protocol = AADL_Project::Supported_Dispatch_Protocols::Periodic;
-    attribute :>> Period = 1800 [us];
+    attribute :>> Period = 1900 [us];
     attribute :>> Compute_Execution_Time = 300[us] .. 300[us];
     attribute :>> Stack_Size = 1048576[byte];
     attribute :>> Implementation_Language = Rust;
 
     language "GUMBO" /*{
       functions
-        @spec def msg_is_wellformed(msg: UdpPayload): Base_Types::Boolean;
+        @spec def msg_is_wellformed(msg: MAVLinkUDPMessage_Impl): Base_Types::Boolean;
 
-        @spec def msg_is_mav_cmd_flash_bootloader(msg: UdpPayload): Base_Types::Boolean;
+        @spec def msg_is_mav_cmd_flash_bootloader(msg: MAVLinkUDPMessage_Impl): Base_Types::Boolean;
 
-        def msg_is_blacklisted(msg: UdpPayload): Base_Types::Boolean :=
+        def msg_is_blacklisted(msg: MAVLinkUDPMessage_Impl): Base_Types::Boolean :=
           msg_is_mav_cmd_flash_bootloader(msg);
 
       compute
   
         guarantee hlr_19_mav0_drop_mav_cmd_flash_bootloader "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6":
-          ((HasEvent(In0) and msg_is_wellformed(In0.payload) and msg_is_mav_cmd_flash_bootloader(In0.payload)) implies
+          ((HasEvent(In0) and msg_is_wellformed(In0) and msg_is_mav_cmd_flash_bootloader(In0)) implies
             (NoSend(Out0)));
         guarantee hlr_20_mav0_drop_malformed_msg "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-          ((HasEvent(In0) and not msg_is_wellformed(In0.payload)) implies
+          ((HasEvent(In0) and not msg_is_wellformed(In0)) implies
             (NoSend(Out0)));
         guarantee hlr_21_mav0_no_input "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
            (HasEvent(In0) | NoSend(Out0));
         guarantee hlr_22_mav0_allow "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-           (HasEvent(In0) and msg_is_wellformed(In0.payload) and not msg_is_blacklisted(In0.payload)) implies
+           (HasEvent(In0) and msg_is_wellformed(In0) and not msg_is_blacklisted(In0)) implies
              (HasEvent(Out0) and GumboLib::GUMBO__Library::mav_input_eq_output(In0, Out0));
 
         guarantee hlr_19_mav1_drop_mav_cmd_flash_bootloader "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6":
-          ((HasEvent(In1) and msg_is_wellformed(In1.payload) and msg_is_mav_cmd_flash_bootloader(In1.payload)) implies
+          ((HasEvent(In1) and msg_is_wellformed(In1) and msg_is_mav_cmd_flash_bootloader(In1)) implies
             (NoSend(Out1)));
         guarantee hlr_20_mav1_drop_malformed_msg "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-          ((HasEvent(In1) and not msg_is_wellformed(In1.payload)) implies
+          ((HasEvent(In1) and not msg_is_wellformed(In1)) implies
             (NoSend(Out1)));
         guarantee hlr_21_mav1_no_input "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
            (HasEvent(In1) | NoSend(Out1));
         guarantee hlr_22_mav1_allow "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-           (HasEvent(In1) and msg_is_wellformed(In1.payload) and not msg_is_blacklisted(In1.payload)) implies
+           (HasEvent(In1) and msg_is_wellformed(In1) and not msg_is_blacklisted(In1)) implies
              (HasEvent(Out1) and GumboLib::GUMBO__Library::mav_input_eq_output(In1, Out1));
 
         guarantee hlr_19_mav2_drop_mav_cmd_flash_bootloader "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6":
-          ((HasEvent(In2) and msg_is_wellformed(In2.payload) and msg_is_mav_cmd_flash_bootloader(In2.payload)) implies
+          ((HasEvent(In2) and msg_is_wellformed(In2) and msg_is_mav_cmd_flash_bootloader(In2)) implies
             (NoSend(Out2)));
         guarantee hlr_20_mav2_drop_malformed_msg "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-          ((HasEvent(In2) and not msg_is_wellformed(In2.payload)) implies
+          ((HasEvent(In2) and not msg_is_wellformed(In2)) implies
             (NoSend(Out2)));
         guarantee hlr_21_mav2_no_input "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
            (HasEvent(In2) | NoSend(Out2));
         guarantee hlr_22_mav2_allow "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-           (HasEvent(In2) and msg_is_wellformed(In2.payload) and not msg_is_blacklisted(In2.payload)) implies
+           (HasEvent(In2) and msg_is_wellformed(In2) and not msg_is_blacklisted(In2)) implies
              (HasEvent(Out2) and GumboLib::GUMBO__Library::mav_input_eq_output(In2, Out2));
 
         guarantee hlr_19_mav3_drop_mav_cmd_flash_bootloader "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6":
-          ((HasEvent(In3) and msg_is_wellformed(In3.payload) and msg_is_mav_cmd_flash_bootloader(In3.payload)) implies
+          ((HasEvent(In3) and msg_is_wellformed(In3) and msg_is_mav_cmd_flash_bootloader(In3)) implies
             (NoSend(Out3)));
         guarantee hlr_20_mav3_drop_malformed_msg "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-          ((HasEvent(In3) and not msg_is_wellformed(In3.payload)) implies
+          ((HasEvent(In3) and not msg_is_wellformed(In3)) implies
             (NoSend(Out3)));
         guarantee hlr_21_mav3_no_input "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
            (HasEvent(In3) | NoSend(Out3));
         guarantee hlr_22_mav3_allow "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7":
-           (HasEvent(In3) and msg_is_wellformed(In3.payload) and not msg_is_blacklisted(In3.payload)) implies
+           (HasEvent(In3) and msg_is_wellformed(In3) and not msg_is_blacklisted(In3)) implies
              (HasEvent(Out3) and GumboLib::GUMBO__Library::mav_input_eq_output(In3, Out3));
     }*/			
   }
   
   part def MavlinkFirewall_seL4 :> Process {
-    port In0 : EventDataPort { in :>> type : UdpFrame_Impl; }
-    port In1 : EventDataPort { in :>> type : UdpFrame_Impl; }
-    port In2 : EventDataPort { in :>> type : UdpFrame_Impl; }
-    port In3 : EventDataPort { in :>> type : UdpFrame_Impl; }
-    port Out0 : EventDataPort { out :>> type : RawEthernetMessage; }
-    port Out1 : EventDataPort { out :>> type : RawEthernetMessage; }
-    port Out2 : EventDataPort { out :>> type : RawEthernetMessage; }
-    port Out3 : EventDataPort { out :>> type : RawEthernetMessage; }
+    // CR-02 HLR-25/28 and LLR-11/12: sampled mode and final error status.
+    port Mode : DataPort { in :>> type : OperatingMode; }
+    port ErrorStatus : DataPort { out :>> type : Base_Types::Boolean; }
+
+    port In0 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
+    port In1 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
+    port In2 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
+    port In3 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
+    port Out0 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
+    port Out1 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
+    port Out2 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
+    port Out3 : EventDataPort { out :>> type : MAVLinkUDPMessage_Impl; }
     
     part MavlinkFirewall : SW::MavlinkFirewall;
+    connection mode_in : PortConnection connect Mode to MavlinkFirewall.Mode;
+    connection error_out : PortConnection connect MavlinkFirewall.ErrorStatus to ErrorStatus;
     
     connection c1 : PortConnection
       connect In0 to MavlinkFirewall.In0;
@@ -456,17 +486,17 @@ package SW {
     port FirewallRx1 : EventDataPort { in :>> type : RawEthernetMessage; }
     port FirewallRx2 : EventDataPort { in :>> type : RawEthernetMessage; }
     port FirewallRx3 : EventDataPort { in :>> type : RawEthernetMessage; }
-    port MavlinkRx0 : EventDataPort { in :>> type : RawEthernetMessage; }
-    port MavlinkRx1 : EventDataPort { in :>> type : RawEthernetMessage; }
-    port MavlinkRx2 : EventDataPort { in :>> type : RawEthernetMessage; }
-    port MavlinkRx3 : EventDataPort { in :>> type : RawEthernetMessage; }
+    port MavlinkRx0 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
+    port MavlinkRx1 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
+    port MavlinkRx2 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
+    port MavlinkRx3 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
     port EthernetFramesTx0 : EventDataPort { out :>> type : RawEthernetMessage; }
     port EthernetFramesTx1 : EventDataPort { out :>> type : RawEthernetMessage; }
     port EthernetFramesTx2 : EventDataPort { out :>> type : RawEthernetMessage; }
     port EthernetFramesTx3 : EventDataPort { out :>> type : RawEthernetMessage; }
   
     attribute :>> Dispatch_Protocol = AADL_Project::Supported_Dispatch_Protocols::Periodic;
-    attribute :>> Period = 1800 [us];
+    attribute :>> Period = 1900 [us];
     attribute :>> Compute_Execution_Time = 600[us] .. 600[us];
     attribute :>> Stack_Size = 1048576[byte];
 
@@ -482,10 +512,10 @@ package SW {
     port FirewallRx1 : EventDataPort { in :>> type : RawEthernetMessage; }
     port FirewallRx2 : EventDataPort { in :>> type : RawEthernetMessage; }
     port FirewallRx3 : EventDataPort { in :>> type : RawEthernetMessage; }
-    port MavlinkRx0 : EventDataPort { in :>> type : RawEthernetMessage; }
-    port MavlinkRx1 : EventDataPort { in :>> type : RawEthernetMessage; }
-    port MavlinkRx2 : EventDataPort { in :>> type : RawEthernetMessage; }
-    port MavlinkRx3 : EventDataPort { in :>> type : RawEthernetMessage; }
+    port MavlinkRx0 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
+    port MavlinkRx1 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
+    port MavlinkRx2 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
+    port MavlinkRx3 : EventDataPort { in :>> type : MAVLinkUDPMessage_Impl; }
     port EthernetFramesTx0 : EventDataPort { out :>> type : RawEthernetMessage; }
     port EthernetFramesTx1 : EventDataPort { out :>> type : RawEthernetMessage; }
     port EthernetFramesTx2 : EventDataPort { out :>> type : RawEthernetMessage; }
@@ -525,8 +555,32 @@ package SW {
     part :>> ArduPilot : ArduPilot_MOCK;
   }
 
+  // CR-02 HLR-23/24/26/27, LLR-11/14/20.
+  // Stateful initialization/latching/publication contracts follow at CompGUMBOSpec.
+  part def ModeManager :> Thread {
+    port ErrorStatus : DataPort { in :>> type : Base_Types::Boolean; }
+    port Mode : DataPort { out :>> type : OperatingMode; }
+
+    attribute :>> Dispatch_Protocol = AADL_Project::Supported_Dispatch_Protocols::Periodic;
+    attribute :>> Period = 1900 [us];
+    attribute :>> Compute_Execution_Time = 100[us] .. 100[us];
+    attribute :>> Stack_Size = 1048576[byte];
+    attribute :>> Implementation_Language = Rust;
+  }
+
+  part def ModeManager_seL4 :> Process {
+    port ErrorStatus : DataPort { in :>> type : Base_Types::Boolean; }
+    port Mode : DataPort { out :>> type : OperatingMode; }
+    part ModeManager : SW::ModeManager;
+
+    connection error_in : PortConnection connect ErrorStatus to ModeManager.ErrorStatus;
+    connection mode_out : PortConnection connect ModeManager.Mode to Mode;
+    attribute :>> Domain = 7;
+  }
+
   part def seL4 :> System {
     part proc : Platform::Proc;
+    part ModeManager : ModeManager_seL4;
     part MavlinkFirewall : MavlinkFirewall_seL4;
     part RxFirewall : RxFirewall_seL4;
     part TxFirewall : TxFirewall_seL4;
@@ -549,6 +603,15 @@ package SW {
       allocate TxFirewall to proc;
     allocation ethernet_binding : Deployment_Properties::Actual_Processor_Binding
       allocate LowLevelEthernetDriver to proc;
+    allocation mode_manager_binding : Deployment_Properties::Actual_Processor_Binding
+      allocate ModeManager to proc;
+
+    connection mode_to_rx : PortConnection
+      connect ModeManager.Mode to RxFirewall.Mode;
+    connection mode_to_mavlink : PortConnection
+      connect ModeManager.Mode to MavlinkFirewall.Mode;
+    connection rejection_feedback : PortConnection
+      connect MavlinkFirewall.ErrorStatus to ModeManager.ErrorStatus;
 
     attribute Domain : CASE_Scheduling::Domain = 2;
     connection c1 : PortConnection

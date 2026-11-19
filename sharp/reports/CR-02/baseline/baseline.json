@@ -1,0 +1,15 @@
+{
+  "commit": "1c4be605c50885c78109d5cdd2c3a0e1aed5c074",
+  "plan_baseline": "0e464b1190db52dfbdd722c009ce8b6847d809a8",
+  "date": "2026-11-19",
+  "source_hashes": {
+    "sysml/Platform.sysml": "73950589838f0085be0c715d22196c03c04d15a6c552129399d7c17273c0a6e9",
+    "sysml/SW.sysml": "f05116f257f1a5993c8daaed6166ce3d18511598173b7bc33a09cb8fdeedd635",
+    "sysml/GumboLib.sysml": "8b46aec062975b380f754fa066703d6a5ea577dc2941ffaa2f9db6597e0b3d4c"
+  },
+  "requirements_hashes": {
+    "requirements/data-dictionary.md": "4df76c9a2fad88921f0a19eaf2a097565b7dbbd3af0984b8dc9db6f8c8050653",
+    "requirements/hlrs.md": "9935aadbafbfa13a4bad58421dbcca8244d7592366b969d352b78c264aa4e6df"
+  },
+  "drift": "Only approved request records, plan/status and explicitly authorized LLR changes; no sysml/ or hamr/ changes from plan baseline."
+}

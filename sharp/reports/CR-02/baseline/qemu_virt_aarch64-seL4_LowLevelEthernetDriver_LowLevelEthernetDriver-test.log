@@ -1,0 +1,3 @@
+make: Entering directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver'
+-e No tests for low-level ethernet driver
+make: Leaving directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver'

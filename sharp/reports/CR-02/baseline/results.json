@@ -1,0 +1,130 @@
+[
+  {
+    "board": "zcu102",
+    "component": "seL4_MavlinkFirewall_MavlinkFirewall",
+    "target": "test",
+    "exit_code": 0,
+    "seconds": 7.91,
+    "log": "zcu102-seL4_MavlinkFirewall_MavlinkFirewall-test.log"
+  },
+  {
+    "board": "zcu102",
+    "component": "seL4_MavlinkFirewall_MavlinkFirewall",
+    "target": "verus",
+    "exit_code": 0,
+    "seconds": 0.33,
+    "log": "zcu102-seL4_MavlinkFirewall_MavlinkFirewall-verus.log"
+  },
+  {
+    "board": "zcu102",
+    "component": "seL4_RxFirewall_RxFirewall",
+    "target": "test",
+    "exit_code": 0,
+    "seconds": 5.93,
+    "log": "zcu102-seL4_RxFirewall_RxFirewall-test.log"
+  },
+  {
+    "board": "zcu102",
+    "component": "seL4_RxFirewall_RxFirewall",
+    "target": "verus",
+    "exit_code": 0,
+    "seconds": 0.3,
+    "log": "zcu102-seL4_RxFirewall_RxFirewall-verus.log"
+  },
+  {
+    "board": "zcu102",
+    "component": "seL4_TxFirewall_TxFirewall",
+    "target": "test",
+    "exit_code": 0,
+    "seconds": 5.89,
+    "log": "zcu102-seL4_TxFirewall_TxFirewall-test.log"
+  },
+  {
+    "board": "zcu102",
+    "component": "seL4_TxFirewall_TxFirewall",
+    "target": "verus",
+    "exit_code": 0,
+    "seconds": 0.29,
+    "log": "zcu102-seL4_TxFirewall_TxFirewall-verus.log"
+  },
+  {
+    "board": "zcu102",
+    "component": "seL4_LowLevelEthernetDriver_LowLevelEthernetDriver",
+    "target": "test",
+    "exit_code": 0,
+    "seconds": 0.0,
+    "log": "zcu102-seL4_LowLevelEthernetDriver_LowLevelEthernetDriver-test.log"
+  },
+  {
+    "board": "zcu102",
+    "component": "seL4_LowLevelEthernetDriver_LowLevelEthernetDriver",
+    "target": "verus",
+    "exit_code": 0,
+    "seconds": 2.69,
+    "log": "zcu102-seL4_LowLevelEthernetDriver_LowLevelEthernetDriver-verus.log"
+  },
+  {
+    "board": "qemu_virt_aarch64",
+    "component": "seL4_MavlinkFirewall_MavlinkFirewall",
+    "target": "test",
+    "exit_code": 0,
+    "seconds": 0.2,
+    "log": "qemu_virt_aarch64-seL4_MavlinkFirewall_MavlinkFirewall-test.log"
+  },
+  {
+    "board": "qemu_virt_aarch64",
+    "component": "seL4_MavlinkFirewall_MavlinkFirewall",
+    "target": "verus",
+    "exit_code": 0,
+    "seconds": 0.3,
+    "log": "qemu_virt_aarch64-seL4_MavlinkFirewall_MavlinkFirewall-verus.log"
+  },
+  {
+    "board": "qemu_virt_aarch64",
+    "component": "seL4_RxFirewall_RxFirewall",
+    "target": "test",
+    "exit_code": 0,
+    "seconds": 0.21,
+    "log": "qemu_virt_aarch64-seL4_RxFirewall_RxFirewall-test.log"
+  },
+  {
+    "board": "qemu_virt_aarch64",
+    "component": "seL4_RxFirewall_RxFirewall",
+    "target": "verus",
+    "exit_code": 0,
+    "seconds": 0.29,
+    "log": "qemu_virt_aarch64-seL4_RxFirewall_RxFirewall-verus.log"
+  },
+  {
+    "board": "qemu_virt_aarch64",
+    "component": "seL4_TxFirewall_TxFirewall",
+    "target": "test",
+    "exit_code": 0,
+    "seconds": 0.21,
+    "log": "qemu_virt_aarch64-seL4_TxFirewall_TxFirewall-test.log"
+  },
+  {
+    "board": "qemu_virt_aarch64",
+    "component": "seL4_TxFirewall_TxFirewall",
+    "target": "verus",
+    "exit_code": 0,
+    "seconds": 0.28,
+    "log": "qemu_virt_aarch64-seL4_TxFirewall_TxFirewall-verus.log"
+  },
+  {
+    "board": "qemu_virt_aarch64",
+    "component": "seL4_LowLevelEthernetDriver_LowLevelEthernetDriver",
+    "target": "test",
+    "exit_code": 0,
+    "seconds": 0.0,
+    "log": "qemu_virt_aarch64-seL4_LowLevelEthernetDriver_LowLevelEthernetDriver-test.log"
+  },
+  {
+    "board": "qemu_virt_aarch64",
+    "component": "seL4_LowLevelEthernetDriver_LowLevelEthernetDriver",
+    "target": "verus",
+    "exit_code": 0,
+    "seconds": 2.53,
+    "log": "qemu_virt_aarch64-seL4_LowLevelEthernetDriver_LowLevelEthernetDriver-verus.log"
+  }
+]
