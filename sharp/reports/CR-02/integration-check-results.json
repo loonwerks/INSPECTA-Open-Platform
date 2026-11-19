@@ -1,0 +1,8 @@
+{
+  "command": "sireum hamr sysml logika --sourcepath sysml/aadl-lib:sysml sysml/Platform.sysml",
+  "exit_code": 0,
+  "expected_handshakes": 0,
+  "receiver_assumptions": [],
+  "scratch_removed": [],
+  "output": "\n* file:///home/robertvanvossen/dev/INSPECTA-Open-Platform/sharp/sysml/SW.sysml\n  - [722, 4] CASE_Properties::OS not provided for virtual processor ardupilot_virt.  Assuming Linux\n  - [722, 4] CASE_Properties::OS not provided for virtual processor ardupilot_virt.  Assuming Linux\n  - [722, 4] CASE_Properties::OS not provided for virtual processor ardupilot_virt.  Assuming Linux\n  - [722, 4] CASE_Properties::OS not provided for virtual processor ardupilot_virt.  Assuming Linux\n* file:///home/robertvanvossen/dev/INSPECTA-Open-Platform/sharp/sysml/SW.sysml\n  - [722, 4] CASE_Properties::OS not provided for virtual processor ardupilot_virt.  Assuming Linux\n  - [722, 4] CASE_Properties::OS not provided for virtual processor ardupilot_virt.  Assuming Linux\n  - [722, 4] CASE_Properties::OS not provided for virtual processor ardupilot_virt.  Assuming Linux\n  - [722, 4] CASE_Properties::OS not provided for virtual processor ardupilot_virt.  Assuming Linux\n"
+}

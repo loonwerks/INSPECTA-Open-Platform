@@ -47,4 +47,17 @@ Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-19
 | CompGUMBOSpec(component=TxFirewall).2 | done | 2026-11-19 | Full installed model Well-formed; tx-contracts-tipe.log |
 | CompGUMBOSpec(component=TxFirewall).3 | done | 2026-11-19 | Four-lane/shared-bound catalog review; no open findings |
 | CompGUMBOSpec(component=TxFirewall).4 | done | 2026-11-19 | Existing exact sizing and explicit bounds agree; executable regressions pending |
-| CompGUMBOSpec(component=TxFirewall).AP1 | blocked | 2026-11-19 | Await Tx/shared-bound sign-off; reports/CR-02/TxFirewall-specification-audit.md |
+| CompGUMBOSpec(component=TxFirewall).AP1 | done | 2026-11-19 | Developer: “approve”; executable regressions remain pending |
+| CompGUMBOSpec(component=TxFirewall) | done | 2026-11-19 | Contracts tipe-clean, reviewed and explicitly approved |
+| SysGUMBOIntegrationCheck.1 | done | 2026-11-19 | Logika exit 0/no errors; expected handshakes N=0, vacuous by design; no connection VCs proved |
+| SysGUMBOIntegrationCheck.2 | done | 2026-11-19 | No failed handshakes; N=0 conflicts with stronger CR W1 non-vacuous gate |
+| SysGUMBOIntegrationCheck.3 | n/a | 2026-11-19 | No failing constraints to revise; no context assumptions added |
+| SysGUMBOIntegrationCheck | done | 2026-11-19 | Vacuous by design (N=0); scratch clean; currently no machine-checked cross-component argument |
+| CR-02 W1 integration gate amendment | done | 2026-11-19 | Developer: “approve”; add generated non-vacuous system-property proofs within W1; plan amendment recorded |
+| SysGUMBOSysSpecCheck(CR-02).1 | done | 2026-11-19 | cr02 composition: six components, actual intended order and connected lane aliases |
+| SysGUMBOSysSpecCheck(CR-02).2 | done | 2026-11-19 | Carrier bounds/preservation, Tx driver size, Recovery channel propagation; count loop carries |
+| SysGUMBOSysSpecCheck(CR-02).3 | done | 2026-11-19 | Installed full model Well-formed; system-proof/installed-model-tipe.log |
+| SysGUMBOSysSpecCheck(CR-02).4 | done | 2026-11-19 | Staged HAMR generation; verbatim sys_cr02_proof/data/GumboLib output and pinned proof harness preserved; runtime regeneration pending |
+| SysGUMBOSysSpecCheck(CR-02).5 | done | 2026-11-19 | 45 verified, 0 errors using existing Docker Verus; all three premise-removal controls fail as expected |
+| SysGUMBOSysSpecCheck(CR-02).6 | done | 2026-11-19 | Initial two loop-closure failures fixed by adding END count invariant in model; regenerated and verified |
+| SysGUMBOSysSpecCheck(CR-02).AP1 | blocked | 2026-11-19 | Await property review; reports/CR-02/system-property-review.md; runtime and physical timing boundaries explicit |

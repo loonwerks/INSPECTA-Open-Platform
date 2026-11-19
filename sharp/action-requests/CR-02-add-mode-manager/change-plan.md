@@ -303,3 +303,15 @@ approved edits. Original HLR text, requirement IDs, the data dictionary and
 archived requirements remain unchanged. Requirements ownership and hardware
 acceptance remain with the developer; this does not authorize unrelated
 requirements edits or start ChangeExec.
+
+## Approved W1 integration-gate amendment — 2026-11-19
+
+Developer (user) approved the concrete proposal in reports/CR-02/integration-review.md
+with “approve”. This supersedes only W1's “integration checks non-vacuous/passing”
+clause: Logika passes with its expected handshake count explicitly recorded (N=0 is
+vacuous by design); generated non-vacuous system-property VCs must verify carrier
+bounds/preservation, Tx-to-driver size safety and Recovery publication/propagation
+before W1 acceptance. Add SysGUMBOSysSpecCheck within W1. Its audited property-review
+gate remains required. All original W1 compile/schedule, W2/W3 implementation/runtime,
+requirements ownership and hardware acceptance obligations remain unchanged. This
+amendment changes the proof route, not functional requirements or the accepted schedule.
