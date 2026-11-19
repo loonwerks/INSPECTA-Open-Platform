@@ -110,6 +110,65 @@ pub fn I_Guar_Guard_EthernetFramesTxOut3(EthernetFramesTxOut3: Option<SW::SizedE
   )
 }
 
+/** Initialize EntryPointContract
+  *
+  * guarantee hlr_16_initial_tx0
+  * @param api_EthernetFramesTxOut0 outgoing event data port
+  */
+pub fn initialize_hlr_16_initial_tx0(api_EthernetFramesTxOut0: Option<SW::SizedEthernetMessage_Impl>) -> bool
+{
+  api_EthernetFramesTxOut0.is_none()
+}
+
+/** Initialize EntryPointContract
+  *
+  * guarantee hlr_16_initial_tx1
+  * @param api_EthernetFramesTxOut1 outgoing event data port
+  */
+pub fn initialize_hlr_16_initial_tx1(api_EthernetFramesTxOut1: Option<SW::SizedEthernetMessage_Impl>) -> bool
+{
+  api_EthernetFramesTxOut1.is_none()
+}
+
+/** Initialize EntryPointContract
+  *
+  * guarantee hlr_16_initial_tx2
+  * @param api_EthernetFramesTxOut2 outgoing event data port
+  */
+pub fn initialize_hlr_16_initial_tx2(api_EthernetFramesTxOut2: Option<SW::SizedEthernetMessage_Impl>) -> bool
+{
+  api_EthernetFramesTxOut2.is_none()
+}
+
+/** Initialize EntryPointContract
+  *
+  * guarantee hlr_16_initial_tx3
+  * @param api_EthernetFramesTxOut3 outgoing event data port
+  */
+pub fn initialize_hlr_16_initial_tx3(api_EthernetFramesTxOut3: Option<SW::SizedEthernetMessage_Impl>) -> bool
+{
+  api_EthernetFramesTxOut3.is_none()
+}
+
+/** IEP-Guar: Initialize Entrypoint for TxFirewall
+  *
+  * @param api_EthernetFramesTxOut0 outgoing event data port
+  * @param api_EthernetFramesTxOut1 outgoing event data port
+  * @param api_EthernetFramesTxOut2 outgoing event data port
+  * @param api_EthernetFramesTxOut3 outgoing event data port
+  */
+pub fn initialize_IEP_Guar(
+  api_EthernetFramesTxOut0: Option<SW::SizedEthernetMessage_Impl>,
+  api_EthernetFramesTxOut1: Option<SW::SizedEthernetMessage_Impl>,
+  api_EthernetFramesTxOut2: Option<SW::SizedEthernetMessage_Impl>,
+  api_EthernetFramesTxOut3: Option<SW::SizedEthernetMessage_Impl>) -> bool
+{
+  initialize_hlr_16_initial_tx0(api_EthernetFramesTxOut0) &&
+  initialize_hlr_16_initial_tx1(api_EthernetFramesTxOut1) &&
+  initialize_hlr_16_initial_tx2(api_EthernetFramesTxOut2) &&
+  initialize_hlr_16_initial_tx3(api_EthernetFramesTxOut3)
+}
+
 /** IEP-Post: Initialize Entrypoint Post-Condition
   *
   * @param api_EthernetFramesTxOut0 outgoing event data port
@@ -127,7 +186,9 @@ pub fn initialize_IEP_Post(
   I_Guar_Guard_EthernetFramesTxOut0(api_EthernetFramesTxOut0) &
   I_Guar_Guard_EthernetFramesTxOut1(api_EthernetFramesTxOut1) &
   I_Guar_Guard_EthernetFramesTxOut2(api_EthernetFramesTxOut2) &
-  I_Guar_Guard_EthernetFramesTxOut3(api_EthernetFramesTxOut3)
+  I_Guar_Guard_EthernetFramesTxOut3(api_EthernetFramesTxOut3)&& 
+
+  initialize_IEP_Guar(api_EthernetFramesTxOut0, api_EthernetFramesTxOut1, api_EthernetFramesTxOut2, api_EthernetFramesTxOut3)
 }
 
 /** Compute Entrypoint Contract

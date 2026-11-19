@@ -88,5 +88,6 @@ clobber::
 
 verus: ${TOP_BUILD_DIR}/Makefile
 	${MAKE} -C ${TOP_BUILD_DIR} verus
+	${MAKE} -C ${TOP_BUILD_DIR} verus-sys-proof
 
 FORCE:

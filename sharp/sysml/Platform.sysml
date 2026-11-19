@@ -57,10 +57,9 @@ package Platform {
         state
           count = mav.rejected_count;
           retained = manager.retained_mode;
-        schema { manager; ap; tx; driver; rx; mav }
+        schema { ap; tx; driver; rx; mav; manager }
         property Carrier_Bounds_And_Preservation "LLR-1/3/4: four connected lanes" {
           at START: count <= 20[u16];
-          after manager: count <= 20[u16];
           after ap: count <= 20[u16];
           after tx: count <= 20[u16];
           after driver: count <= 20[u16];
@@ -82,6 +81,7 @@ package Platform {
                 HasEvent(mav_in2) and mav_out2 == mav_in2)) and
               (HasEvent(mav_out3) implies (GumboLib::GUMBO__Library::valid_mavlink_carrier(mav_out3) and
                 HasEvent(mav_in3) and mav_out3 == mav_in3));
+          after manager: count <= 20[u16];
           at END: count <= 20[u16];
         }
         property Tx_To_Driver_Size "LLR-4/19: all four connected driver inputs" {
@@ -91,8 +91,8 @@ package Platform {
               (HasEvent(driver_in3) implies driver_in3.sz <= 1600[u16]);
         }
         property Recovery_Propagation "HLR-26/27/28/29; LLR-10/11/14" {
-          at START: count <= 20[u16];
-          after manager: count <= 20[u16] and published_mode == retained and
+          // End-of-frame manager publication is carried into the next cycle.
+          at START: count <= 20[u16] and published_mode == retained and
               rx_mode == published_mode and mav_mode == published_mode and
               (manager_error implies published_mode == SW::OperatingMode.Recovery);
           after ap: count <= 20[u16] and published_mode == retained and
@@ -108,10 +108,16 @@ package Platform {
               rx_mode == published_mode and mav_mode == published_mode and
               (manager_error implies published_mode == SW::OperatingMode.Recovery) and
               (published_mode == SW::OperatingMode.Recovery implies (not HasEvent(rx_direct0) & not HasEvent(rx_mav0) & not HasEvent(rx_direct1) & not HasEvent(rx_mav1) & not HasEvent(rx_direct2) & not HasEvent(rx_mav2) & not HasEvent(rx_direct3) & not HasEvent(rx_mav3)));
+          // MAVLink may assert a new error here; manager has not sampled it yet.
           after mav: count <= 20[u16] and published_mode == retained and
               rx_mode == published_mode and mav_mode == published_mode and
               (published_mode == SW::OperatingMode.Recovery implies (not HasEvent(mav_out0) & not HasEvent(mav_out1) & not HasEvent(mav_out2) & not HasEvent(mav_out3)));
-          at END: count <= 20[u16];
+          after manager: count <= 20[u16] and published_mode == retained and
+              rx_mode == published_mode and mav_mode == published_mode and
+              (manager_error implies published_mode == SW::OperatingMode.Recovery);
+          at END: count <= 20[u16] and published_mode == retained and
+              rx_mode == published_mode and mav_mode == published_mode and
+              (manager_error implies published_mode == SW::OperatingMode.Recovery);
         }
       }
     }*/

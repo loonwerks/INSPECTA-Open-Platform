@@ -10,20 +10,20 @@
 
 
 bool MavlinkRx0_is_empty(void);
-bool get_MavlinkRx0_poll(sb_event_counter_t *numDropped, SW_RawEthernetMessage *data);
-bool get_MavlinkRx0(SW_RawEthernetMessage *data);
+bool get_MavlinkRx0_poll(sb_event_counter_t *numDropped, SW_MAVLinkUDPMessage_Impl *data);
+bool get_MavlinkRx0(SW_MAVLinkUDPMessage_Impl *data);
 uintmax_t get_MavlinkRx0_num_invalid(void);
 bool MavlinkRx1_is_empty(void);
-bool get_MavlinkRx1_poll(sb_event_counter_t *numDropped, SW_RawEthernetMessage *data);
-bool get_MavlinkRx1(SW_RawEthernetMessage *data);
+bool get_MavlinkRx1_poll(sb_event_counter_t *numDropped, SW_MAVLinkUDPMessage_Impl *data);
+bool get_MavlinkRx1(SW_MAVLinkUDPMessage_Impl *data);
 uintmax_t get_MavlinkRx1_num_invalid(void);
 bool MavlinkRx2_is_empty(void);
-bool get_MavlinkRx2_poll(sb_event_counter_t *numDropped, SW_RawEthernetMessage *data);
-bool get_MavlinkRx2(SW_RawEthernetMessage *data);
+bool get_MavlinkRx2_poll(sb_event_counter_t *numDropped, SW_MAVLinkUDPMessage_Impl *data);
+bool get_MavlinkRx2(SW_MAVLinkUDPMessage_Impl *data);
 uintmax_t get_MavlinkRx2_num_invalid(void);
 bool MavlinkRx3_is_empty(void);
-bool get_MavlinkRx3_poll(sb_event_counter_t *numDropped, SW_RawEthernetMessage *data);
-bool get_MavlinkRx3(SW_RawEthernetMessage *data);
+bool get_MavlinkRx3_poll(sb_event_counter_t *numDropped, SW_MAVLinkUDPMessage_Impl *data);
+bool get_MavlinkRx3(SW_MAVLinkUDPMessage_Impl *data);
 uintmax_t get_MavlinkRx3_num_invalid(void);
 bool FirewallRx0_is_empty(void);
 bool get_FirewallRx0_poll(sb_event_counter_t *numDropped, SW_RawEthernetMessage *data);

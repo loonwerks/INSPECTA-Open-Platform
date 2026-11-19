@@ -7,15 +7,38 @@ use proptest::prelude::*;
 
 /// container for component's incoming port values
 pub struct PreStateContainer {
-  pub api_In0: Option<SW::UdpFrame_Impl>,
-  pub api_In1: Option<SW::UdpFrame_Impl>,
-  pub api_In2: Option<SW::UdpFrame_Impl>,
-  pub api_In3: Option<SW::UdpFrame_Impl>,
+  pub api_Mode: SW::OperatingMode,
+  pub api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
+  pub api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
+  pub api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
+  pub api_In3: Option<SW::MAVLinkUDPMessage_Impl>,
+}
+
+/// container for component's incoming port values and GUMBO state variables
+pub struct PreStateContainer_wGSV {
+  pub In_rejected_count: u16,
+  pub api_Mode: SW::OperatingMode,
+  pub api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
+  pub api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
+  pub api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
+  pub api_In3: Option<SW::MAVLinkUDPMessage_Impl>,
 }
 
 /// setter for component's incoming port values
 pub fn put_concrete_inputs_container(container: PreStateContainer)
 {
+  put_Mode(container.api_Mode);
+  put_In0(container.api_In0);
+  put_In1(container.api_In1);
+  put_In2(container.api_In2);
+  put_In3(container.api_In3);
+}
+
+/// setter for component's incoming port values and GUMBO state variables
+pub fn put_concrete_inputs_container_wGSV(container: PreStateContainer_wGSV)
+{
+  put_rejected_count(container.In_rejected_count);
+  put_Mode(container.api_Mode);
   put_In0(container.api_In0);
   put_In1(container.api_In1);
   put_In2(container.api_In2);
@@ -24,61 +47,114 @@ pub fn put_concrete_inputs_container(container: PreStateContainer)
 
 /// setter for component's incoming port values
 pub fn put_concrete_inputs(
-  In0: Option<SW::UdpFrame_Impl>,
-  In1: Option<SW::UdpFrame_Impl>,
-  In2: Option<SW::UdpFrame_Impl>,
-  In3: Option<SW::UdpFrame_Impl>)
+  Mode: SW::OperatingMode,
+  In0: Option<SW::MAVLinkUDPMessage_Impl>,
+  In1: Option<SW::MAVLinkUDPMessage_Impl>,
+  In2: Option<SW::MAVLinkUDPMessage_Impl>,
+  In3: Option<SW::MAVLinkUDPMessage_Impl>)
 {
+  put_Mode(Mode);
   put_In0(In0);
   put_In1(In1);
   put_In2(In2);
   put_In3(In3);
 }
 
+/// setter for component's incoming port values and GUMBO state variables
+pub fn put_concrete_inputs_wGSV(
+  In_rejected_count: u16,
+  Mode: SW::OperatingMode,
+  In0: Option<SW::MAVLinkUDPMessage_Impl>,
+  In1: Option<SW::MAVLinkUDPMessage_Impl>,
+  In2: Option<SW::MAVLinkUDPMessage_Impl>,
+  In3: Option<SW::MAVLinkUDPMessage_Impl>)
+{
+  put_rejected_count(In_rejected_count);
+  put_Mode(Mode);
+  put_In0(In0);
+  put_In1(In1);
+  put_In2(In2);
+  put_In3(In3);
+}
+
+/// setter for IN DataPort
+pub fn put_Mode(value: SW::OperatingMode)
+{
+  *extern_api::IN_Mode.lock().unwrap_or_else(|e| e.into_inner()) = Some(value)
+}
+
+/// getter for OUT DataPort
+pub fn get_ErrorStatus() -> bool
+{
+  return extern_api::OUT_ErrorStatus.lock().unwrap_or_else(|e| e.into_inner()).expect("Not expecting None")
+}
+
 /// setter for IN EventDataPort
-pub fn put_In0(value: Option<SW::UdpFrame_Impl>)
+pub fn put_In0(value: Option<SW::MAVLinkUDPMessage_Impl>)
 {
   *extern_api::IN_In0.lock().unwrap_or_else(|e| e.into_inner()) = value
 }
 
 /// setter for IN EventDataPort
-pub fn put_In1(value: Option<SW::UdpFrame_Impl>)
+pub fn put_In1(value: Option<SW::MAVLinkUDPMessage_Impl>)
 {
   *extern_api::IN_In1.lock().unwrap_or_else(|e| e.into_inner()) = value
 }
 
 /// setter for IN EventDataPort
-pub fn put_In2(value: Option<SW::UdpFrame_Impl>)
+pub fn put_In2(value: Option<SW::MAVLinkUDPMessage_Impl>)
 {
   *extern_api::IN_In2.lock().unwrap_or_else(|e| e.into_inner()) = value
 }
 
 /// setter for IN EventDataPort
-pub fn put_In3(value: Option<SW::UdpFrame_Impl>)
+pub fn put_In3(value: Option<SW::MAVLinkUDPMessage_Impl>)
 {
   *extern_api::IN_In3.lock().unwrap_or_else(|e| e.into_inner()) = value
 }
 
 /// getter for OUT EventDataPort
-pub fn get_Out0() -> Option<SW::RawEthernetMessage>
+pub fn get_Out0() -> Option<SW::MAVLinkUDPMessage_Impl>
 {
   return extern_api::OUT_Out0.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 /// getter for OUT EventDataPort
-pub fn get_Out1() -> Option<SW::RawEthernetMessage>
+pub fn get_Out1() -> Option<SW::MAVLinkUDPMessage_Impl>
 {
   return extern_api::OUT_Out1.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 /// getter for OUT EventDataPort
-pub fn get_Out2() -> Option<SW::RawEthernetMessage>
+pub fn get_Out2() -> Option<SW::MAVLinkUDPMessage_Impl>
 {
   return extern_api::OUT_Out2.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 /// getter for OUT EventDataPort
-pub fn get_Out3() -> Option<SW::RawEthernetMessage>
+pub fn get_Out3() -> Option<SW::MAVLinkUDPMessage_Impl>
 {
   return extern_api::OUT_Out3.lock().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
+/// getter for GUMBO State Variable
+pub fn get_rejected_count() -> u16
+{
+  unsafe {
+    match &crate::app {
+      Some(inner) => inner.rejected_count,
+      None => panic!("The app is None")
+    }
+  }
+}
+
+/// setter for GUMBO State Variable
+pub fn put_rejected_count(value: u16)
+{
+  unsafe {
+    match &mut crate::app {
+      Some(inner) => inner.rejected_count = value,
+      None => panic!("The app is None")
+    }
+  }
 }

@@ -10,9 +10,17 @@ verus! {
 
   pub trait seL4_MavlinkFirewall_MavlinkFirewall_Put_Api: seL4_MavlinkFirewall_MavlinkFirewall_Api {
     #[verifier::external_body]
+    fn unverified_put_ErrorStatus(
+      &mut self,
+      value: bool)
+    {
+      extern_api::unsafe_put_ErrorStatus(&value);
+    }
+
+    #[verifier::external_body]
     fn unverified_put_Out0(
       &mut self,
-      value: SW::RawEthernetMessage)
+      value: SW::MAVLinkUDPMessage_Impl)
     {
       extern_api::unsafe_put_Out0(&value);
     }
@@ -20,7 +28,7 @@ verus! {
     #[verifier::external_body]
     fn unverified_put_Out1(
       &mut self,
-      value: SW::RawEthernetMessage)
+      value: SW::MAVLinkUDPMessage_Impl)
     {
       extern_api::unsafe_put_Out1(&value);
     }
@@ -28,7 +36,7 @@ verus! {
     #[verifier::external_body]
     fn unverified_put_Out2(
       &mut self,
-      value: SW::RawEthernetMessage)
+      value: SW::MAVLinkUDPMessage_Impl)
     {
       extern_api::unsafe_put_Out2(&value);
     }
@@ -36,7 +44,7 @@ verus! {
     #[verifier::external_body]
     fn unverified_put_Out3(
       &mut self,
-      value: SW::RawEthernetMessage)
+      value: SW::MAVLinkUDPMessage_Impl)
     {
       extern_api::unsafe_put_Out3(&value);
     }
@@ -44,9 +52,25 @@ verus! {
 
   pub trait seL4_MavlinkFirewall_MavlinkFirewall_Get_Api: seL4_MavlinkFirewall_MavlinkFirewall_Api {
     #[verifier::external_body]
+    fn unverified_get_Mode(
+      &mut self,
+      value: &Ghost<SW::OperatingMode>) -> (res : SW::OperatingMode)
+      ensures
+        res == value@,
+    {
+      return extern_api::unsafe_get_Mode();
+    }
+
+    #[verifier::external_body]
+    fn unverified_get_Mode_num_invalid(&self) -> u64
+    {
+      return extern_api::unsafe_get_Mode_num_invalid();
+    }
+
+    #[verifier::external_body]
     fn unverified_get_In0(
       &mut self,
-      value: &Ghost<Option<SW::UdpFrame_Impl>>) -> (res : Option<SW::UdpFrame_Impl>)
+      value: &Ghost<Option<SW::MAVLinkUDPMessage_Impl>>) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
       ensures
         res == value@,
     {
@@ -62,7 +86,7 @@ verus! {
     #[verifier::external_body]
     fn unverified_get_In1(
       &mut self,
-      value: &Ghost<Option<SW::UdpFrame_Impl>>) -> (res : Option<SW::UdpFrame_Impl>)
+      value: &Ghost<Option<SW::MAVLinkUDPMessage_Impl>>) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
       ensures
         res == value@,
     {
@@ -78,7 +102,7 @@ verus! {
     #[verifier::external_body]
     fn unverified_get_In2(
       &mut self,
-      value: &Ghost<Option<SW::UdpFrame_Impl>>) -> (res : Option<SW::UdpFrame_Impl>)
+      value: &Ghost<Option<SW::MAVLinkUDPMessage_Impl>>) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
       ensures
         res == value@,
     {
@@ -94,7 +118,7 @@ verus! {
     #[verifier::external_body]
     fn unverified_get_In3(
       &mut self,
-      value: &Ghost<Option<SW::UdpFrame_Impl>>) -> (res : Option<SW::UdpFrame_Impl>)
+      value: &Ghost<Option<SW::MAVLinkUDPMessage_Impl>>) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
       ensures
         res == value@,
     {
@@ -106,6 +130,106 @@ verus! {
     {
       return extern_api::unsafe_get_In3_num_invalid();
     }
+
+    #[verifier::external_body]
+    fn unverified_peek_Mode(
+      &self,
+      value: &Ghost<SW::OperatingMode>) -> (res : SW::OperatingMode)
+      ensures
+        res == value@,
+    {
+      return extern_api::unsafe_peek_Mode();
+    }
+
+    #[verifier::external_body]
+    fn unverified_peek_ErrorStatus(
+      &self,
+      value: &Ghost<bool>) -> (res : bool)
+      ensures
+        res == value@,
+    {
+      return extern_api::unsafe_peek_ErrorStatus();
+    }
+
+    #[verifier::external_body]
+    fn unverified_peek_In0(
+      &self,
+      value: &Ghost<Option<SW::MAVLinkUDPMessage_Impl>>) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == value@,
+    {
+      return extern_api::unsafe_peek_In0();
+    }
+
+    #[verifier::external_body]
+    fn unverified_peek_In1(
+      &self,
+      value: &Ghost<Option<SW::MAVLinkUDPMessage_Impl>>) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == value@,
+    {
+      return extern_api::unsafe_peek_In1();
+    }
+
+    #[verifier::external_body]
+    fn unverified_peek_In2(
+      &self,
+      value: &Ghost<Option<SW::MAVLinkUDPMessage_Impl>>) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == value@,
+    {
+      return extern_api::unsafe_peek_In2();
+    }
+
+    #[verifier::external_body]
+    fn unverified_peek_In3(
+      &self,
+      value: &Ghost<Option<SW::MAVLinkUDPMessage_Impl>>) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == value@,
+    {
+      return extern_api::unsafe_peek_In3();
+    }
+
+    #[verifier::external_body]
+    fn unverified_peek_Out0(
+      &self,
+      value: &Ghost<Option<SW::MAVLinkUDPMessage_Impl>>) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == value@,
+    {
+      return extern_api::unsafe_peek_Out0();
+    }
+
+    #[verifier::external_body]
+    fn unverified_peek_Out1(
+      &self,
+      value: &Ghost<Option<SW::MAVLinkUDPMessage_Impl>>) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == value@,
+    {
+      return extern_api::unsafe_peek_Out1();
+    }
+
+    #[verifier::external_body]
+    fn unverified_peek_Out2(
+      &self,
+      value: &Ghost<Option<SW::MAVLinkUDPMessage_Impl>>) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == value@,
+    {
+      return extern_api::unsafe_peek_Out2();
+    }
+
+    #[verifier::external_body]
+    fn unverified_peek_Out3(
+      &self,
+      value: &Ghost<Option<SW::MAVLinkUDPMessage_Impl>>) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == value@,
+    {
+      return extern_api::unsafe_peek_Out3();
+    }
   }
 
   pub trait seL4_MavlinkFirewall_MavlinkFirewall_Full_Api: seL4_MavlinkFirewall_MavlinkFirewall_Put_Api + seL4_MavlinkFirewall_MavlinkFirewall_Get_Api {}
@@ -113,21 +237,46 @@ verus! {
   pub struct seL4_MavlinkFirewall_MavlinkFirewall_Application_Api<API: seL4_MavlinkFirewall_MavlinkFirewall_Api> {
     pub api: API,
 
-    pub ghost In0: Option<SW::UdpFrame_Impl>,
-    pub ghost In1: Option<SW::UdpFrame_Impl>,
-    pub ghost In2: Option<SW::UdpFrame_Impl>,
-    pub ghost In3: Option<SW::UdpFrame_Impl>,
-    pub ghost Out0: Option<SW::RawEthernetMessage>,
-    pub ghost Out1: Option<SW::RawEthernetMessage>,
-    pub ghost Out2: Option<SW::RawEthernetMessage>,
-    pub ghost Out3: Option<SW::RawEthernetMessage>,
+    pub ghost Mode: SW::OperatingMode,
+    pub ghost In0: Option<SW::MAVLinkUDPMessage_Impl>,
+    pub ghost In1: Option<SW::MAVLinkUDPMessage_Impl>,
+    pub ghost In2: Option<SW::MAVLinkUDPMessage_Impl>,
+    pub ghost In3: Option<SW::MAVLinkUDPMessage_Impl>,
+    pub ghost ErrorStatus: bool,
+    pub ghost Out0: Option<SW::MAVLinkUDPMessage_Impl>,
+    pub ghost Out1: Option<SW::MAVLinkUDPMessage_Impl>,
+    pub ghost Out2: Option<SW::MAVLinkUDPMessage_Impl>,
+    pub ghost Out3: Option<SW::MAVLinkUDPMessage_Impl>,
   }
 
   impl<API: seL4_MavlinkFirewall_MavlinkFirewall_Put_Api> seL4_MavlinkFirewall_MavlinkFirewall_Application_Api<API> {
+    pub fn put_ErrorStatus(
+      &mut self,
+      value: bool)
+      ensures
+        old(self).Mode == final(self).Mode,
+        final(self).ErrorStatus == value,
+        old(self).In0 == final(self).In0,
+        old(self).In1 == final(self).In1,
+        old(self).In2 == final(self).In2,
+        old(self).In3 == final(self).In3,
+        old(self).Out0 == final(self).Out0,
+        old(self).Out1 == final(self).Out1,
+        old(self).Out2 == final(self).Out2,
+        old(self).Out3 == final(self).Out3,
+    {
+      self.api.unverified_put_ErrorStatus(value);
+      proof { self.ErrorStatus = value; }
+    }
     pub fn put_Out0(
       &mut self,
-      value: SW::RawEthernetMessage)
+      value: SW::MAVLinkUDPMessage_Impl)
+      requires
+        // guarantee llr_9_output0_allowed
+        crate::component::seL4_MavlinkFirewall_MavlinkFirewall_app::msg_is_allowed(value),
       ensures
+        old(self).Mode == final(self).Mode,
+        old(self).ErrorStatus == final(self).ErrorStatus,
         old(self).In0 == final(self).In0,
         old(self).In1 == final(self).In1,
         old(self).In2 == final(self).In2,
@@ -142,8 +291,13 @@ verus! {
     }
     pub fn put_Out1(
       &mut self,
-      value: SW::RawEthernetMessage)
+      value: SW::MAVLinkUDPMessage_Impl)
+      requires
+        // guarantee llr_9_output1_allowed
+        crate::component::seL4_MavlinkFirewall_MavlinkFirewall_app::msg_is_allowed(value),
       ensures
+        old(self).Mode == final(self).Mode,
+        old(self).ErrorStatus == final(self).ErrorStatus,
         old(self).In0 == final(self).In0,
         old(self).In1 == final(self).In1,
         old(self).In2 == final(self).In2,
@@ -158,8 +312,13 @@ verus! {
     }
     pub fn put_Out2(
       &mut self,
-      value: SW::RawEthernetMessage)
+      value: SW::MAVLinkUDPMessage_Impl)
+      requires
+        // guarantee llr_9_output2_allowed
+        crate::component::seL4_MavlinkFirewall_MavlinkFirewall_app::msg_is_allowed(value),
       ensures
+        old(self).Mode == final(self).Mode,
+        old(self).ErrorStatus == final(self).ErrorStatus,
         old(self).In0 == final(self).In0,
         old(self).In1 == final(self).In1,
         old(self).In2 == final(self).In2,
@@ -174,8 +333,13 @@ verus! {
     }
     pub fn put_Out3(
       &mut self,
-      value: SW::RawEthernetMessage)
+      value: SW::MAVLinkUDPMessage_Impl)
+      requires
+        // guarantee llr_9_output3_allowed
+        crate::component::seL4_MavlinkFirewall_MavlinkFirewall_app::msg_is_allowed(value),
       ensures
+        old(self).Mode == final(self).Mode,
+        old(self).ErrorStatus == final(self).ErrorStatus,
         old(self).In0 == final(self).In0,
         old(self).In1 == final(self).In1,
         old(self).In2 == final(self).In2,
@@ -191,8 +355,32 @@ verus! {
   }
 
   impl<API: seL4_MavlinkFirewall_MavlinkFirewall_Get_Api> seL4_MavlinkFirewall_MavlinkFirewall_Application_Api<API> {
-    pub fn get_In0(&mut self) -> (res : Option<SW::UdpFrame_Impl>)
+    pub fn get_Mode(&mut self) -> (res : SW::OperatingMode)
       ensures
+        old(self).Mode == final(self).Mode,
+        res == final(self).Mode,
+        old(self).ErrorStatus == final(self).ErrorStatus,
+        old(self).In0 == final(self).In0,
+        old(self).In1 == final(self).In1,
+        old(self).In2 == final(self).In2,
+        old(self).In3 == final(self).In3,
+        old(self).Out0 == final(self).Out0,
+        old(self).Out1 == final(self).Out1,
+        old(self).Out2 == final(self).Out2,
+        old(self).Out3 == final(self).Out3,
+    {
+      self.api.unverified_get_Mode(&Ghost(self.Mode))
+    }/// The number of messages received on Mode that were dropped because they held
+    /// an invalid bit pattern (an out-of-range enum, a bool that is neither 0 nor 1, or a
+    /// string with no terminating NUL)
+    pub fn get_Mode_num_invalid(&self) -> u64
+    {
+      self.api.unverified_get_Mode_num_invalid()
+    }
+    pub fn get_In0(&mut self) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        old(self).Mode == final(self).Mode,
+        old(self).ErrorStatus == final(self).ErrorStatus,
         old(self).In0 == final(self).In0,
         res == final(self).In0,
         old(self).In1 == final(self).In1,
@@ -211,8 +399,10 @@ verus! {
     {
       self.api.unverified_get_In0_num_invalid()
     }
-    pub fn get_In1(&mut self) -> (res : Option<SW::UdpFrame_Impl>)
+    pub fn get_In1(&mut self) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
       ensures
+        old(self).Mode == final(self).Mode,
+        old(self).ErrorStatus == final(self).ErrorStatus,
         old(self).In0 == final(self).In0,
         old(self).In1 == final(self).In1,
         res == final(self).In1,
@@ -231,8 +421,10 @@ verus! {
     {
       self.api.unverified_get_In1_num_invalid()
     }
-    pub fn get_In2(&mut self) -> (res : Option<SW::UdpFrame_Impl>)
+    pub fn get_In2(&mut self) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
       ensures
+        old(self).Mode == final(self).Mode,
+        old(self).ErrorStatus == final(self).ErrorStatus,
         old(self).In0 == final(self).In0,
         old(self).In1 == final(self).In1,
         old(self).In2 == final(self).In2,
@@ -251,8 +443,10 @@ verus! {
     {
       self.api.unverified_get_In2_num_invalid()
     }
-    pub fn get_In3(&mut self) -> (res : Option<SW::UdpFrame_Impl>)
+    pub fn get_In3(&mut self) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
       ensures
+        old(self).Mode == final(self).Mode,
+        old(self).ErrorStatus == final(self).ErrorStatus,
         old(self).In0 == final(self).In0,
         old(self).In1 == final(self).In1,
         old(self).In2 == final(self).In2,
@@ -271,6 +465,66 @@ verus! {
     {
       self.api.unverified_get_In3_num_invalid()
     }
+    pub fn peek_Mode(&self) -> (res : SW::OperatingMode)
+      ensures
+        res == self.Mode,
+    {
+      self.api.unverified_peek_Mode(&Ghost(self.Mode))
+    }
+    pub fn peek_ErrorStatus(&self) -> (res : bool)
+      ensures
+        res == self.ErrorStatus,
+    {
+      self.api.unverified_peek_ErrorStatus(&Ghost(self.ErrorStatus))
+    }
+    pub fn peek_In0(&self) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == self.In0,
+    {
+      self.api.unverified_peek_In0(&Ghost(self.In0))
+    }
+    pub fn peek_In1(&self) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == self.In1,
+    {
+      self.api.unverified_peek_In1(&Ghost(self.In1))
+    }
+    pub fn peek_In2(&self) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == self.In2,
+    {
+      self.api.unverified_peek_In2(&Ghost(self.In2))
+    }
+    pub fn peek_In3(&self) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == self.In3,
+    {
+      self.api.unverified_peek_In3(&Ghost(self.In3))
+    }
+    pub fn peek_Out0(&self) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == self.Out0,
+    {
+      self.api.unverified_peek_Out0(&Ghost(self.Out0))
+    }
+    pub fn peek_Out1(&self) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == self.Out1,
+    {
+      self.api.unverified_peek_Out1(&Ghost(self.Out1))
+    }
+    pub fn peek_Out2(&self) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == self.Out2,
+    {
+      self.api.unverified_peek_Out2(&Ghost(self.Out2))
+    }
+    pub fn peek_Out3(&self) -> (res : Option<SW::MAVLinkUDPMessage_Impl>)
+      ensures
+        res == self.Out3,
+    {
+      self.api.unverified_peek_Out3(&Ghost(self.Out3))
+    }
   }
 
   pub struct seL4_MavlinkFirewall_MavlinkFirewall_Initialization_Api;
@@ -281,10 +535,12 @@ verus! {
     return seL4_MavlinkFirewall_MavlinkFirewall_Application_Api {
       api: seL4_MavlinkFirewall_MavlinkFirewall_Initialization_Api {},
 
+      Mode: SW::OperatingMode::Normal,
       In0: None,
       In1: None,
       In2: None,
       In3: None,
+      ErrorStatus: false,
       Out0: None,
       Out1: None,
       Out2: None,
@@ -302,10 +558,12 @@ verus! {
     return seL4_MavlinkFirewall_MavlinkFirewall_Application_Api {
       api: seL4_MavlinkFirewall_MavlinkFirewall_Compute_Api {},
 
+      Mode: SW::OperatingMode::Normal,
       In0: None,
       In1: None,
       In2: None,
       In3: None,
+      ErrorStatus: false,
       Out0: None,
       Out1: None,
       Out2: None,

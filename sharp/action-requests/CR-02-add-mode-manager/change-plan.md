@@ -315,3 +315,14 @@ before W1 acceptance. Add SysGUMBOSysSpecCheck within W1. Its audited property-r
 gate remains required. All original W1 compile/schedule, W2/W3 implementation/runtime,
 requirements ownership and hardware acceptance obligations remain unchanged. This
 amendment changes the proof route, not functional requirements or the accepted schedule.
+
+## Developer scheduling correction — 2026-11-19
+
+Developer explained that initialization completes before time_triggered calls and
+inputs are updated immediately before each component dispatch, not at frame start.
+Developer accepted retaining generated ModeManager-last order and instructed “continue”.
+The current cycle is ArduPilot -> Tx -> driver -> Rx -> MAVLink -> ModeManager.
+It is a rotation of manager-first with the same causal MAVLink D0 -> manager -> Rx ->
+MAVLink D1 order. No schedule override was applied. The earlier claimed necessity for
+manager-first initialization or Recovery propagation was incorrect and is superseded.
+Current proofs and review: reports/CR-02/runtime-codegen-review.md and reports/CR-02/system-proof-manager-last/.

@@ -154,10 +154,76 @@ pub fn wellformed_arp_frame(aframe: SW::RawEthernetMessage) -> bool
     valid_arp_ptype(aframe)
 }
 
+pub fn ethernet_header_bytes() -> u16
+{
+  14u16
+}
+
+pub fn ipv4_header_bytes() -> u16
+{
+  20u16
+}
+
+pub fn udp_header_bytes() -> u16
+{
+  8u16
+}
+
+pub fn minimum_ipv4_udp_bytes() -> u16
+{
+  28u16
+}
+
+pub fn maximum_ipv4_packet_bytes() -> u16
+{
+  1586u16
+}
+
+pub fn udp_payload_offset_bytes() -> u16
+{
+  42u16
+}
+
+pub fn ipv4_total_length_bytes(aframe: SW::RawEthernetMessage) -> u16
+{
+  two_bytes_to_u16_be(aframe[16], aframe[17])
+}
+
+pub fn udp_length_bytes(aframe: SW::RawEthernetMessage) -> u16
+{
+  two_bytes_to_u16_be(aframe[38], aframe[39])
+}
+
+pub fn ipv4_payload_length_bytes(aframe: SW::RawEthernetMessage) -> u16
+{
+  ipv4_total_length_bytes(aframe) - ipv4_header_bytes()
+}
+
+pub fn udp_payload_length_bytes(aframe: SW::RawEthernetMessage) -> u16
+{
+  udp_length_bytes(aframe) - udp_header_bytes()
+}
+
+pub fn ipv4_contains_udp_header(aframe: SW::RawEthernetMessage) -> bool
+{
+  ipv4_total_length_bytes(aframe) >= minimum_ipv4_udp_bytes()
+}
+
+pub fn udp_contains_header(aframe: SW::RawEthernetMessage) -> bool
+{
+  udp_length_bytes(aframe) >= udp_header_bytes()
+}
+
+pub fn udp_length_matches_ipv4_payload(aframe: SW::RawEthernetMessage) -> bool
+{
+  udp_length_bytes(aframe) == ipv4_payload_length_bytes(aframe)
+}
+
 pub fn valid_ipv4_length(aframe: SW::RawEthernetMessage) -> bool
 {
   (aframe.len() == 1600) &&
-    (two_bytes_to_u16_be(aframe[16], aframe[17]) <= 9000u16)
+    (ipv4_total_length_bytes(aframe) >= ipv4_header_bytes()) &&
+    (ipv4_total_length_bytes(aframe) <= maximum_ipv4_packet_bytes())
 }
 
 pub fn valid_ipv4_protocol(aframe: SW::RawEthernetMessage) -> bool
@@ -219,7 +285,7 @@ pub fn valid_output_ipv4_size(
   output: SW::SizedEthernetMessage_Impl) -> bool
 {
   (input.len() == 1600) &&
-    (output.sz == two_bytes_to_u16_be(input[16], input[17]) + 14u16)
+    (output.sz == ipv4_total_length_bytes(input) + ethernet_header_bytes())
 }
 
 pub fn tx_allow_outbound_frame(aframe: SW::RawEthernetMessage) -> bool
@@ -289,9 +355,12 @@ pub fn valid_ipv4_tcp(aframe: SW::RawEthernetMessage) -> bool
 
 pub fn valid_ipv4_udp(aframe: SW::RawEthernetMessage) -> bool
 {
-  frame_is_wellformed_eth2(aframe) & frame_has_ipv4(aframe) &
-    wellformed_ipv4_frame(aframe) &
-    ipv4_is_udp(aframe)
+  frame_is_wellformed_eth2(aframe) && frame_has_ipv4(aframe) &&
+    wellformed_ipv4_frame(aframe) &&
+    ipv4_is_udp(aframe) &&
+    ipv4_contains_udp_header(aframe) &&
+    udp_contains_header(aframe) &&
+    udp_length_matches_ipv4_payload(aframe)
 }
 
 pub fn valid_ipv4_tcp_port(aframe: SW::RawEthernetMessage) -> bool
@@ -302,7 +371,8 @@ pub fn valid_ipv4_tcp_port(aframe: SW::RawEthernetMessage) -> bool
 pub fn valid_ipv4_udp_port(aframe: SW::RawEthernetMessage) -> bool
 {
   valid_ipv4_udp(aframe) & udp_is_valid_direct_dst_port(aframe) &
-    !(udp_is_mavlink(aframe))
+    !(udp_is_mavlink_src_port(aframe)) &
+    !(udp_is_mavlink_dst_port(aframe))
 }
 
 pub fn valid_ipv4_udp_mavlink(aframe: SW::RawEthernetMessage) -> bool
@@ -334,11 +404,19 @@ pub fn input_eq_mav_output_payload(
     (0..=payload.len() - 1).all(|i| aframe[i + headers.len()] == payload[i])
 }
 
+pub fn valid_mavlink_carrier(carrier: SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  valid_ipv4_udp_mavlink(carrier.ethernet_frame) &&
+    (carrier.payload_offset == udp_payload_offset_bytes()) &&
+    (carrier.payload_length == udp_payload_length_bytes(carrier.ethernet_frame))
+}
+
 pub fn input_eq_mav_output(
   aframe: SW::RawEthernetMessage,
-  output: SW::UdpFrame_Impl) -> bool
+  output: SW::MAVLinkUDPMessage_Impl) -> bool
 {
-  input_eq_mav_output_headers(aframe, output.headers) & input_eq_mav_output_payload(aframe, output.payload, output.headers)
+  (aframe == output.ethernet_frame) &&
+    valid_mavlink_carrier(output)
 }
 
 pub fn mav_input_headers_eq_output(
@@ -360,10 +438,10 @@ pub fn mav_input_payload_eq_output(
 }
 
 pub fn mav_input_eq_output(
-  input: SW::UdpFrame_Impl,
-  aframe: SW::RawEthernetMessage) -> bool
+  input: SW::MAVLinkUDPMessage_Impl,
+  output: SW::MAVLinkUDPMessage_Impl) -> bool
 {
-  mav_input_headers_eq_output(input.headers, aframe) & mav_input_payload_eq_output(input.payload, input.headers, aframe)
+  input == output
 }
 // END MARKER GUMBO RUST MARKER
 
@@ -485,10 +563,76 @@ verus! {
       valid_arp_ptype_spec(aframe)
   }
 
+  pub open spec fn ethernet_header_bytes_spec() -> u16
+  {
+    14u16
+  }
+
+  pub open spec fn ipv4_header_bytes_spec() -> u16
+  {
+    20u16
+  }
+
+  pub open spec fn udp_header_bytes_spec() -> u16
+  {
+    8u16
+  }
+
+  pub open spec fn minimum_ipv4_udp_bytes_spec() -> u16
+  {
+    28u16
+  }
+
+  pub open spec fn maximum_ipv4_packet_bytes_spec() -> u16
+  {
+    1586u16
+  }
+
+  pub open spec fn udp_payload_offset_bytes_spec() -> u16
+  {
+    42u16
+  }
+
+  pub open spec fn ipv4_total_length_bytes_spec(aframe: SW::RawEthernetMessage) -> u16
+  {
+    two_bytes_to_u16_be_spec(aframe[16], aframe[17])
+  }
+
+  pub open spec fn udp_length_bytes_spec(aframe: SW::RawEthernetMessage) -> u16
+  {
+    two_bytes_to_u16_be_spec(aframe[38], aframe[39])
+  }
+
+  pub open spec fn ipv4_payload_length_bytes_spec(aframe: SW::RawEthernetMessage) -> u16
+  {
+    (ipv4_total_length_bytes_spec(aframe) - ipv4_header_bytes_spec()) as u16
+  }
+
+  pub open spec fn udp_payload_length_bytes_spec(aframe: SW::RawEthernetMessage) -> u16
+  {
+    (udp_length_bytes_spec(aframe) - udp_header_bytes_spec()) as u16
+  }
+
+  pub open spec fn ipv4_contains_udp_header_spec(aframe: SW::RawEthernetMessage) -> bool
+  {
+    ipv4_total_length_bytes_spec(aframe) >= minimum_ipv4_udp_bytes_spec()
+  }
+
+  pub open spec fn udp_contains_header_spec(aframe: SW::RawEthernetMessage) -> bool
+  {
+    udp_length_bytes_spec(aframe) >= udp_header_bytes_spec()
+  }
+
+  pub open spec fn udp_length_matches_ipv4_payload_spec(aframe: SW::RawEthernetMessage) -> bool
+  {
+    udp_length_bytes_spec(aframe) == ipv4_payload_length_bytes_spec(aframe)
+  }
+
   pub open spec fn valid_ipv4_length_spec(aframe: SW::RawEthernetMessage) -> bool
   {
     (aframe.len() == 1600) &&
-      (two_bytes_to_u16_be_spec(aframe[16], aframe[17]) <= 9000u16)
+      (ipv4_total_length_bytes_spec(aframe) >= ipv4_header_bytes_spec()) &&
+      (ipv4_total_length_bytes_spec(aframe) <= maximum_ipv4_packet_bytes_spec())
   }
 
   pub open spec fn valid_ipv4_protocol_spec(aframe: SW::RawEthernetMessage) -> bool
@@ -550,7 +694,7 @@ verus! {
     output: SW::SizedEthernetMessage_Impl) -> bool
   {
     (input.len() == 1600) &&
-      (output.sz == two_bytes_to_u16_be_spec(input[16], input[17]) + 14u16)
+      (output.sz == ipv4_total_length_bytes_spec(input) + ethernet_header_bytes_spec())
   }
 
   pub open spec fn tx_allow_outbound_frame_spec(aframe: SW::RawEthernetMessage) -> bool
@@ -620,9 +764,12 @@ verus! {
 
   pub open spec fn valid_ipv4_udp_spec(aframe: SW::RawEthernetMessage) -> bool
   {
-    ((frame_is_wellformed_eth2_spec(aframe) && frame_has_ipv4_spec(aframe)) &&
-      wellformed_ipv4_frame_spec(aframe)) &&
-      ipv4_is_udp_spec(aframe)
+    frame_is_wellformed_eth2_spec(aframe) && frame_has_ipv4_spec(aframe) &&
+      wellformed_ipv4_frame_spec(aframe) &&
+      ipv4_is_udp_spec(aframe) &&
+      ipv4_contains_udp_header_spec(aframe) &&
+      udp_contains_header_spec(aframe) &&
+      udp_length_matches_ipv4_payload_spec(aframe)
   }
 
   pub open spec fn valid_ipv4_tcp_port_spec(aframe: SW::RawEthernetMessage) -> bool
@@ -632,8 +779,9 @@ verus! {
 
   pub open spec fn valid_ipv4_udp_port_spec(aframe: SW::RawEthernetMessage) -> bool
   {
-    (valid_ipv4_udp_spec(aframe) && udp_is_valid_direct_dst_port_spec(aframe)) &&
-      !(udp_is_mavlink_spec(aframe))
+    ((valid_ipv4_udp_spec(aframe) && udp_is_valid_direct_dst_port_spec(aframe)) &&
+      !(udp_is_mavlink_src_port_spec(aframe))) &&
+      !(udp_is_mavlink_dst_port_spec(aframe))
   }
 
   pub open spec fn valid_ipv4_udp_mavlink_spec(aframe: SW::RawEthernetMessage) -> bool
@@ -665,11 +813,19 @@ verus! {
       forall|i:int| 0 <= i <= payload.len() - 1 ==> #[trigger] aframe[i + headers.len()] == payload[i]
   }
 
+  pub open spec fn valid_mavlink_carrier_spec(carrier: SW::MAVLinkUDPMessage_Impl) -> bool
+  {
+    valid_ipv4_udp_mavlink_spec(carrier.ethernet_frame) &&
+      (carrier.payload_offset == udp_payload_offset_bytes_spec()) &&
+      (carrier.payload_length == udp_payload_length_bytes_spec(carrier.ethernet_frame))
+  }
+
   pub open spec fn input_eq_mav_output_spec(
     aframe: SW::RawEthernetMessage,
-    output: SW::UdpFrame_Impl) -> bool
+    output: SW::MAVLinkUDPMessage_Impl) -> bool
   {
-    input_eq_mav_output_headers_spec(aframe, output.headers) && input_eq_mav_output_payload_spec(aframe, output.payload, output.headers)
+    (aframe == output.ethernet_frame) &&
+      valid_mavlink_carrier_spec(output)
   }
 
   pub open spec fn mav_input_headers_eq_output_spec(
@@ -691,10 +847,10 @@ verus! {
   }
 
   pub open spec fn mav_input_eq_output_spec(
-    input: SW::UdpFrame_Impl,
-    aframe: SW::RawEthernetMessage) -> bool
+    input: SW::MAVLinkUDPMessage_Impl,
+    output: SW::MAVLinkUDPMessage_Impl) -> bool
   {
-    mav_input_headers_eq_output_spec(input.headers, aframe) && mav_input_payload_eq_output_spec(input.payload, input.headers, aframe)
+    input == output
   }
   // END MARKER GUMBO VERUS MARKER
 

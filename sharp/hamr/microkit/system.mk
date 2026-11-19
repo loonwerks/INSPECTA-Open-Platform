@@ -72,6 +72,7 @@ CFLAGS += \
 	-I$(TOP_DIR)/scheduler/include \
 	$(TOP_TYPES_INCLUDE) \
 	$(MON_CFLAGS) \
+	-I$(TOP_DIR)/components/seL4_ModeManager_ModeManager/include \
 	-I$(TOP_DIR)/components/seL4_MavlinkFirewall_MavlinkFirewall/include \
 	-I$(TOP_DIR)/components/seL4_RxFirewall_RxFirewall/include \
 	-I$(TOP_DIR)/components/seL4_TxFirewall_TxFirewall/include \
@@ -82,8 +83,10 @@ CFLAGS += \
 UTIL_OBJS :=
 
 TYPE_OBJS := \
+	sb_queue_SW_OperatingMode_1.o \
+	sb_queue_bool_1.o \
+	sb_queue_SW_MAVLinkUDPMessage_Impl_1.o \
 	sb_queue_SW_RawEthernetMessage_1.o \
-	sb_queue_SW_UdpFrame_Impl_1.o \
 	sb_queue_SW_SizedEthernetMessage_Impl_1.o
 
 # The queue objects as an archive: each protection domain's link pulls in only the
@@ -132,6 +135,7 @@ endif
 vpath %.c $(SDDF) \
 	$(TOP_DIR)/scheduler/src \
 	$(TOP_DIR)/types/src \
+	$(TOP_DIR)/components/seL4_ModeManager_ModeManager/src \
 	$(TOP_DIR)/components/seL4_MavlinkFirewall_MavlinkFirewall/src \
 	$(TOP_DIR)/components/seL4_RxFirewall_RxFirewall/src \
 	$(TOP_DIR)/components/seL4_TxFirewall_TxFirewall/src \
@@ -142,6 +146,8 @@ vpath %.c $(SDDF) \
 # EXTRA_IMAGES: protection domains only a variant has (the test controller, set by
 # test_scheduler.mk); empty for the shipped image
 IMAGES := timer_driver.elf scheduler.elf \
+	seL4_ModeManager_ModeManager.elf \
+	seL4_ModeManager_ModeManager_MON.elf \
 	seL4_MavlinkFirewall_MavlinkFirewall.elf \
 	seL4_MavlinkFirewall_MavlinkFirewall_MON.elf \
 	seL4_RxFirewall_RxFirewall.elf \
@@ -156,6 +162,10 @@ IMAGES := timer_driver.elf scheduler.elf \
 
 ${IMAGES}: libsddf_util_debug.a ${CHECK_FLAGS_BOARD_MD5}
 
+
+# user code
+seL4_ModeManager_ModeManager_rust:
+	make -C ${CRATES_DIR}/seL4_ModeManager_ModeManager $(RUST_MAKE_TARGET)
 
 # user code
 seL4_MavlinkFirewall_MavlinkFirewall_rust:
@@ -202,6 +212,12 @@ $(TYPES_LIB): $(TYPE_OBJS)
 
 scheduler.elf: $(UTIL_OBJS) $(SCHEDULER_OBJ) $(TYPES_LIB) ${CHECK_FLAGS_BOARD_MD5}
 	$(LD) $(LDFLAGS) $(filter %.o, $^) $(TYPES_LIB) $(LIBS) -o $@
+
+seL4_ModeManager_ModeManager_MON.elf: seL4_ModeManager_ModeManager_MON_user.o seL4_ModeManager_ModeManager_MON.o
+	$(LD) $(LDFLAGS) $^ $(LIBS) -o $@
+
+seL4_ModeManager_ModeManager.elf: $(UTIL_OBJS) seL4_ModeManager_ModeManager_rust seL4_ModeManager_ModeManager.o $(TYPES_LIB)
+	$(LD) $(LDFLAGS) -L ${CRATES_DIR}/seL4_ModeManager_ModeManager/target/aarch64-unknown-none/$(RUST_PROFILE_DIR) $(filter %.o, $^) $(TYPES_LIB) $(LIBS) -lseL4_ModeManager_ModeManager -o $@
 
 seL4_MavlinkFirewall_MavlinkFirewall_MON.elf: seL4_MavlinkFirewall_MavlinkFirewall_MON_user.o seL4_MavlinkFirewall_MavlinkFirewall_MON.o
 	$(LD) $(LDFLAGS) $^ $(LIBS) -o $@
@@ -259,12 +275,14 @@ clobber:: clean
 	rm -f ${IMAGE_FILE} ${REPORT_FILE}
 
 test:: 
+	make -C ${CRATES_DIR}/seL4_ModeManager_ModeManager test
 	make -C ${CRATES_DIR}/seL4_MavlinkFirewall_MavlinkFirewall test
 	make -C ${CRATES_DIR}/seL4_RxFirewall_RxFirewall test
 	make -C ${CRATES_DIR}/seL4_TxFirewall_TxFirewall test
 	make -C ${CRATES_DIR}/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver test
 
 clean:: 
+	make -C ${CRATES_DIR}/seL4_ModeManager_ModeManager clean
 	make -C ${CRATES_DIR}/seL4_MavlinkFirewall_MavlinkFirewall clean
 	make -C ${CRATES_DIR}/seL4_RxFirewall_RxFirewall clean
 	make -C ${CRATES_DIR}/seL4_TxFirewall_TxFirewall clean
@@ -273,13 +291,17 @@ clean::
 
 coverage: 
 	@open=; if [ ! -f $(TOP_DIR)/target/coverage/report/index.html ]; then open=open; fi; \
-	$(TOP_DIR)/bin/coverage-report.cmd ${CRATES_DIR}/seL4_MavlinkFirewall_MavlinkFirewall ${CRATES_DIR}/seL4_RxFirewall_RxFirewall ${CRATES_DIR}/seL4_TxFirewall_TxFirewall ${CRATES_DIR}/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver out=$(TOP_DIR)/target/coverage $$open $(args)
+	$(TOP_DIR)/bin/coverage-report.cmd ${CRATES_DIR}/seL4_ModeManager_ModeManager ${CRATES_DIR}/seL4_MavlinkFirewall_MavlinkFirewall ${CRATES_DIR}/seL4_RxFirewall_RxFirewall ${CRATES_DIR}/seL4_TxFirewall_TxFirewall ${CRATES_DIR}/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver out=$(TOP_DIR)/target/coverage $$open $(args)
 
 coverage-report: 
-	$(TOP_DIR)/bin/coverage-report.cmd ${CRATES_DIR}/seL4_MavlinkFirewall_MavlinkFirewall ${CRATES_DIR}/seL4_RxFirewall_RxFirewall ${CRATES_DIR}/seL4_TxFirewall_TxFirewall ${CRATES_DIR}/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver out=$(TOP_DIR)/target/coverage no-run
+	$(TOP_DIR)/bin/coverage-report.cmd ${CRATES_DIR}/seL4_ModeManager_ModeManager ${CRATES_DIR}/seL4_MavlinkFirewall_MavlinkFirewall ${CRATES_DIR}/seL4_RxFirewall_RxFirewall ${CRATES_DIR}/seL4_TxFirewall_TxFirewall ${CRATES_DIR}/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver out=$(TOP_DIR)/target/coverage no-run
 
 verus: 
+	make -C ${CRATES_DIR}/seL4_ModeManager_ModeManager verus
 	make -C ${CRATES_DIR}/seL4_MavlinkFirewall_MavlinkFirewall verus
 	make -C ${CRATES_DIR}/seL4_RxFirewall_RxFirewall verus
 	make -C ${CRATES_DIR}/seL4_TxFirewall_TxFirewall verus
 	make -C ${CRATES_DIR}/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver verus
+
+verus-sys-proof: 
+	make -C ${CRATES_DIR}/sys_cr02_proof all

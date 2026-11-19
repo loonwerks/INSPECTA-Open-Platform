@@ -17,10 +17,10 @@ macro_rules! impliesL {
 /// GUMBOX wrapper for the GUMBO spec function `test` that delegates to the developer-supplied GUMBOX
 /// specification function that must have the following signature:
 /// 
-///   pub exec fn msg_is_wellformed__developer_gumbox(msg: SW::UdpPayload) -> (res: bool) { ... }
+///   pub exec fn msg_is_wellformed__developer_gumbox(msg: SW::MAVLinkUDPMessage_Impl) -> (res: bool) { ... }
 /// 
 /// The semantics of the GUMBO spec function are entirely defined by the developer-supplied implementation.
-pub fn msg_is_wellformed(msg: SW::UdpPayload) -> bool
+pub fn msg_is_wellformed(msg: SW::MAVLinkUDPMessage_Impl) -> bool
 {
   crate::component::seL4_MavlinkFirewall_MavlinkFirewall_app::msg_is_wellformed__developer_gumbox(msg)
 }
@@ -28,339 +28,742 @@ pub fn msg_is_wellformed(msg: SW::UdpPayload) -> bool
 /// GUMBOX wrapper for the GUMBO spec function `test` that delegates to the developer-supplied GUMBOX
 /// specification function that must have the following signature:
 /// 
-///   pub exec fn msg_is_mav_cmd_flash_bootloader__developer_gumbox(msg: SW::UdpPayload) -> (res: bool) { ... }
+///   pub exec fn msg_is_mav_cmd_flash_bootloader__developer_gumbox(msg: SW::MAVLinkUDPMessage_Impl) -> (res: bool) { ... }
 /// 
 /// The semantics of the GUMBO spec function are entirely defined by the developer-supplied implementation.
-pub fn msg_is_mav_cmd_flash_bootloader(msg: SW::UdpPayload) -> bool
+pub fn msg_is_mav_cmd_flash_bootloader(msg: SW::MAVLinkUDPMessage_Impl) -> bool
 {
   crate::component::seL4_MavlinkFirewall_MavlinkFirewall_app::msg_is_mav_cmd_flash_bootloader__developer_gumbox(msg)
 }
 
-pub fn msg_is_blacklisted(msg: SW::UdpPayload) -> bool
+/// GUMBOX wrapper for the GUMBO spec function `test` that delegates to the developer-supplied GUMBOX
+/// specification function that must have the following signature:
+/// 
+///   pub exec fn msg_is_secure_command_flash_bootloader__developer_gumbox(msg: SW::MAVLinkUDPMessage_Impl) -> (res: bool) { ... }
+/// 
+/// The semantics of the GUMBO spec function are entirely defined by the developer-supplied implementation.
+pub fn msg_is_secure_command_flash_bootloader(msg: SW::MAVLinkUDPMessage_Impl) -> bool
 {
-  msg_is_mav_cmd_flash_bootloader(msg)
+  crate::component::seL4_MavlinkFirewall_MavlinkFirewall_app::msg_is_secure_command_flash_bootloader__developer_gumbox(msg)
+}
+
+pub fn payload_fits_carrier(msg: SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  (msg.ethernet_frame.len() == 1600) &&
+    (msg.payload_offset <= 1600u16) &&
+    (msg.payload_length <= 1600u16 - msg.payload_offset)
+}
+
+pub fn msg_is_blacklisted(msg: SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  msg_is_mav_cmd_flash_bootloader(msg) || msg_is_secure_command_flash_bootloader(msg)
+}
+
+pub fn msg_is_allowed(msg: SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  payload_fits_carrier(msg) && msg_is_wellformed(msg) &&
+    !(msg_is_blacklisted(msg))
+}
+
+pub fn rejection_limit() -> u16
+{
+  20u16
+}
+
+pub fn error_threshold() -> u16
+{
+  5u16
+}
+
+pub fn rejection_total(
+  lane0: bool,
+  lane1: bool,
+  lane2: bool,
+  lane3: bool) -> u16
+{
+  (if (lane0) {
+    1u16
+  } else {
+    0u16
+  }) +
+    (if (lane1) {
+      1u16
+    } else {
+      0u16
+    }) +
+    (if (lane2) {
+      1u16
+    } else {
+      0u16
+    }) +
+    (if (lane3) {
+      1u16
+    } else {
+      0u16
+    })
+}
+
+pub fn saturated_rejection_count(
+  count: u16,
+  increment: u16) -> u16
+{
+  if (count >= rejection_limit()) {
+    rejection_limit()
+  } else {
+    if (increment >= rejection_limit() - count) {
+      rejection_limit()
+    } else {
+      count + increment
+    }
+  }
+}
+
+/** I-Guar: Integration constraint on MavlinkFirewall's outgoing event data port Out0
+  *
+  * guarantee llr_9_output0_allowed
+  */
+pub fn I_Guar_Out0(Out0: SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  msg_is_allowed(Out0)
+}
+
+/** I-Guar: Integration constraint on MavlinkFirewall's outgoing event data port Out0
+  *
+  * guarantee llr_9_output0_allowed
+  */
+pub fn I_Guar_Guard_Out0(Out0: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+{
+  implies!(
+    Out0.is_some(),
+    I_Guar_Out0(Out0.unwrap())
+  )
+}
+
+/** I-Guar: Integration constraint on MavlinkFirewall's outgoing event data port Out1
+  *
+  * guarantee llr_9_output1_allowed
+  */
+pub fn I_Guar_Out1(Out1: SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  msg_is_allowed(Out1)
+}
+
+/** I-Guar: Integration constraint on MavlinkFirewall's outgoing event data port Out1
+  *
+  * guarantee llr_9_output1_allowed
+  */
+pub fn I_Guar_Guard_Out1(Out1: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+{
+  implies!(
+    Out1.is_some(),
+    I_Guar_Out1(Out1.unwrap())
+  )
+}
+
+/** I-Guar: Integration constraint on MavlinkFirewall's outgoing event data port Out2
+  *
+  * guarantee llr_9_output2_allowed
+  */
+pub fn I_Guar_Out2(Out2: SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  msg_is_allowed(Out2)
+}
+
+/** I-Guar: Integration constraint on MavlinkFirewall's outgoing event data port Out2
+  *
+  * guarantee llr_9_output2_allowed
+  */
+pub fn I_Guar_Guard_Out2(Out2: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+{
+  implies!(
+    Out2.is_some(),
+    I_Guar_Out2(Out2.unwrap())
+  )
+}
+
+/** I-Guar: Integration constraint on MavlinkFirewall's outgoing event data port Out3
+  *
+  * guarantee llr_9_output3_allowed
+  */
+pub fn I_Guar_Out3(Out3: SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  msg_is_allowed(Out3)
+}
+
+/** I-Guar: Integration constraint on MavlinkFirewall's outgoing event data port Out3
+  *
+  * guarantee llr_9_output3_allowed
+  */
+pub fn I_Guar_Guard_Out3(Out3: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+{
+  implies!(
+    Out3.is_some(),
+    I_Guar_Out3(Out3.unwrap())
+  )
+}
+
+/** Initialize EntryPointContract
+  *
+  * guarantee llr_11_initial_count
+  * @param rejected_count post-state state variable
+  */
+pub fn initialize_llr_11_initial_count(rejected_count: u16) -> bool
+{
+  rejected_count == 0u16
+}
+
+/** Initialize EntryPointContract
+  *
+  * guarantee llr_11_initial_error_status
+  * @param api_ErrorStatus outgoing data port
+  */
+pub fn initialize_llr_11_initial_error_status(api_ErrorStatus: bool) -> bool
+{
+  api_ErrorStatus == false
+}
+
+/** Initialize EntryPointContract
+  *
+  * guarantee hlr_21_initial_output0
+  * @param api_Out0 outgoing event data port
+  */
+pub fn initialize_hlr_21_initial_output0(api_Out0: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+{
+  api_Out0.is_none()
+}
+
+/** Initialize EntryPointContract
+  *
+  * guarantee hlr_21_initial_output1
+  * @param api_Out1 outgoing event data port
+  */
+pub fn initialize_hlr_21_initial_output1(api_Out1: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+{
+  api_Out1.is_none()
+}
+
+/** Initialize EntryPointContract
+  *
+  * guarantee hlr_21_initial_output2
+  * @param api_Out2 outgoing event data port
+  */
+pub fn initialize_hlr_21_initial_output2(api_Out2: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+{
+  api_Out2.is_none()
+}
+
+/** Initialize EntryPointContract
+  *
+  * guarantee hlr_21_initial_output3
+  * @param api_Out3 outgoing event data port
+  */
+pub fn initialize_hlr_21_initial_output3(api_Out3: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+{
+  api_Out3.is_none()
+}
+
+/** IEP-Guar: Initialize Entrypoint for MavlinkFirewall
+  *
+  * @param rejected_count post-state state variable
+  * @param api_Out0 outgoing event data port
+  * @param api_Out1 outgoing event data port
+  * @param api_Out2 outgoing event data port
+  * @param api_Out3 outgoing event data port
+  * @param api_ErrorStatus outgoing data port
+  */
+pub fn initialize_IEP_Guar(
+  rejected_count: u16,
+  api_Out0: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out1: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out2: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out3: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_ErrorStatus: bool) -> bool
+{
+  initialize_llr_11_initial_count(rejected_count) &&
+  initialize_llr_11_initial_error_status(api_ErrorStatus) &&
+  initialize_hlr_21_initial_output0(api_Out0) &&
+  initialize_hlr_21_initial_output1(api_Out1) &&
+  initialize_hlr_21_initial_output2(api_Out2) &&
+  initialize_hlr_21_initial_output3(api_Out3)
+}
+
+/** IEP-Post: Initialize Entrypoint Post-Condition
+  *
+  * @param rejected_count post-state state variable
+  * @param api_Out0 outgoing event data port
+  * @param api_Out1 outgoing event data port
+  * @param api_Out2 outgoing event data port
+  * @param api_Out3 outgoing event data port
+  * @param api_ErrorStatus outgoing data port
+  */
+pub fn initialize_IEP_Post(
+  rejected_count: u16,
+  api_Out0: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out1: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out2: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out3: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_ErrorStatus: bool) -> bool
+{
+  // I-Guar-Guard: Integration constraints for MavlinkFirewall's outgoing ports"
+  I_Guar_Guard_Out0(api_Out0) &
+  I_Guar_Guard_Out1(api_Out1) &
+  I_Guar_Guard_Out2(api_Out2) &
+  I_Guar_Guard_Out3(api_Out3)&& 
+
+  initialize_IEP_Guar(rejected_count, api_Out0, api_Out1, api_Out2, api_Out3, api_ErrorStatus)
 }
 
 /** Compute Entrypoint Contract
   *
-  * guarantee hlr_19_mav0_drop_mav_cmd_flash_bootloader
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6
+  * assumes hlr_31_count_pre_bound
+  * @param In_rejected_count pre-state state variable
+  */
+pub fn compute_spec_hlr_31_count_pre_bound_assume(In_rejected_count: u16) -> bool
+{
+  In_rejected_count <= rejection_limit()
+}
+
+/** CEP-T-Assm: Top-level assume contracts for MavlinkFirewall's compute entrypoint
+  *
+  * @param In_rejected_count pre-state state variable
+  */
+pub fn compute_CEP_T_Assm(In_rejected_count: u16) -> bool
+{
+  let r0: bool = compute_spec_hlr_31_count_pre_bound_assume(In_rejected_count);
+
+  return r0;
+}
+
+/** CEP-Pre: Compute Entrypoint Pre-Condition for MavlinkFirewall
+  *
+  * @param In_rejected_count pre-state state variable
+  * @param api_In0 incoming event data port
+  * @param api_In1 incoming event data port
+  * @param api_In2 incoming event data port
+  * @param api_In3 incoming event data port
+  * @param api_Mode incoming data port
+  */
+pub fn compute_CEP_Pre(
+  In_rejected_count: u16,
+  api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In3: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Mode: SW::OperatingMode) -> bool
+{
+  // CEP-Assm: assume clauses of MavlinkFirewall's compute entrypoint
+  let r0: bool = compute_CEP_T_Assm(In_rejected_count);
+
+  return r0;
+}
+
+/** Compute Entrypoint Contract
+  *
+  * guarantee hlr_31_count_post_bound
+  * @param rejected_count post-state state variable
+  */
+pub fn compute_spec_hlr_31_count_post_bound_guarantee(rejected_count: u16) -> bool
+{
+  rejected_count <= rejection_limit()
+}
+
+/** Compute Entrypoint Contract
+  *
+  * guarantee llr_13_count_monotonic
+  * @param In_rejected_count pre-state state variable
+  * @param rejected_count post-state state variable
+  */
+pub fn compute_spec_llr_13_count_monotonic_guarantee(
+  In_rejected_count: u16,
+  rejected_count: u16) -> bool
+{
+  rejected_count >= In_rejected_count
+}
+
+/** Compute Entrypoint Contract
+  *
+  * guarantee hlr_31_llr_13_count_update
+  * @param In_rejected_count pre-state state variable
+  * @param rejected_count post-state state variable
+  * @param api_In0 incoming event data port
+  * @param api_In1 incoming event data port
+  * @param api_In2 incoming event data port
+  * @param api_In3 incoming event data port
+  */
+pub fn compute_spec_hlr_31_llr_13_count_update_guarantee(
+  In_rejected_count: u16,
+  rejected_count: u16,
+  api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In3: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+{
+  rejected_count == saturated_rejection_count(In_rejected_count, rejection_total(api_In0.is_some() && !(msg_is_allowed(api_In0.unwrap())), api_In1.is_some() && !(msg_is_allowed(api_In1.unwrap())), api_In2.is_some() && !(msg_is_allowed(api_In2.unwrap())), api_In3.is_some() && !(msg_is_allowed(api_In3.unwrap()))))
+}
+
+/** Compute Entrypoint Contract
+  *
+  * guarantee hlr_25_llr_12_post_count_status
+  * @param rejected_count post-state state variable
+  * @param api_ErrorStatus outgoing data port
+  */
+pub fn compute_spec_hlr_25_llr_12_post_count_status_guarantee(
+  rejected_count: u16,
+  api_ErrorStatus: bool) -> bool
+{
+  api_ErrorStatus == (rejected_count >= error_threshold())
+}
+
+/** Compute Entrypoint Contract
+  *
+  * guarantee hlr_22_llr_3_lane0_allow
+  * @param api_In0 incoming event data port
+  * @param api_Mode incoming data port
+  * @param api_Out0 outgoing event data port
+  */
+pub fn compute_spec_hlr_22_llr_3_lane0_allow_guarantee(
+  api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Mode: SW::OperatingMode,
+  api_Out0: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+{
+  implies!(
+    (api_Mode == SW::OperatingMode::Normal) &&
+      api_In0.is_some() &&
+      msg_is_allowed(api_In0.unwrap()),
+    api_Out0.is_some() &&
+      (api_Out0.unwrap() == api_In0.unwrap()))
+}
+
+/** Compute Entrypoint Contract
+  *
+  * guarantee hlr_19_20_32_lane0_reject
   * @param api_In0 incoming event data port
   * @param api_Out0 outgoing event data port
   */
-pub fn compute_spec_hlr_19_mav0_drop_mav_cmd_flash_bootloader_guarantee(
-  api_In0: Option<SW::UdpFrame_Impl>,
-  api_Out0: Option<SW::RawEthernetMessage>) -> bool
+pub fn compute_spec_hlr_19_20_32_lane0_reject_guarantee(
+  api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out0: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In0.is_some() && msg_is_wellformed(api_In0.unwrap().payload) &&
-      msg_is_mav_cmd_flash_bootloader(api_In0.unwrap().payload),
+    api_In0.is_some() && !(msg_is_allowed(api_In0.unwrap())),
     api_Out0.is_none())
 }
 
 /** Compute Entrypoint Contract
   *
-  * guarantee hlr_20_mav0_drop_malformed_msg
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
+  * guarantee hlr_21_lane0_no_input
   * @param api_In0 incoming event data port
   * @param api_Out0 outgoing event data port
   */
-pub fn compute_spec_hlr_20_mav0_drop_malformed_msg_guarantee(
-  api_In0: Option<SW::UdpFrame_Impl>,
-  api_Out0: Option<SW::RawEthernetMessage>) -> bool
+pub fn compute_spec_hlr_21_lane0_no_input_guarantee(
+  api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out0: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In0.is_some() && !(msg_is_wellformed(api_In0.unwrap().payload)),
+    !(api_In0.is_some()),
     api_Out0.is_none())
 }
 
 /** Compute Entrypoint Contract
   *
-  * guarantee hlr_21_mav0_no_input
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-  * @param api_In0 incoming event data port
+  * guarantee hlr_28_llr_10_lane0_recovery
+  * @param api_Mode incoming data port
   * @param api_Out0 outgoing event data port
   */
-pub fn compute_spec_hlr_21_mav0_no_input_guarantee(
-  api_In0: Option<SW::UdpFrame_Impl>,
-  api_Out0: Option<SW::RawEthernetMessage>) -> bool
-{
-  api_In0.is_some() | api_Out0.is_none()
-}
-
-/** Compute Entrypoint Contract
-  *
-  * guarantee hlr_22_mav0_allow
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-  * @param api_In0 incoming event data port
-  * @param api_Out0 outgoing event data port
-  */
-pub fn compute_spec_hlr_22_mav0_allow_guarantee(
-  api_In0: Option<SW::UdpFrame_Impl>,
-  api_Out0: Option<SW::RawEthernetMessage>) -> bool
+pub fn compute_spec_hlr_28_llr_10_lane0_recovery_guarantee(
+  api_Mode: SW::OperatingMode,
+  api_Out0: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In0.is_some() && msg_is_wellformed(api_In0.unwrap().payload) &&
-      !(msg_is_blacklisted(api_In0.unwrap().payload)),
-    api_Out0.is_some() && GumboLib::mav_input_eq_output(api_In0.unwrap(), api_Out0.unwrap()))
+    (api_Mode == SW::OperatingMode::Recovery),
+    api_Out0.is_none())
 }
 
 /** Compute Entrypoint Contract
   *
-  * guarantee hlr_19_mav1_drop_mav_cmd_flash_bootloader
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6
+  * guarantee hlr_22_llr_3_lane1_allow
+  * @param api_In1 incoming event data port
+  * @param api_Mode incoming data port
+  * @param api_Out1 outgoing event data port
+  */
+pub fn compute_spec_hlr_22_llr_3_lane1_allow_guarantee(
+  api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Mode: SW::OperatingMode,
+  api_Out1: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+{
+  implies!(
+    (api_Mode == SW::OperatingMode::Normal) &&
+      api_In1.is_some() &&
+      msg_is_allowed(api_In1.unwrap()),
+    api_Out1.is_some() &&
+      (api_Out1.unwrap() == api_In1.unwrap()))
+}
+
+/** Compute Entrypoint Contract
+  *
+  * guarantee hlr_19_20_32_lane1_reject
   * @param api_In1 incoming event data port
   * @param api_Out1 outgoing event data port
   */
-pub fn compute_spec_hlr_19_mav1_drop_mav_cmd_flash_bootloader_guarantee(
-  api_In1: Option<SW::UdpFrame_Impl>,
-  api_Out1: Option<SW::RawEthernetMessage>) -> bool
+pub fn compute_spec_hlr_19_20_32_lane1_reject_guarantee(
+  api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out1: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In1.is_some() && msg_is_wellformed(api_In1.unwrap().payload) &&
-      msg_is_mav_cmd_flash_bootloader(api_In1.unwrap().payload),
+    api_In1.is_some() && !(msg_is_allowed(api_In1.unwrap())),
     api_Out1.is_none())
 }
 
 /** Compute Entrypoint Contract
   *
-  * guarantee hlr_20_mav1_drop_malformed_msg
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
+  * guarantee hlr_21_lane1_no_input
   * @param api_In1 incoming event data port
   * @param api_Out1 outgoing event data port
   */
-pub fn compute_spec_hlr_20_mav1_drop_malformed_msg_guarantee(
-  api_In1: Option<SW::UdpFrame_Impl>,
-  api_Out1: Option<SW::RawEthernetMessage>) -> bool
+pub fn compute_spec_hlr_21_lane1_no_input_guarantee(
+  api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out1: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In1.is_some() && !(msg_is_wellformed(api_In1.unwrap().payload)),
+    !(api_In1.is_some()),
     api_Out1.is_none())
 }
 
 /** Compute Entrypoint Contract
   *
-  * guarantee hlr_21_mav1_no_input
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-  * @param api_In1 incoming event data port
+  * guarantee hlr_28_llr_10_lane1_recovery
+  * @param api_Mode incoming data port
   * @param api_Out1 outgoing event data port
   */
-pub fn compute_spec_hlr_21_mav1_no_input_guarantee(
-  api_In1: Option<SW::UdpFrame_Impl>,
-  api_Out1: Option<SW::RawEthernetMessage>) -> bool
-{
-  api_In1.is_some() | api_Out1.is_none()
-}
-
-/** Compute Entrypoint Contract
-  *
-  * guarantee hlr_22_mav1_allow
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-  * @param api_In1 incoming event data port
-  * @param api_Out1 outgoing event data port
-  */
-pub fn compute_spec_hlr_22_mav1_allow_guarantee(
-  api_In1: Option<SW::UdpFrame_Impl>,
-  api_Out1: Option<SW::RawEthernetMessage>) -> bool
+pub fn compute_spec_hlr_28_llr_10_lane1_recovery_guarantee(
+  api_Mode: SW::OperatingMode,
+  api_Out1: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In1.is_some() && msg_is_wellformed(api_In1.unwrap().payload) &&
-      !(msg_is_blacklisted(api_In1.unwrap().payload)),
-    api_Out1.is_some() && GumboLib::mav_input_eq_output(api_In1.unwrap(), api_Out1.unwrap()))
+    (api_Mode == SW::OperatingMode::Recovery),
+    api_Out1.is_none())
 }
 
 /** Compute Entrypoint Contract
   *
-  * guarantee hlr_19_mav2_drop_mav_cmd_flash_bootloader
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6
+  * guarantee hlr_22_llr_3_lane2_allow
+  * @param api_In2 incoming event data port
+  * @param api_Mode incoming data port
+  * @param api_Out2 outgoing event data port
+  */
+pub fn compute_spec_hlr_22_llr_3_lane2_allow_guarantee(
+  api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Mode: SW::OperatingMode,
+  api_Out2: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+{
+  implies!(
+    (api_Mode == SW::OperatingMode::Normal) &&
+      api_In2.is_some() &&
+      msg_is_allowed(api_In2.unwrap()),
+    api_Out2.is_some() &&
+      (api_Out2.unwrap() == api_In2.unwrap()))
+}
+
+/** Compute Entrypoint Contract
+  *
+  * guarantee hlr_19_20_32_lane2_reject
   * @param api_In2 incoming event data port
   * @param api_Out2 outgoing event data port
   */
-pub fn compute_spec_hlr_19_mav2_drop_mav_cmd_flash_bootloader_guarantee(
-  api_In2: Option<SW::UdpFrame_Impl>,
-  api_Out2: Option<SW::RawEthernetMessage>) -> bool
+pub fn compute_spec_hlr_19_20_32_lane2_reject_guarantee(
+  api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out2: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In2.is_some() && msg_is_wellformed(api_In2.unwrap().payload) &&
-      msg_is_mav_cmd_flash_bootloader(api_In2.unwrap().payload),
+    api_In2.is_some() && !(msg_is_allowed(api_In2.unwrap())),
     api_Out2.is_none())
 }
 
 /** Compute Entrypoint Contract
   *
-  * guarantee hlr_20_mav2_drop_malformed_msg
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
+  * guarantee hlr_21_lane2_no_input
   * @param api_In2 incoming event data port
   * @param api_Out2 outgoing event data port
   */
-pub fn compute_spec_hlr_20_mav2_drop_malformed_msg_guarantee(
-  api_In2: Option<SW::UdpFrame_Impl>,
-  api_Out2: Option<SW::RawEthernetMessage>) -> bool
+pub fn compute_spec_hlr_21_lane2_no_input_guarantee(
+  api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out2: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In2.is_some() && !(msg_is_wellformed(api_In2.unwrap().payload)),
+    !(api_In2.is_some()),
     api_Out2.is_none())
 }
 
 /** Compute Entrypoint Contract
   *
-  * guarantee hlr_21_mav2_no_input
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-  * @param api_In2 incoming event data port
+  * guarantee hlr_28_llr_10_lane2_recovery
+  * @param api_Mode incoming data port
   * @param api_Out2 outgoing event data port
   */
-pub fn compute_spec_hlr_21_mav2_no_input_guarantee(
-  api_In2: Option<SW::UdpFrame_Impl>,
-  api_Out2: Option<SW::RawEthernetMessage>) -> bool
-{
-  api_In2.is_some() | api_Out2.is_none()
-}
-
-/** Compute Entrypoint Contract
-  *
-  * guarantee hlr_22_mav2_allow
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-  * @param api_In2 incoming event data port
-  * @param api_Out2 outgoing event data port
-  */
-pub fn compute_spec_hlr_22_mav2_allow_guarantee(
-  api_In2: Option<SW::UdpFrame_Impl>,
-  api_Out2: Option<SW::RawEthernetMessage>) -> bool
+pub fn compute_spec_hlr_28_llr_10_lane2_recovery_guarantee(
+  api_Mode: SW::OperatingMode,
+  api_Out2: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In2.is_some() && msg_is_wellformed(api_In2.unwrap().payload) &&
-      !(msg_is_blacklisted(api_In2.unwrap().payload)),
-    api_Out2.is_some() && GumboLib::mav_input_eq_output(api_In2.unwrap(), api_Out2.unwrap()))
+    (api_Mode == SW::OperatingMode::Recovery),
+    api_Out2.is_none())
 }
 
 /** Compute Entrypoint Contract
   *
-  * guarantee hlr_19_mav3_drop_mav_cmd_flash_bootloader
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6
+  * guarantee hlr_22_llr_3_lane3_allow
+  * @param api_In3 incoming event data port
+  * @param api_Mode incoming data port
+  * @param api_Out3 outgoing event data port
+  */
+pub fn compute_spec_hlr_22_llr_3_lane3_allow_guarantee(
+  api_In3: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Mode: SW::OperatingMode,
+  api_Out3: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+{
+  implies!(
+    (api_Mode == SW::OperatingMode::Normal) &&
+      api_In3.is_some() &&
+      msg_is_allowed(api_In3.unwrap()),
+    api_Out3.is_some() &&
+      (api_Out3.unwrap() == api_In3.unwrap()))
+}
+
+/** Compute Entrypoint Contract
+  *
+  * guarantee hlr_19_20_32_lane3_reject
   * @param api_In3 incoming event data port
   * @param api_Out3 outgoing event data port
   */
-pub fn compute_spec_hlr_19_mav3_drop_mav_cmd_flash_bootloader_guarantee(
-  api_In3: Option<SW::UdpFrame_Impl>,
-  api_Out3: Option<SW::RawEthernetMessage>) -> bool
+pub fn compute_spec_hlr_19_20_32_lane3_reject_guarantee(
+  api_In3: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out3: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In3.is_some() && msg_is_wellformed(api_In3.unwrap().payload) &&
-      msg_is_mav_cmd_flash_bootloader(api_In3.unwrap().payload),
+    api_In3.is_some() && !(msg_is_allowed(api_In3.unwrap())),
     api_Out3.is_none())
 }
 
 /** Compute Entrypoint Contract
   *
-  * guarantee hlr_20_mav3_drop_malformed_msg
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
+  * guarantee hlr_21_lane3_no_input
   * @param api_In3 incoming event data port
   * @param api_Out3 outgoing event data port
   */
-pub fn compute_spec_hlr_20_mav3_drop_malformed_msg_guarantee(
-  api_In3: Option<SW::UdpFrame_Impl>,
-  api_Out3: Option<SW::RawEthernetMessage>) -> bool
+pub fn compute_spec_hlr_21_lane3_no_input_guarantee(
+  api_In3: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out3: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In3.is_some() && !(msg_is_wellformed(api_In3.unwrap().payload)),
+    !(api_In3.is_some()),
     api_Out3.is_none())
 }
 
 /** Compute Entrypoint Contract
   *
-  * guarantee hlr_21_mav3_no_input
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-  * @param api_In3 incoming event data port
+  * guarantee hlr_28_llr_10_lane3_recovery
+  * @param api_Mode incoming data port
   * @param api_Out3 outgoing event data port
   */
-pub fn compute_spec_hlr_21_mav3_no_input_guarantee(
-  api_In3: Option<SW::UdpFrame_Impl>,
-  api_Out3: Option<SW::RawEthernetMessage>) -> bool
-{
-  api_In3.is_some() | api_Out3.is_none()
-}
-
-/** Compute Entrypoint Contract
-  *
-  * guarantee hlr_22_mav3_allow
-  *   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-  * @param api_In3 incoming event data port
-  * @param api_Out3 outgoing event data port
-  */
-pub fn compute_spec_hlr_22_mav3_allow_guarantee(
-  api_In3: Option<SW::UdpFrame_Impl>,
-  api_Out3: Option<SW::RawEthernetMessage>) -> bool
+pub fn compute_spec_hlr_28_llr_10_lane3_recovery_guarantee(
+  api_Mode: SW::OperatingMode,
+  api_Out3: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In3.is_some() && msg_is_wellformed(api_In3.unwrap().payload) &&
-      !(msg_is_blacklisted(api_In3.unwrap().payload)),
-    api_Out3.is_some() && GumboLib::mav_input_eq_output(api_In3.unwrap(), api_Out3.unwrap()))
+    (api_Mode == SW::OperatingMode::Recovery),
+    api_Out3.is_none())
 }
 
 /** CEP-T-Guar: Top-level guarantee contracts for MavlinkFirewall's compute entrypoint
   *
+  * @param In_rejected_count pre-state state variable
+  * @param rejected_count post-state state variable
   * @param api_In0 incoming event data port
   * @param api_In1 incoming event data port
   * @param api_In2 incoming event data port
   * @param api_In3 incoming event data port
+  * @param api_Mode incoming data port
   * @param api_Out0 outgoing event data port
   * @param api_Out1 outgoing event data port
   * @param api_Out2 outgoing event data port
   * @param api_Out3 outgoing event data port
+  * @param api_ErrorStatus outgoing data port
   */
 pub fn compute_CEP_T_Guar(
-  api_In0: Option<SW::UdpFrame_Impl>,
-  api_In1: Option<SW::UdpFrame_Impl>,
-  api_In2: Option<SW::UdpFrame_Impl>,
-  api_In3: Option<SW::UdpFrame_Impl>,
-  api_Out0: Option<SW::RawEthernetMessage>,
-  api_Out1: Option<SW::RawEthernetMessage>,
-  api_Out2: Option<SW::RawEthernetMessage>,
-  api_Out3: Option<SW::RawEthernetMessage>) -> bool
+  In_rejected_count: u16,
+  rejected_count: u16,
+  api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In3: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Mode: SW::OperatingMode,
+  api_Out0: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out1: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out2: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out3: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_ErrorStatus: bool) -> bool
 {
-  let r0: bool = compute_spec_hlr_19_mav0_drop_mav_cmd_flash_bootloader_guarantee(api_In0, api_Out0);
-  let r1: bool = compute_spec_hlr_20_mav0_drop_malformed_msg_guarantee(api_In0, api_Out0);
-  let r2: bool = compute_spec_hlr_21_mav0_no_input_guarantee(api_In0, api_Out0);
-  let r3: bool = compute_spec_hlr_22_mav0_allow_guarantee(api_In0, api_Out0);
-  let r4: bool = compute_spec_hlr_19_mav1_drop_mav_cmd_flash_bootloader_guarantee(api_In1, api_Out1);
-  let r5: bool = compute_spec_hlr_20_mav1_drop_malformed_msg_guarantee(api_In1, api_Out1);
-  let r6: bool = compute_spec_hlr_21_mav1_no_input_guarantee(api_In1, api_Out1);
-  let r7: bool = compute_spec_hlr_22_mav1_allow_guarantee(api_In1, api_Out1);
-  let r8: bool = compute_spec_hlr_19_mav2_drop_mav_cmd_flash_bootloader_guarantee(api_In2, api_Out2);
-  let r9: bool = compute_spec_hlr_20_mav2_drop_malformed_msg_guarantee(api_In2, api_Out2);
-  let r10: bool = compute_spec_hlr_21_mav2_no_input_guarantee(api_In2, api_Out2);
-  let r11: bool = compute_spec_hlr_22_mav2_allow_guarantee(api_In2, api_Out2);
-  let r12: bool = compute_spec_hlr_19_mav3_drop_mav_cmd_flash_bootloader_guarantee(api_In3, api_Out3);
-  let r13: bool = compute_spec_hlr_20_mav3_drop_malformed_msg_guarantee(api_In3, api_Out3);
-  let r14: bool = compute_spec_hlr_21_mav3_no_input_guarantee(api_In3, api_Out3);
-  let r15: bool = compute_spec_hlr_22_mav3_allow_guarantee(api_In3, api_Out3);
+  let r0: bool = compute_spec_hlr_31_count_post_bound_guarantee(rejected_count);
+  let r1: bool = compute_spec_llr_13_count_monotonic_guarantee(In_rejected_count, rejected_count);
+  let r2: bool = compute_spec_hlr_31_llr_13_count_update_guarantee(In_rejected_count, rejected_count, api_In0, api_In1, api_In2, api_In3);
+  let r3: bool = compute_spec_hlr_25_llr_12_post_count_status_guarantee(rejected_count, api_ErrorStatus);
+  let r4: bool = compute_spec_hlr_22_llr_3_lane0_allow_guarantee(api_In0, api_Mode, api_Out0);
+  let r5: bool = compute_spec_hlr_19_20_32_lane0_reject_guarantee(api_In0, api_Out0);
+  let r6: bool = compute_spec_hlr_21_lane0_no_input_guarantee(api_In0, api_Out0);
+  let r7: bool = compute_spec_hlr_28_llr_10_lane0_recovery_guarantee(api_Mode, api_Out0);
+  let r8: bool = compute_spec_hlr_22_llr_3_lane1_allow_guarantee(api_In1, api_Mode, api_Out1);
+  let r9: bool = compute_spec_hlr_19_20_32_lane1_reject_guarantee(api_In1, api_Out1);
+  let r10: bool = compute_spec_hlr_21_lane1_no_input_guarantee(api_In1, api_Out1);
+  let r11: bool = compute_spec_hlr_28_llr_10_lane1_recovery_guarantee(api_Mode, api_Out1);
+  let r12: bool = compute_spec_hlr_22_llr_3_lane2_allow_guarantee(api_In2, api_Mode, api_Out2);
+  let r13: bool = compute_spec_hlr_19_20_32_lane2_reject_guarantee(api_In2, api_Out2);
+  let r14: bool = compute_spec_hlr_21_lane2_no_input_guarantee(api_In2, api_Out2);
+  let r15: bool = compute_spec_hlr_28_llr_10_lane2_recovery_guarantee(api_Mode, api_Out2);
+  let r16: bool = compute_spec_hlr_22_llr_3_lane3_allow_guarantee(api_In3, api_Mode, api_Out3);
+  let r17: bool = compute_spec_hlr_19_20_32_lane3_reject_guarantee(api_In3, api_Out3);
+  let r18: bool = compute_spec_hlr_21_lane3_no_input_guarantee(api_In3, api_Out3);
+  let r19: bool = compute_spec_hlr_28_llr_10_lane3_recovery_guarantee(api_Mode, api_Out3);
 
-  return r0 && r1 && r2 && r3 && r4 && r5 && r6 && r7 && r8 && r9 && r10 && r11 && r12 && r13 && r14 && r15;
+  return r0 && r1 && r2 && r3 && r4 && r5 && r6 && r7 && r8 && r9 && r10 && r11 && r12 && r13 && r14 && r15 && r16 && r17 && r18 && r19;
 }
 
 /** CEP-Post: Compute Entrypoint Post-Condition for MavlinkFirewall
   *
+  * @param In_rejected_count pre-state state variable
+  * @param rejected_count post-state state variable
   * @param api_In0 incoming event data port
   * @param api_In1 incoming event data port
   * @param api_In2 incoming event data port
   * @param api_In3 incoming event data port
+  * @param api_Mode incoming data port
   * @param api_Out0 outgoing event data port
   * @param api_Out1 outgoing event data port
   * @param api_Out2 outgoing event data port
   * @param api_Out3 outgoing event data port
+  * @param api_ErrorStatus outgoing data port
   */
 pub fn compute_CEP_Post(
-  api_In0: Option<SW::UdpFrame_Impl>,
-  api_In1: Option<SW::UdpFrame_Impl>,
-  api_In2: Option<SW::UdpFrame_Impl>,
-  api_In3: Option<SW::UdpFrame_Impl>,
-  api_Out0: Option<SW::RawEthernetMessage>,
-  api_Out1: Option<SW::RawEthernetMessage>,
-  api_Out2: Option<SW::RawEthernetMessage>,
-  api_Out3: Option<SW::RawEthernetMessage>) -> bool
+  In_rejected_count: u16,
+  rejected_count: u16,
+  api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In3: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Mode: SW::OperatingMode,
+  api_Out0: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out1: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out2: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Out3: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_ErrorStatus: bool) -> bool
 {
-  // CEP-Guar: guarantee clauses of MavlinkFirewall's compute entrypoint
-  let r0: bool = compute_CEP_T_Guar(api_In0, api_In1, api_In2, api_In3, api_Out0, api_Out1, api_Out2, api_Out3);
+  // I-Guar-Guard: Integration constraints for MavlinkFirewall's outgoing ports
+  let r0: bool = I_Guar_Guard_Out0(api_Out0);
+  let r1: bool = I_Guar_Guard_Out1(api_Out1);
+  let r2: bool = I_Guar_Guard_Out2(api_Out2);
+  let r3: bool = I_Guar_Guard_Out3(api_Out3);
 
-  return r0;
+  // CEP-Guar: guarantee clauses of MavlinkFirewall's compute entrypoint
+  let r4: bool = compute_CEP_T_Guar(In_rejected_count, rejected_count, api_In0, api_In1, api_In2, api_In3, api_Mode, api_Out0, api_Out1, api_Out2, api_Out3, api_ErrorStatus);
+
+  return r0 && r1 && r2 && r3 && r4;
 }

@@ -1,0 +1,21 @@
+{
+  "order": [
+    "ts_seL4_ArduPilot_ArduPilot_MON",
+    "ts_seL4_TxFirewall_TxFirewall_MON",
+    "ts_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON",
+    "ts_seL4_RxFirewall_RxFirewall_MON",
+    "ts_seL4_MavlinkFirewall_MavlinkFirewall_MON",
+    "ts_seL4_ModeManager_ModeManager_MON"
+  ],
+  "nanoseconds": [
+    600000,
+    300000,
+    300000,
+    300000,
+    300000,
+    100000
+  ],
+  "frame_nanoseconds": 1900000,
+  "manual_override": false,
+  "reason": "Per-dispatch input sampling; cyclic rotation preserves MAVLink -> manager -> Rx -> MAVLink causality; all initialization completes before dispatch."
+}

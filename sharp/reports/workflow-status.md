@@ -60,4 +60,14 @@ Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-19
 | SysGUMBOSysSpecCheck(CR-02).4 | done | 2026-11-19 | Staged HAMR generation; verbatim sys_cr02_proof/data/GumboLib output and pinned proof harness preserved; runtime regeneration pending |
 | SysGUMBOSysSpecCheck(CR-02).5 | done | 2026-11-19 | 45 verified, 0 errors using existing Docker Verus; all three premise-removal controls fail as expected |
 | SysGUMBOSysSpecCheck(CR-02).6 | done | 2026-11-19 | Initial two loop-closure failures fixed by adding END count invariant in model; regenerated and verified |
-| SysGUMBOSysSpecCheck(CR-02).AP1 | blocked | 2026-11-19 | Await property review; reports/CR-02/system-property-review.md; runtime and physical timing boundaries explicit |
+| SysGUMBOSysSpecCheck(CR-02).AP1 | done | 2026-11-19 | Developer: “approve”; system-property claims and abstraction limits accepted |
+| SysGUMBOSysSpecCheck(CR-02) | done | 2026-11-19 | Generated system VCs verified and property review approved |
+| CodeGen(CR-02).1 | done | 2026-11-19 | Reuse Microkit/model-relative output; current dependency/toolchain pins preserved for new editable manager config |
+| CodeGen(CR-02).2 | done | 2026-11-19 | In-place generation completed; reports/CR-02/runtime-codegen.log; pre-generation source backup and hash manifest captured |
+| CodeGen(CR-02).3 | done | 2026-11-19 | Eight editable app/test bodies and custom meta tail preserved; generated manager-last schedule AST checked; carrier C ABI checked; adapters pending W1 |
+| CodeGen(CR-02).4 | n/a | 2026-11-19 | Existing project regeneration, not first generation |
+| CodeGen(CR-02) | done | 2026-11-19 | In-place output reviewed; no manual generated-source patches; runtime-codegen-review.md |
+| CR-02 schedule correction | done | 2026-11-19 | Developer requested retaining generated manager-last order; 1900 us unchanged; no override; LLR-20 reconciliation developer-owned |
+| SysGUMBOSysSpecCheck(CR-02)/manager-last | in-progress | 2026-11-19 | Revised schema and cyclic carries verify 45/0; three negative controls fail as intended; property re-review pending |
+| SysGUMBOSysSpecCheck(CR-02)/manager-last.AP1 | blocked | 2026-11-19 | Corrected schema/result review combined with CodeGen boundary; runtime-codegen-review.md |
+| ChangeExec(CR-02)/CodeGen boundary | blocked | 2026-11-19 | Await audited generation and corrected-proof review; carrier/VMM adaptation and both-board compile gate remain W1 work |

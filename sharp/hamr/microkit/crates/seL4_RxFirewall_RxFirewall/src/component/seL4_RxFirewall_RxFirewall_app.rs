@@ -31,7 +31,16 @@ impl seL4_RxFirewall_RxFirewall {
 
   #[verus_spec(
     ensures
-      // PLACEHOLDER MARKER INITIALIZATION ENSURES
+      // BEGIN MARKER INITIALIZATION ENSURES
+      // guarantee llr_2_no_initial_frames
+      ((((((final(api).VmmOut0.is_none() && final(api).MavlinkOut0.is_none()) &&
+        final(api).VmmOut1.is_none()) &&
+        final(api).MavlinkOut1.is_none()) &&
+        final(api).VmmOut2.is_none()) &&
+        final(api).MavlinkOut2.is_none()) &&
+        final(api).VmmOut3.is_none()) &&
+        final(api).MavlinkOut3.is_none(),
+      // END MARKER INITIALIZATION ENSURES
   )]
   pub fn initialize<API: seL4_RxFirewall_RxFirewall_Put_Api> (
     &mut self,
@@ -55,105 +64,93 @@ impl seL4_RxFirewall_RxFirewall {
       // END MARKER TIME TRIGGERED REQUIRES
     ensures
       // BEGIN MARKER TIME TRIGGERED ENSURES
-      // guarantee hlr_05_rx0_can_send_arp_to_vmm
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3
-      final(api).EthernetFramesRxIn0.is_some() && GumboLib::valid_arp_spec(final(api).EthernetFramesRxIn0.unwrap()) ==>
-        (final(api).VmmOut0.is_some() &&
-          (final(api).EthernetFramesRxIn0.unwrap() == final(api).VmmOut0.unwrap()) &&
-          final(api).MavlinkOut0.is_none()),
-      // guarantee hlr_18_rx0_can_send_mavlink_udp
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4
-      final(api).EthernetFramesRxIn0.is_some() && GumboLib::valid_ipv4_udp_mavlink_spec(final(api).EthernetFramesRxIn0.unwrap()) ==>
-        (final(api).MavlinkOut0.is_some() && GumboLib::input_eq_mav_output_spec(final(api).EthernetFramesRxIn0.unwrap(), final(api).MavlinkOut0.unwrap()) &&
-          final(api).VmmOut0.is_none()),
-      // guarantee hlr_13_rx0_can_send_ipv4_udp
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3
-      final(api).EthernetFramesRxIn0.is_some() && GumboLib::valid_ipv4_udp_port_spec(final(api).EthernetFramesRxIn0.unwrap()) ==>
-        (final(api).VmmOut0.is_some() &&
-          (final(api).EthernetFramesRxIn0.unwrap() == final(api).VmmOut0.unwrap()) &&
-          final(api).MavlinkOut0.is_none()),
-      // guarantee hlr_15_rx0_disallow
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4
-      final(api).EthernetFramesRxIn0.is_some() && !(GumboLib::rx_allow_outbound_frame_spec(final(api).EthernetFramesRxIn0.unwrap())) ==>
+      // guarantee hlr_29_rx0_recovery
+      (final(api).Mode == SW::OperatingMode::Recovery) ==>
         (final(api).VmmOut0.is_none() && final(api).MavlinkOut0.is_none()),
       // guarantee hlr_17_rx0_no_input
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4
-      final(api).EthernetFramesRxIn0.is_some() ||
+      !(final(api).EthernetFramesRxIn0.is_some()) ==>
         (final(api).VmmOut0.is_none() && final(api).MavlinkOut0.is_none()),
-      // guarantee hlr_05_rx1_can_send_arp_to_vmm
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3
-      final(api).EthernetFramesRxIn1.is_some() && GumboLib::valid_arp_spec(final(api).EthernetFramesRxIn1.unwrap()) ==>
-        (final(api).VmmOut1.is_some() &&
-          (final(api).EthernetFramesRxIn1.unwrap() == final(api).VmmOut1.unwrap()) &&
-          final(api).MavlinkOut1.is_none()),
-      // guarantee hlr_18_rx1_can_send_mavlink_udp
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4
-      final(api).EthernetFramesRxIn1.is_some() && GumboLib::valid_ipv4_udp_mavlink_spec(final(api).EthernetFramesRxIn1.unwrap()) ==>
-        (final(api).MavlinkOut1.is_some() && GumboLib::input_eq_mav_output_spec(final(api).EthernetFramesRxIn1.unwrap(), final(api).MavlinkOut1.unwrap()) &&
-          final(api).VmmOut1.is_none()),
-      // guarantee hlr_13_rx1_can_send_ipv4_udp
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3
-      final(api).EthernetFramesRxIn1.is_some() && GumboLib::valid_ipv4_udp_port_spec(final(api).EthernetFramesRxIn1.unwrap()) ==>
-        (final(api).VmmOut1.is_some() &&
-          (final(api).EthernetFramesRxIn1.unwrap() == final(api).VmmOut1.unwrap()) &&
-          final(api).MavlinkOut1.is_none()),
-      // guarantee hlr_15_rx1_disallow
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4
-      final(api).EthernetFramesRxIn1.is_some() && !(GumboLib::rx_allow_outbound_frame_spec(final(api).EthernetFramesRxIn1.unwrap())) ==>
+      // guarantee hlr_05_13_rx0_direct
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).EthernetFramesRxIn0.is_some() &&
+        (GumboLib::valid_arp_spec(final(api).EthernetFramesRxIn0.unwrap()) || GumboLib::valid_ipv4_udp_port_spec(final(api).EthernetFramesRxIn0.unwrap())) ==>
+        final(api).VmmOut0.is_some() &&
+          (final(api).VmmOut0.unwrap() == final(api).EthernetFramesRxIn0.unwrap()) &&
+          final(api).MavlinkOut0.is_none(),
+      // guarantee hlr_18_llr_3_rx0_mavlink
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).EthernetFramesRxIn0.is_some() &&
+        GumboLib::valid_ipv4_udp_mavlink_spec(final(api).EthernetFramesRxIn0.unwrap()) ==>
+        final(api).MavlinkOut0.is_some() && GumboLib::input_eq_mav_output_spec(final(api).EthernetFramesRxIn0.unwrap(), final(api).MavlinkOut0.unwrap()) &&
+          final(api).VmmOut0.is_none(),
+      // guarantee hlr_15_rx0_disallow
+      final(api).EthernetFramesRxIn0.is_some() && !(GumboLib::rx_allow_outbound_frame_spec(final(api).EthernetFramesRxIn0.unwrap())) ==>
+        (final(api).VmmOut0.is_none() && final(api).MavlinkOut0.is_none()),
+      // guarantee hlr_29_rx1_recovery
+      (final(api).Mode == SW::OperatingMode::Recovery) ==>
         (final(api).VmmOut1.is_none() && final(api).MavlinkOut1.is_none()),
       // guarantee hlr_17_rx1_no_input
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4
-      final(api).EthernetFramesRxIn1.is_some() ||
+      !(final(api).EthernetFramesRxIn1.is_some()) ==>
         (final(api).VmmOut1.is_none() && final(api).MavlinkOut1.is_none()),
-      // guarantee hlr_05_rx2_can_send_arp_to_vmm
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3
-      final(api).EthernetFramesRxIn2.is_some() && GumboLib::valid_arp_spec(final(api).EthernetFramesRxIn2.unwrap()) ==>
-        (final(api).VmmOut2.is_some() &&
-          (final(api).EthernetFramesRxIn2.unwrap() == final(api).VmmOut2.unwrap()) &&
-          final(api).MavlinkOut2.is_none()),
-      // guarantee hlr_18_rx2_can_send_mavlink_udp
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4
-      final(api).EthernetFramesRxIn2.is_some() && GumboLib::valid_ipv4_udp_mavlink_spec(final(api).EthernetFramesRxIn2.unwrap()) ==>
-        (final(api).MavlinkOut2.is_some() && GumboLib::input_eq_mav_output_spec(final(api).EthernetFramesRxIn2.unwrap(), final(api).MavlinkOut2.unwrap()) &&
-          final(api).VmmOut2.is_none()),
-      // guarantee hlr_13_rx2_can_send_ipv4_udp
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3
-      final(api).EthernetFramesRxIn2.is_some() && GumboLib::valid_ipv4_udp_port_spec(final(api).EthernetFramesRxIn2.unwrap()) ==>
-        (final(api).VmmOut2.is_some() &&
-          (final(api).EthernetFramesRxIn2.unwrap() == final(api).VmmOut2.unwrap()) &&
-          final(api).MavlinkOut2.is_none()),
-      // guarantee hlr_15_rx2_disallow
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4
-      final(api).EthernetFramesRxIn2.is_some() && !(GumboLib::rx_allow_outbound_frame_spec(final(api).EthernetFramesRxIn2.unwrap())) ==>
+      // guarantee hlr_05_13_rx1_direct
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).EthernetFramesRxIn1.is_some() &&
+        (GumboLib::valid_arp_spec(final(api).EthernetFramesRxIn1.unwrap()) || GumboLib::valid_ipv4_udp_port_spec(final(api).EthernetFramesRxIn1.unwrap())) ==>
+        final(api).VmmOut1.is_some() &&
+          (final(api).VmmOut1.unwrap() == final(api).EthernetFramesRxIn1.unwrap()) &&
+          final(api).MavlinkOut1.is_none(),
+      // guarantee hlr_18_llr_3_rx1_mavlink
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).EthernetFramesRxIn1.is_some() &&
+        GumboLib::valid_ipv4_udp_mavlink_spec(final(api).EthernetFramesRxIn1.unwrap()) ==>
+        final(api).MavlinkOut1.is_some() && GumboLib::input_eq_mav_output_spec(final(api).EthernetFramesRxIn1.unwrap(), final(api).MavlinkOut1.unwrap()) &&
+          final(api).VmmOut1.is_none(),
+      // guarantee hlr_15_rx1_disallow
+      final(api).EthernetFramesRxIn1.is_some() && !(GumboLib::rx_allow_outbound_frame_spec(final(api).EthernetFramesRxIn1.unwrap())) ==>
+        (final(api).VmmOut1.is_none() && final(api).MavlinkOut1.is_none()),
+      // guarantee hlr_29_rx2_recovery
+      (final(api).Mode == SW::OperatingMode::Recovery) ==>
         (final(api).VmmOut2.is_none() && final(api).MavlinkOut2.is_none()),
       // guarantee hlr_17_rx2_no_input
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4
-      final(api).EthernetFramesRxIn2.is_some() ||
+      !(final(api).EthernetFramesRxIn2.is_some()) ==>
         (final(api).VmmOut2.is_none() && final(api).MavlinkOut2.is_none()),
-      // guarantee hlr_05_rx3_can_send_arp_to_vmm
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3
-      final(api).EthernetFramesRxIn3.is_some() && GumboLib::valid_arp_spec(final(api).EthernetFramesRxIn3.unwrap()) ==>
-        (final(api).VmmOut3.is_some() &&
-          (final(api).EthernetFramesRxIn3.unwrap() == final(api).VmmOut3.unwrap()) &&
-          final(api).MavlinkOut3.is_none()),
-      // guarantee hlr_18_rx3_can_send_mavlink_udp
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4
-      final(api).EthernetFramesRxIn3.is_some() && GumboLib::valid_ipv4_udp_mavlink_spec(final(api).EthernetFramesRxIn3.unwrap()) ==>
-        (final(api).MavlinkOut3.is_some() && GumboLib::input_eq_mav_output_spec(final(api).EthernetFramesRxIn3.unwrap(), final(api).MavlinkOut3.unwrap()) &&
-          final(api).VmmOut3.is_none()),
-      // guarantee hlr_13_rx3_can_send_ipv4_udp
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3
-      final(api).EthernetFramesRxIn3.is_some() && GumboLib::valid_ipv4_udp_port_spec(final(api).EthernetFramesRxIn3.unwrap()) ==>
-        (final(api).VmmOut3.is_some() &&
-          (final(api).EthernetFramesRxIn3.unwrap() == final(api).VmmOut3.unwrap()) &&
-          final(api).MavlinkOut3.is_none()),
-      // guarantee hlr_15_rx3_disallow
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4
-      final(api).EthernetFramesRxIn3.is_some() && !(GumboLib::rx_allow_outbound_frame_spec(final(api).EthernetFramesRxIn3.unwrap())) ==>
+      // guarantee hlr_05_13_rx2_direct
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).EthernetFramesRxIn2.is_some() &&
+        (GumboLib::valid_arp_spec(final(api).EthernetFramesRxIn2.unwrap()) || GumboLib::valid_ipv4_udp_port_spec(final(api).EthernetFramesRxIn2.unwrap())) ==>
+        final(api).VmmOut2.is_some() &&
+          (final(api).VmmOut2.unwrap() == final(api).EthernetFramesRxIn2.unwrap()) &&
+          final(api).MavlinkOut2.is_none(),
+      // guarantee hlr_18_llr_3_rx2_mavlink
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).EthernetFramesRxIn2.is_some() &&
+        GumboLib::valid_ipv4_udp_mavlink_spec(final(api).EthernetFramesRxIn2.unwrap()) ==>
+        final(api).MavlinkOut2.is_some() && GumboLib::input_eq_mav_output_spec(final(api).EthernetFramesRxIn2.unwrap(), final(api).MavlinkOut2.unwrap()) &&
+          final(api).VmmOut2.is_none(),
+      // guarantee hlr_15_rx2_disallow
+      final(api).EthernetFramesRxIn2.is_some() && !(GumboLib::rx_allow_outbound_frame_spec(final(api).EthernetFramesRxIn2.unwrap())) ==>
+        (final(api).VmmOut2.is_none() && final(api).MavlinkOut2.is_none()),
+      // guarantee hlr_29_rx3_recovery
+      (final(api).Mode == SW::OperatingMode::Recovery) ==>
         (final(api).VmmOut3.is_none() && final(api).MavlinkOut3.is_none()),
       // guarantee hlr_17_rx3_no_input
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4
-      final(api).EthernetFramesRxIn3.is_some() ||
+      !(final(api).EthernetFramesRxIn3.is_some()) ==>
+        (final(api).VmmOut3.is_none() && final(api).MavlinkOut3.is_none()),
+      // guarantee hlr_05_13_rx3_direct
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).EthernetFramesRxIn3.is_some() &&
+        (GumboLib::valid_arp_spec(final(api).EthernetFramesRxIn3.unwrap()) || GumboLib::valid_ipv4_udp_port_spec(final(api).EthernetFramesRxIn3.unwrap())) ==>
+        final(api).VmmOut3.is_some() &&
+          (final(api).VmmOut3.unwrap() == final(api).EthernetFramesRxIn3.unwrap()) &&
+          final(api).MavlinkOut3.is_none(),
+      // guarantee hlr_18_llr_3_rx3_mavlink
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).EthernetFramesRxIn3.is_some() &&
+        GumboLib::valid_ipv4_udp_mavlink_spec(final(api).EthernetFramesRxIn3.unwrap()) ==>
+        final(api).MavlinkOut3.is_some() && GumboLib::input_eq_mav_output_spec(final(api).EthernetFramesRxIn3.unwrap(), final(api).MavlinkOut3.unwrap()) &&
+          final(api).VmmOut3.is_none(),
+      // guarantee hlr_15_rx3_disallow
+      final(api).EthernetFramesRxIn3.is_some() && !(GumboLib::rx_allow_outbound_frame_spec(final(api).EthernetFramesRxIn3.unwrap())) ==>
         (final(api).VmmOut3.is_none() && final(api).MavlinkOut3.is_none()),
       // END MARKER TIME TRIGGERED ENSURES
   )]

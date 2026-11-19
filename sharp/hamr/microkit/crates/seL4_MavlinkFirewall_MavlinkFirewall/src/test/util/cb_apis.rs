@@ -21,6 +21,21 @@ pub fn testInitializeCB() -> HarnessResult
   // [InvokeEntryPoint]: Invoke the entry point
   crate::seL4_MavlinkFirewall_MavlinkFirewall_initialize();
 
+  // [RetrieveOutState]: retrieve values of the output ports via get operations and GUMBO declared local state variable
+  let rejected_count = get_rejected_count();
+  let api_Out0 = get_Out0();
+  let api_Out1 = get_Out1();
+  let api_Out2 = get_Out2();
+  let api_Out3 = get_Out3();
+  let api_ErrorStatus = get_ErrorStatus();
+
+  // [CheckPost]: invoke the oracle function
+  if !GUMBOX::initialize_IEP_Post (rejected_count, api_Out0, api_Out1, api_Out2, api_Out3, api_ErrorStatus) {
+    return HarnessResult::FailedPostcondition(
+      TestCaseError::Fail("Postcondition failed: incorrect output behavior".into())
+    );
+  }
+
   return HarnessResult::Passed
 }
 
@@ -56,33 +71,47 @@ testInitializeCB_macro {
   * @param api_In1 incoming event data port
   * @param api_In2 incoming event data port
   * @param api_In3 incoming event data port
+  * @param api_Mode incoming data port
   */
 pub fn testComputeCB(
-  api_In0: Option<SW::UdpFrame_Impl>,
-  api_In1: Option<SW::UdpFrame_Impl>,
-  api_In2: Option<SW::UdpFrame_Impl>,
-  api_In3: Option<SW::UdpFrame_Impl>) -> HarnessResult
+  api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In3: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Mode: SW::OperatingMode) -> HarnessResult
 {
   // Initialize the app
   crate::seL4_MavlinkFirewall_MavlinkFirewall_initialize();
+
+  // [SaveInLocal]: retrieve and save the current (input) values of GUMBO-declared local state variables as retrieved
+  //                from the component state
+  let In_rejected_count: u16 = get_rejected_count();
+
+  // [CheckPre]: check/filter based on pre-condition.
+  if !GUMBOX::compute_CEP_Pre (In_rejected_count, api_In0, api_In1, api_In2, api_In3, api_Mode) {
+    return HarnessResult::RejectedPrecondition;
+  }
 
   // [PutInPorts]: Set values on the input ports
   put_In0(api_In0);
   put_In1(api_In1);
   put_In2(api_In2);
   put_In3(api_In3);
+  put_Mode(api_Mode);
 
   // [InvokeEntryPoint]: Invoke the entry point
   crate::seL4_MavlinkFirewall_MavlinkFirewall_timeTriggered();
 
   // [RetrieveOutState]: retrieve values of the output ports via get operations and GUMBO declared local state variable
+  let rejected_count = get_rejected_count();
   let api_Out0 = get_Out0();
   let api_Out1 = get_Out1();
   let api_Out2 = get_Out2();
   let api_Out3 = get_Out3();
+  let api_ErrorStatus = get_ErrorStatus();
 
   // [CheckPost]: invoke the oracle function
-  if !GUMBOX::compute_CEP_Post(api_In0, api_In1, api_In2, api_In3, api_Out0, api_Out1, api_Out2, api_Out3) {
+  if !GUMBOX::compute_CEP_Post(In_rejected_count, rejected_count, api_In0, api_In1, api_In2, api_In3, api_Mode, api_Out0, api_Out1, api_Out2, api_Out3, api_ErrorStatus) {
     return HarnessResult::FailedPostcondition(TestCaseError::Fail("Postcondition failed: incorrect output behavior".into()));
   }
 
@@ -93,7 +122,7 @@ pub fn testComputeCB(
   */
 pub fn testComputeCB_container(container: PreStateContainer) -> HarnessResult
 {
-  return testComputeCB(container.api_In0, container.api_In1, container.api_In2, container.api_In3)
+  return testComputeCB(container.api_In0, container.api_In1, container.api_In2, container.api_In3, container.api_Mode)
 }
 
 #[macro_export]
@@ -105,17 +134,116 @@ testComputeCB_macro {
     api_In0: $api_In0_strat:expr,
     api_In1: $api_In1_strat:expr,
     api_In2: $api_In2_strat:expr,
-    api_In3: $api_In3_strat:expr
+    api_In3: $api_In3_strat:expr,
+    api_Mode: $api_Mode_strat:expr
   ) => {
     proptest!{
       #![proptest_config($config)]
       #[test]
       #[serial]
       fn $test_name(
-        (api_In0, api_In1, api_In2, api_In3)
-            in ($api_In0_strat, $api_In1_strat, $api_In2_strat, $api_In3_strat)
+        (api_In0, api_In1, api_In2, api_In3, api_Mode)
+            in ($api_In0_strat, $api_In1_strat, $api_In2_strat, $api_In3_strat, $api_Mode_strat)
       ) {
-        match$crate::test::util::cb_apis::testComputeCB(api_In0, api_In1, api_In2, api_In3) {
+        match$crate::test::util::cb_apis::testComputeCB(api_In0, api_In1, api_In2, api_In3, api_Mode) {
+          $crate::test::util::cb_apis::HarnessResult::RejectedPrecondition => {
+            return Err(proptest::test_runner::TestCaseError::reject(
+              "Precondition failed: invalid input combination",
+            ))
+          }
+          $crate::test::util::cb_apis::HarnessResult::FailedPostcondition(e) => {
+            return Err(e)
+          }
+          $crate::test::util::cb_apis::HarnessResult::Passed => { }
+        }
+      }
+    }
+  };
+}
+
+/** Contract-based test harness for the compute entry point
+  *
+  * @param In_rejected_count pre-state state variable
+  * @param api_In0 incoming event data port
+  * @param api_In1 incoming event data port
+  * @param api_In2 incoming event data port
+  * @param api_In3 incoming event data port
+  * @param api_Mode incoming data port
+  */
+pub fn testComputeCBwGSV(
+  In_rejected_count: u16,
+  api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_In3: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Mode: SW::OperatingMode) -> HarnessResult
+{
+  // Initialize the app
+  crate::seL4_MavlinkFirewall_MavlinkFirewall_initialize();
+
+  // [CheckPre]: check/filter based on pre-condition.
+  if !GUMBOX::compute_CEP_Pre (In_rejected_count, api_In0, api_In1, api_In2, api_In3, api_Mode) {
+    return HarnessResult::RejectedPrecondition;
+  }
+
+  // [PutInPorts]: Set values on the input ports
+  put_In0(api_In0);
+  put_In1(api_In1);
+  put_In2(api_In2);
+  put_In3(api_In3);
+  put_Mode(api_Mode);
+
+  // [SetInStateVars]: set the pre-state values of state variables
+  put_rejected_count(In_rejected_count);
+
+  // [InvokeEntryPoint]: Invoke the entry point
+  crate::seL4_MavlinkFirewall_MavlinkFirewall_timeTriggered();
+
+  // [RetrieveOutState]: retrieve values of the output ports via get operations and GUMBO declared local state variable
+  let rejected_count = get_rejected_count();
+  let api_Out0 = get_Out0();
+  let api_Out1 = get_Out1();
+  let api_Out2 = get_Out2();
+  let api_Out3 = get_Out3();
+  let api_ErrorStatus = get_ErrorStatus();
+
+  // [CheckPost]: invoke the oracle function
+  if !GUMBOX::compute_CEP_Post(In_rejected_count, rejected_count, api_In0, api_In1, api_In2, api_In3, api_Mode, api_Out0, api_Out1, api_Out2, api_Out3, api_ErrorStatus) {
+    return HarnessResult::FailedPostcondition(TestCaseError::Fail("Postcondition failed: incorrect output behavior".into()));
+  }
+
+  return HarnessResult::Passed
+}
+
+/** Contract-based test harness for the compute entry point
+  */
+pub fn testComputeCBwGSV_container(container: PreStateContainer_wGSV) -> HarnessResult
+{
+  return testComputeCBwGSV(container.In_rejected_count, container.api_In0, container.api_In1, container.api_In2, container.api_In3, container.api_Mode)
+}
+
+#[macro_export]
+macro_rules!
+testComputeCBwGSV_macro {
+  (
+    $test_name: ident,
+    config: $config:expr,
+    In_rejected_count: $In_rejected_count_strat:expr,
+    api_In0: $api_In0_strat:expr,
+    api_In1: $api_In1_strat:expr,
+    api_In2: $api_In2_strat:expr,
+    api_In3: $api_In3_strat:expr,
+    api_Mode: $api_Mode_strat:expr
+  ) => {
+    proptest!{
+      #![proptest_config($config)]
+      #[test]
+      #[serial]
+      fn $test_name(
+        (In_rejected_count, api_In0, api_In1, api_In2, api_In3, api_Mode)
+            in ($In_rejected_count_strat, $api_In0_strat, $api_In1_strat, $api_In2_strat, $api_In3_strat, $api_Mode_strat)
+      ) {
+        match $crate::test::util::cb_apis::testComputeCBwGSV(In_rejected_count, api_In0, api_In1, api_In2, api_In3, api_Mode) {
           $crate::test::util::cb_apis::HarnessResult::RejectedPrecondition => {
             return Err(proptest::test_runner::TestCaseError::reject(
               "Precondition failed: invalid input combination",

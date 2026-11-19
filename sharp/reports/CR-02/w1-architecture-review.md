@@ -81,3 +81,14 @@ SysModeling.AP1 requires: “stop; present a summary; await approval” under au
 Developer-requested architecture revision: consolidated ModeManager outputs into one sampled Mode port, with a single process passthrough and two system connections. Full model type-check rerun successfully. Architecture subsequently approved by Developer (user), 2026-11-19.
 
 Approval recorded after the single Mode fan-out revision. This approves the structural model; subsequent component contracts retain their audited sign-off gates. The earlier statement locating the runtime monitor in ModeManager was a reporting error, corrected to MAVLinkFirewall per LLR-15.
+
+## Developer scheduling correction — 2026-11-19
+
+Developer explained that initialization completes before time_triggered calls and
+inputs are updated immediately before each component dispatch, not at frame start.
+Developer accepted retaining generated ModeManager-last order and instructed “continue”.
+The current cycle is ArduPilot -> Tx -> driver -> Rx -> MAVLink -> ModeManager.
+It is a rotation of manager-first with the same causal MAVLink D0 -> manager -> Rx ->
+MAVLink D1 order. No schedule override was applied. The earlier claimed necessity for
+manager-first initialization or Recovery propagation was incorrect and is superseded.
+Current proofs and review: runtime-codegen-review.md and system-proof-manager-last/.

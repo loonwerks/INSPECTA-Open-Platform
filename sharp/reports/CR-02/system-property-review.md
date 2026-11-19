@@ -89,3 +89,18 @@ Approve that these properties express the intended W1 cross-component arguments 
 that their stated abstraction/trust limits are accurate. Then continue W1 with in-place
 code generation, editable-code preservation, VMM adaptation and both-board compile/
 schedule validation. W1 is not complete merely because these proofs passed.
+
+## Approval
+
+Developer (user), 2026-11-19: “approve”. System-property review accepted, including the stated channel-model and runtime timing boundaries.
+
+## Developer scheduling correction — 2026-11-19
+
+Developer explained that initialization completes before time_triggered calls and
+inputs are updated immediately before each component dispatch, not at frame start.
+Developer accepted retaining generated ModeManager-last order and instructed “continue”.
+The current cycle is ArduPilot -> Tx -> driver -> Rx -> MAVLink -> ModeManager.
+It is a rotation of manager-first with the same causal MAVLink D0 -> manager -> Rx ->
+MAVLink D1 order. No schedule override was applied. The earlier claimed necessity for
+manager-first initialization or Recovery propagation was incorrect and is superseded.
+Current proofs and review: runtime-codegen-review.md and system-proof-manager-last/.

@@ -11,24 +11,53 @@ use std::sync::Mutex;
 
 #[cfg(not(test))]
 extern "C" {
-  fn get_In0(value: *mut SW::UdpFrame_Impl) -> bool;
+  fn get_Mode(value: *mut SW::OperatingMode) -> bool;
+  fn get_Mode_num_invalid() -> u64;
+  fn get_In0(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
   fn get_In0_num_invalid() -> u64;
-  fn get_In1(value: *mut SW::UdpFrame_Impl) -> bool;
+  fn get_In1(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
   fn get_In1_num_invalid() -> u64;
-  fn get_In2(value: *mut SW::UdpFrame_Impl) -> bool;
+  fn get_In2(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
   fn get_In2_num_invalid() -> u64;
-  fn get_In3(value: *mut SW::UdpFrame_Impl) -> bool;
+  fn get_In3(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
   fn get_In3_num_invalid() -> u64;
-  fn put_Out0(value: *mut SW::RawEthernetMessage) -> bool;
-  fn put_Out1(value: *mut SW::RawEthernetMessage) -> bool;
-  fn put_Out2(value: *mut SW::RawEthernetMessage) -> bool;
-  fn put_Out3(value: *mut SW::RawEthernetMessage) -> bool;
+  fn put_ErrorStatus(value: *mut bool) -> bool;
+  fn put_Out0(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
+  fn put_Out1(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
+  fn put_Out2(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
+  fn put_Out3(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
+  fn peek_Mode(value: *mut SW::OperatingMode) -> bool;
+  fn peek_ErrorStatus(value: *mut bool) -> bool;
+  fn peek_In0(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
+  fn peek_In1(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
+  fn peek_In2(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
+  fn peek_In3(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
+  fn peek_Out0(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
+  fn peek_Out1(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
+  fn peek_Out2(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
+  fn peek_Out3(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool;
 }
 
-pub fn unsafe_get_In0() -> Option<SW::UdpFrame_Impl>
+pub fn unsafe_get_Mode() -> SW::OperatingMode
 {
   unsafe {
-    let value: *mut SW::UdpFrame_Impl = &mut SW::UdpFrame_Impl::default();
+    let value: *mut SW::OperatingMode = &mut SW::OperatingMode::default();
+    get_Mode(value);
+    return *value;
+  }
+}
+
+pub fn unsafe_get_Mode_num_invalid() -> u64
+{
+  unsafe {
+    return get_Mode_num_invalid();
+  }
+}
+
+pub fn unsafe_get_In0() -> Option<SW::MAVLinkUDPMessage_Impl>
+{
+  unsafe {
+    let value: *mut SW::MAVLinkUDPMessage_Impl = &mut SW::MAVLinkUDPMessage_Impl::default();
     if (get_In0(value)) {
       return Some(*value);
     } else {
@@ -44,10 +73,10 @@ pub fn unsafe_get_In0_num_invalid() -> u64
   }
 }
 
-pub fn unsafe_get_In1() -> Option<SW::UdpFrame_Impl>
+pub fn unsafe_get_In1() -> Option<SW::MAVLinkUDPMessage_Impl>
 {
   unsafe {
-    let value: *mut SW::UdpFrame_Impl = &mut SW::UdpFrame_Impl::default();
+    let value: *mut SW::MAVLinkUDPMessage_Impl = &mut SW::MAVLinkUDPMessage_Impl::default();
     if (get_In1(value)) {
       return Some(*value);
     } else {
@@ -63,10 +92,10 @@ pub fn unsafe_get_In1_num_invalid() -> u64
   }
 }
 
-pub fn unsafe_get_In2() -> Option<SW::UdpFrame_Impl>
+pub fn unsafe_get_In2() -> Option<SW::MAVLinkUDPMessage_Impl>
 {
   unsafe {
-    let value: *mut SW::UdpFrame_Impl = &mut SW::UdpFrame_Impl::default();
+    let value: *mut SW::MAVLinkUDPMessage_Impl = &mut SW::MAVLinkUDPMessage_Impl::default();
     if (get_In2(value)) {
       return Some(*value);
     } else {
@@ -82,10 +111,10 @@ pub fn unsafe_get_In2_num_invalid() -> u64
   }
 }
 
-pub fn unsafe_get_In3() -> Option<SW::UdpFrame_Impl>
+pub fn unsafe_get_In3() -> Option<SW::MAVLinkUDPMessage_Impl>
 {
   unsafe {
-    let value: *mut SW::UdpFrame_Impl = &mut SW::UdpFrame_Impl::default();
+    let value: *mut SW::MAVLinkUDPMessage_Impl = &mut SW::MAVLinkUDPMessage_Impl::default();
     if (get_In3(value)) {
       return Some(*value);
     } else {
@@ -101,31 +130,152 @@ pub fn unsafe_get_In3_num_invalid() -> u64
   }
 }
 
-pub fn unsafe_put_Out0(value: &SW::RawEthernetMessage) -> bool
+pub fn unsafe_put_ErrorStatus(value: &bool) -> bool
 {
   unsafe {
-    return put_Out0(value as *const SW::RawEthernetMessage as *mut SW::RawEthernetMessage);
+    return put_ErrorStatus(value as *const bool as *mut bool);
   }
 }
 
-pub fn unsafe_put_Out1(value: &SW::RawEthernetMessage) -> bool
+pub fn unsafe_put_Out0(value: &SW::MAVLinkUDPMessage_Impl) -> bool
 {
   unsafe {
-    return put_Out1(value as *const SW::RawEthernetMessage as *mut SW::RawEthernetMessage);
+    return put_Out0(value as *const SW::MAVLinkUDPMessage_Impl as *mut SW::MAVLinkUDPMessage_Impl);
   }
 }
 
-pub fn unsafe_put_Out2(value: &SW::RawEthernetMessage) -> bool
+pub fn unsafe_put_Out1(value: &SW::MAVLinkUDPMessage_Impl) -> bool
 {
   unsafe {
-    return put_Out2(value as *const SW::RawEthernetMessage as *mut SW::RawEthernetMessage);
+    return put_Out1(value as *const SW::MAVLinkUDPMessage_Impl as *mut SW::MAVLinkUDPMessage_Impl);
   }
 }
 
-pub fn unsafe_put_Out3(value: &SW::RawEthernetMessage) -> bool
+pub fn unsafe_put_Out2(value: &SW::MAVLinkUDPMessage_Impl) -> bool
 {
   unsafe {
-    return put_Out3(value as *const SW::RawEthernetMessage as *mut SW::RawEthernetMessage);
+    return put_Out2(value as *const SW::MAVLinkUDPMessage_Impl as *mut SW::MAVLinkUDPMessage_Impl);
+  }
+}
+
+pub fn unsafe_put_Out3(value: &SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  unsafe {
+    return put_Out3(value as *const SW::MAVLinkUDPMessage_Impl as *mut SW::MAVLinkUDPMessage_Impl);
+  }
+}
+
+pub fn unsafe_peek_Mode() -> SW::OperatingMode
+{
+  unsafe {
+    let value: *mut SW::OperatingMode = &mut SW::OperatingMode::default();
+    peek_Mode(value);
+    return *value;
+  }
+}
+
+pub fn unsafe_peek_ErrorStatus() -> bool
+{
+  unsafe {
+    let value: *mut bool = &mut false;
+    peek_ErrorStatus(value);
+    return *value;
+  }
+}
+
+pub fn unsafe_peek_In0() -> Option<SW::MAVLinkUDPMessage_Impl>
+{
+  unsafe {
+    let value: *mut SW::MAVLinkUDPMessage_Impl = &mut SW::MAVLinkUDPMessage_Impl::default();
+    if (peek_In0(value)) {
+      return Some(*value);
+    } else {
+      return None;
+    }
+  }
+}
+
+pub fn unsafe_peek_In1() -> Option<SW::MAVLinkUDPMessage_Impl>
+{
+  unsafe {
+    let value: *mut SW::MAVLinkUDPMessage_Impl = &mut SW::MAVLinkUDPMessage_Impl::default();
+    if (peek_In1(value)) {
+      return Some(*value);
+    } else {
+      return None;
+    }
+  }
+}
+
+pub fn unsafe_peek_In2() -> Option<SW::MAVLinkUDPMessage_Impl>
+{
+  unsafe {
+    let value: *mut SW::MAVLinkUDPMessage_Impl = &mut SW::MAVLinkUDPMessage_Impl::default();
+    if (peek_In2(value)) {
+      return Some(*value);
+    } else {
+      return None;
+    }
+  }
+}
+
+pub fn unsafe_peek_In3() -> Option<SW::MAVLinkUDPMessage_Impl>
+{
+  unsafe {
+    let value: *mut SW::MAVLinkUDPMessage_Impl = &mut SW::MAVLinkUDPMessage_Impl::default();
+    if (peek_In3(value)) {
+      return Some(*value);
+    } else {
+      return None;
+    }
+  }
+}
+
+pub fn unsafe_peek_Out0() -> Option<SW::MAVLinkUDPMessage_Impl>
+{
+  unsafe {
+    let value: *mut SW::MAVLinkUDPMessage_Impl = &mut SW::MAVLinkUDPMessage_Impl::default();
+    if (peek_Out0(value)) {
+      return Some(*value);
+    } else {
+      return None;
+    }
+  }
+}
+
+pub fn unsafe_peek_Out1() -> Option<SW::MAVLinkUDPMessage_Impl>
+{
+  unsafe {
+    let value: *mut SW::MAVLinkUDPMessage_Impl = &mut SW::MAVLinkUDPMessage_Impl::default();
+    if (peek_Out1(value)) {
+      return Some(*value);
+    } else {
+      return None;
+    }
+  }
+}
+
+pub fn unsafe_peek_Out2() -> Option<SW::MAVLinkUDPMessage_Impl>
+{
+  unsafe {
+    let value: *mut SW::MAVLinkUDPMessage_Impl = &mut SW::MAVLinkUDPMessage_Impl::default();
+    if (peek_Out2(value)) {
+      return Some(*value);
+    } else {
+      return None;
+    }
+  }
+}
+
+pub fn unsafe_peek_Out3() -> Option<SW::MAVLinkUDPMessage_Impl>
+{
+  unsafe {
+    let value: *mut SW::MAVLinkUDPMessage_Impl = &mut SW::MAVLinkUDPMessage_Impl::default();
+    if (peek_Out3(value)) {
+      return Some(*value);
+    } else {
+      return None;
+    }
   }
 }
 
@@ -138,23 +288,27 @@ lazy_static::lazy_static! {
   // simulate the global C variables that point to the microkit shared memory regions.  In a full
   // microkit system we would be able to mutate the shared memory for out ports since they're r/w,
   // but we couldn't do that for in ports since they are read-only
-  pub static ref IN_In0: Mutex<Option<SW::UdpFrame_Impl>> = Mutex::new(None);
-  pub static ref IN_In1: Mutex<Option<SW::UdpFrame_Impl>> = Mutex::new(None);
-  pub static ref IN_In2: Mutex<Option<SW::UdpFrame_Impl>> = Mutex::new(None);
-  pub static ref IN_In3: Mutex<Option<SW::UdpFrame_Impl>> = Mutex::new(None);
-  pub static ref OUT_Out0: Mutex<Option<SW::RawEthernetMessage>> = Mutex::new(None);
-  pub static ref OUT_Out1: Mutex<Option<SW::RawEthernetMessage>> = Mutex::new(None);
-  pub static ref OUT_Out2: Mutex<Option<SW::RawEthernetMessage>> = Mutex::new(None);
-  pub static ref OUT_Out3: Mutex<Option<SW::RawEthernetMessage>> = Mutex::new(None);
+  pub static ref IN_Mode: Mutex<Option<SW::OperatingMode>> = Mutex::new(None);
+  pub static ref IN_In0: Mutex<Option<SW::MAVLinkUDPMessage_Impl>> = Mutex::new(None);
+  pub static ref IN_In1: Mutex<Option<SW::MAVLinkUDPMessage_Impl>> = Mutex::new(None);
+  pub static ref IN_In2: Mutex<Option<SW::MAVLinkUDPMessage_Impl>> = Mutex::new(None);
+  pub static ref IN_In3: Mutex<Option<SW::MAVLinkUDPMessage_Impl>> = Mutex::new(None);
+  pub static ref OUT_ErrorStatus: Mutex<Option<bool>> = Mutex::new(None);
+  pub static ref OUT_Out0: Mutex<Option<SW::MAVLinkUDPMessage_Impl>> = Mutex::new(None);
+  pub static ref OUT_Out1: Mutex<Option<SW::MAVLinkUDPMessage_Impl>> = Mutex::new(None);
+  pub static ref OUT_Out2: Mutex<Option<SW::MAVLinkUDPMessage_Impl>> = Mutex::new(None);
+  pub static ref OUT_Out3: Mutex<Option<SW::MAVLinkUDPMessage_Impl>> = Mutex::new(None);
 }
 
 #[cfg(test)]
 pub fn initialize_test_globals() {
   unsafe {
+    *IN_Mode.lock().unwrap_or_else(|e| e.into_inner()) = None;
     *IN_In0.lock().unwrap_or_else(|e| e.into_inner()) = None;
     *IN_In1.lock().unwrap_or_else(|e| e.into_inner()) = None;
     *IN_In2.lock().unwrap_or_else(|e| e.into_inner()) = None;
     *IN_In3.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    *OUT_ErrorStatus.lock().unwrap_or_else(|e| e.into_inner()) = None;
     *OUT_Out0.lock().unwrap_or_else(|e| e.into_inner()) = None;
     *OUT_Out1.lock().unwrap_or_else(|e| e.into_inner()) = None;
     *OUT_Out2.lock().unwrap_or_else(|e| e.into_inner()) = None;
@@ -163,7 +317,23 @@ pub fn initialize_test_globals() {
 }
 
 #[cfg(test)]
-pub fn get_In0(value: *mut SW::UdpFrame_Impl) -> bool
+pub fn get_Mode(value: *mut SW::OperatingMode) -> bool
+{
+  unsafe {
+    let guard = IN_Mode.lock().unwrap_or_else(|e| e.into_inner());
+    *value = guard.expect("Not expecting None");
+    true
+  }
+}
+
+#[cfg(test)]
+pub fn get_Mode_num_invalid() -> u64
+{
+  return 0;
+}
+
+#[cfg(test)]
+pub fn get_In0(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
 {
   unsafe {
     match *IN_In0.lock().unwrap_or_else(|e| e.into_inner()) {
@@ -183,7 +353,7 @@ pub fn get_In0_num_invalid() -> u64
 }
 
 #[cfg(test)]
-pub fn get_In1(value: *mut SW::UdpFrame_Impl) -> bool
+pub fn get_In1(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
 {
   unsafe {
     match *IN_In1.lock().unwrap_or_else(|e| e.into_inner()) {
@@ -203,7 +373,7 @@ pub fn get_In1_num_invalid() -> u64
 }
 
 #[cfg(test)]
-pub fn get_In2(value: *mut SW::UdpFrame_Impl) -> bool
+pub fn get_In2(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
 {
   unsafe {
     match *IN_In2.lock().unwrap_or_else(|e| e.into_inner()) {
@@ -223,7 +393,7 @@ pub fn get_In2_num_invalid() -> u64
 }
 
 #[cfg(test)]
-pub fn get_In3(value: *mut SW::UdpFrame_Impl) -> bool
+pub fn get_In3(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
 {
   unsafe {
     match *IN_In3.lock().unwrap_or_else(|e| e.into_inner()) {
@@ -243,7 +413,16 @@ pub fn get_In3_num_invalid() -> u64
 }
 
 #[cfg(test)]
-pub fn put_Out0(value: *mut SW::RawEthernetMessage) -> bool
+pub fn put_ErrorStatus(value: *mut bool) -> bool
+{
+  unsafe {
+    *OUT_ErrorStatus.lock().unwrap_or_else(|e| e.into_inner()) = Some(*value);
+    return true;
+  }
+}
+
+#[cfg(test)]
+pub fn put_Out0(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
 {
   unsafe {
     *OUT_Out0.lock().unwrap_or_else(|e| e.into_inner()) = Some(*value);
@@ -252,7 +431,7 @@ pub fn put_Out0(value: *mut SW::RawEthernetMessage) -> bool
 }
 
 #[cfg(test)]
-pub fn put_Out1(value: *mut SW::RawEthernetMessage) -> bool
+pub fn put_Out1(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
 {
   unsafe {
     *OUT_Out1.lock().unwrap_or_else(|e| e.into_inner()) = Some(*value);
@@ -261,7 +440,7 @@ pub fn put_Out1(value: *mut SW::RawEthernetMessage) -> bool
 }
 
 #[cfg(test)]
-pub fn put_Out2(value: *mut SW::RawEthernetMessage) -> bool
+pub fn put_Out2(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
 {
   unsafe {
     *OUT_Out2.lock().unwrap_or_else(|e| e.into_inner()) = Some(*value);
@@ -270,10 +449,150 @@ pub fn put_Out2(value: *mut SW::RawEthernetMessage) -> bool
 }
 
 #[cfg(test)]
-pub fn put_Out3(value: *mut SW::RawEthernetMessage) -> bool
+pub fn put_Out3(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
 {
   unsafe {
     *OUT_Out3.lock().unwrap_or_else(|e| e.into_inner()) = Some(*value);
     return true;
+  }
+}
+
+#[cfg(test)]
+pub fn peek_Mode(value: *mut SW::OperatingMode) -> bool
+{
+  unsafe {
+    match *IN_Mode.lock().unwrap_or_else(|e| e.into_inner()) {
+      Some(v) => {
+        *value = v;
+        return true;
+      },
+      None => return false,
+    }
+  }
+}
+
+#[cfg(test)]
+pub fn peek_ErrorStatus(value: *mut bool) -> bool
+{
+  unsafe {
+    match *OUT_ErrorStatus.lock().unwrap_or_else(|e| e.into_inner()) {
+      Some(v) => {
+        *value = v;
+        return true;
+      },
+      None => return false,
+    }
+  }
+}
+
+#[cfg(test)]
+pub fn peek_In0(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  unsafe {
+    match *IN_In0.lock().unwrap_or_else(|e| e.into_inner()) {
+      Some(v) => {
+        *value = v;
+        return true;
+      },
+      None => return false,
+    }
+  }
+}
+
+#[cfg(test)]
+pub fn peek_In1(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  unsafe {
+    match *IN_In1.lock().unwrap_or_else(|e| e.into_inner()) {
+      Some(v) => {
+        *value = v;
+        return true;
+      },
+      None => return false,
+    }
+  }
+}
+
+#[cfg(test)]
+pub fn peek_In2(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  unsafe {
+    match *IN_In2.lock().unwrap_or_else(|e| e.into_inner()) {
+      Some(v) => {
+        *value = v;
+        return true;
+      },
+      None => return false,
+    }
+  }
+}
+
+#[cfg(test)]
+pub fn peek_In3(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  unsafe {
+    match *IN_In3.lock().unwrap_or_else(|e| e.into_inner()) {
+      Some(v) => {
+        *value = v;
+        return true;
+      },
+      None => return false,
+    }
+  }
+}
+
+#[cfg(test)]
+pub fn peek_Out0(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  unsafe {
+    match *OUT_Out0.lock().unwrap_or_else(|e| e.into_inner()) {
+      Some(v) => {
+        *value = v;
+        return true;
+      },
+      None => return false,
+    }
+  }
+}
+
+#[cfg(test)]
+pub fn peek_Out1(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  unsafe {
+    match *OUT_Out1.lock().unwrap_or_else(|e| e.into_inner()) {
+      Some(v) => {
+        *value = v;
+        return true;
+      },
+      None => return false,
+    }
+  }
+}
+
+#[cfg(test)]
+pub fn peek_Out2(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  unsafe {
+    match *OUT_Out2.lock().unwrap_or_else(|e| e.into_inner()) {
+      Some(v) => {
+        *value = v;
+        return true;
+      },
+      None => return false,
+    }
+  }
+}
+
+#[cfg(test)]
+pub fn peek_Out3(value: *mut SW::MAVLinkUDPMessage_Impl) -> bool
+{
+  unsafe {
+    match *OUT_Out3.lock().unwrap_or_else(|e| e.into_inner()) {
+      Some(v) => {
+        *value = v;
+        return true;
+      },
+      None => return false,
+    }
   }
 }

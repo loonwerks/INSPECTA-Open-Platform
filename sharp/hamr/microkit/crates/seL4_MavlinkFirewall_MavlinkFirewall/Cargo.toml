@@ -32,7 +32,12 @@ one-shot-mutex = "0.2.1"
 sel4-dlmalloc = { git = "https://github.com/seL4/rust-sel4", tag = "v5.0.0" }
 vest_lib = { git = "https://github.com/secure-foundations/vest", rev = "e0671fbbec7c7a4daeb5581fd12d21ec89ec005c", default-features = false, features = ["alloc"] }
 
-# PLACEHOLDER MARKER R2U2 CARGO DEPENDENCIES
+# BEGIN MARKER R2U2 CARGO DEPENDENCIES
+# -----------------------------------------------------------------------------
+# R2U2 crate dependencies
+# -----------------------------------------------------------------------------
+r2u2_core = { version = "4.2.4" }
+# END MARKER R2U2 CARGO DEPENDENCIES
 
 [dev-dependencies]
 lazy_static = "1.5.0"

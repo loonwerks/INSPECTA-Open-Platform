@@ -38,7 +38,9 @@ static GLOBAL_ALLOCATOR: StaticDlmalloc<RawOneShotMutex> = StaticDlmalloc::new(H
 
 #[verus_verify]
 pub struct seL4_MavlinkFirewall_MavlinkFirewall {
-  // PLACEHOLDER MARKER STATE VARS
+  // BEGIN MARKER STATE VARS
+  pub rejected_count: u16,
+  // END MARKER STATE VARS
 }
 
 #[verus_verify]
@@ -46,13 +48,28 @@ impl seL4_MavlinkFirewall_MavlinkFirewall {
   pub fn new() -> Self
   {
     Self {
-      // PLACEHOLDER MARKER STATE VAR INIT
+      // BEGIN MARKER STATE VAR INIT
+      rejected_count: 0,
+      // END MARKER STATE VAR INIT
     }
   }
 
   #[verus_spec(
     ensures
-      // PLACEHOLDER MARKER INITIALIZATION ENSURES
+      // BEGIN MARKER INITIALIZATION ENSURES
+      // guarantee llr_11_initial_count
+      final(self).rejected_count == 0u16,
+      // guarantee llr_11_initial_error_status
+      final(api).ErrorStatus == false,
+      // guarantee hlr_21_initial_output0
+      final(api).Out0.is_none(),
+      // guarantee hlr_21_initial_output1
+      final(api).Out1.is_none(),
+      // guarantee hlr_21_initial_output2
+      final(api).Out2.is_none(),
+      // guarantee hlr_21_initial_output3
+      final(api).Out3.is_none(),
+      // END MARKER INITIALIZATION ENSURES
   )]
   pub fn initialize<API: seL4_MavlinkFirewall_MavlinkFirewall_Put_Api> (
     &mut self,
@@ -69,77 +86,75 @@ impl seL4_MavlinkFirewall_MavlinkFirewall {
       old(api).Out1.is_none(),
       old(api).Out2.is_none(),
       old(api).Out3.is_none(),
+      // assume hlr_31_count_pre_bound
+      old(self).rejected_count <= rejection_limit(),
       // END MARKER TIME TRIGGERED REQUIRES
     ensures
       // BEGIN MARKER TIME TRIGGERED ENSURES
-      // guarantee hlr_19_mav0_drop_mav_cmd_flash_bootloader
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6
-      final(api).In0.is_some() && msg_is_wellformed(final(api).In0.unwrap().payload) &&
-        msg_is_mav_cmd_flash_bootloader(final(api).In0.unwrap().payload) ==>
+      // guarantee hlr_31_count_post_bound
+      final(self).rejected_count <= rejection_limit(),
+      // guarantee llr_13_count_monotonic
+      final(self).rejected_count >= old(self).rejected_count,
+      // guarantee hlr_31_llr_13_count_update
+      final(self).rejected_count == saturated_rejection_count(old(self).rejected_count, rejection_total(final(api).In0.is_some() && !(msg_is_allowed(final(api).In0.unwrap())), final(api).In1.is_some() && !(msg_is_allowed(final(api).In1.unwrap())), final(api).In2.is_some() && !(msg_is_allowed(final(api).In2.unwrap())), final(api).In3.is_some() && !(msg_is_allowed(final(api).In3.unwrap())))),
+      // guarantee hlr_25_llr_12_post_count_status
+      final(api).ErrorStatus == (final(self).rejected_count >= error_threshold()),
+      // guarantee hlr_22_llr_3_lane0_allow
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).In0.is_some() &&
+        msg_is_allowed(final(api).In0.unwrap()) ==>
+        final(api).Out0.is_some() &&
+          (final(api).Out0.unwrap() == final(api).In0.unwrap()),
+      // guarantee hlr_19_20_32_lane0_reject
+      final(api).In0.is_some() && !(msg_is_allowed(final(api).In0.unwrap())) ==>
         final(api).Out0.is_none(),
-      // guarantee hlr_20_mav0_drop_malformed_msg
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-      final(api).In0.is_some() && !(msg_is_wellformed(final(api).In0.unwrap().payload)) ==>
+      // guarantee hlr_21_lane0_no_input
+      !(final(api).In0.is_some()) ==> final(api).Out0.is_none(),
+      // guarantee hlr_28_llr_10_lane0_recovery
+      (final(api).Mode == SW::OperatingMode::Recovery) ==>
         final(api).Out0.is_none(),
-      // guarantee hlr_21_mav0_no_input
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-      final(api).In0.is_some() || final(api).Out0.is_none(),
-      // guarantee hlr_22_mav0_allow
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-      final(api).In0.is_some() && msg_is_wellformed(final(api).In0.unwrap().payload) &&
-        !(msg_is_blacklisted(final(api).In0.unwrap().payload)) ==>
-        final(api).Out0.is_some() && GumboLib::mav_input_eq_output_spec(final(api).In0.unwrap(), final(api).Out0.unwrap()),
-      // guarantee hlr_19_mav1_drop_mav_cmd_flash_bootloader
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6
-      final(api).In1.is_some() && msg_is_wellformed(final(api).In1.unwrap().payload) &&
-        msg_is_mav_cmd_flash_bootloader(final(api).In1.unwrap().payload) ==>
+      // guarantee hlr_22_llr_3_lane1_allow
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).In1.is_some() &&
+        msg_is_allowed(final(api).In1.unwrap()) ==>
+        final(api).Out1.is_some() &&
+          (final(api).Out1.unwrap() == final(api).In1.unwrap()),
+      // guarantee hlr_19_20_32_lane1_reject
+      final(api).In1.is_some() && !(msg_is_allowed(final(api).In1.unwrap())) ==>
         final(api).Out1.is_none(),
-      // guarantee hlr_20_mav1_drop_malformed_msg
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-      final(api).In1.is_some() && !(msg_is_wellformed(final(api).In1.unwrap().payload)) ==>
+      // guarantee hlr_21_lane1_no_input
+      !(final(api).In1.is_some()) ==> final(api).Out1.is_none(),
+      // guarantee hlr_28_llr_10_lane1_recovery
+      (final(api).Mode == SW::OperatingMode::Recovery) ==>
         final(api).Out1.is_none(),
-      // guarantee hlr_21_mav1_no_input
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-      final(api).In1.is_some() || final(api).Out1.is_none(),
-      // guarantee hlr_22_mav1_allow
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-      final(api).In1.is_some() && msg_is_wellformed(final(api).In1.unwrap().payload) &&
-        !(msg_is_blacklisted(final(api).In1.unwrap().payload)) ==>
-        final(api).Out1.is_some() && GumboLib::mav_input_eq_output_spec(final(api).In1.unwrap(), final(api).Out1.unwrap()),
-      // guarantee hlr_19_mav2_drop_mav_cmd_flash_bootloader
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6
-      final(api).In2.is_some() && msg_is_wellformed(final(api).In2.unwrap().payload) &&
-        msg_is_mav_cmd_flash_bootloader(final(api).In2.unwrap().payload) ==>
+      // guarantee hlr_22_llr_3_lane2_allow
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).In2.is_some() &&
+        msg_is_allowed(final(api).In2.unwrap()) ==>
+        final(api).Out2.is_some() &&
+          (final(api).Out2.unwrap() == final(api).In2.unwrap()),
+      // guarantee hlr_19_20_32_lane2_reject
+      final(api).In2.is_some() && !(msg_is_allowed(final(api).In2.unwrap())) ==>
         final(api).Out2.is_none(),
-      // guarantee hlr_20_mav2_drop_malformed_msg
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-      final(api).In2.is_some() && !(msg_is_wellformed(final(api).In2.unwrap().payload)) ==>
+      // guarantee hlr_21_lane2_no_input
+      !(final(api).In2.is_some()) ==> final(api).Out2.is_none(),
+      // guarantee hlr_28_llr_10_lane2_recovery
+      (final(api).Mode == SW::OperatingMode::Recovery) ==>
         final(api).Out2.is_none(),
-      // guarantee hlr_21_mav2_no_input
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-      final(api).In2.is_some() || final(api).Out2.is_none(),
-      // guarantee hlr_22_mav2_allow
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-      final(api).In2.is_some() && msg_is_wellformed(final(api).In2.unwrap().payload) &&
-        !(msg_is_blacklisted(final(api).In2.unwrap().payload)) ==>
-        final(api).Out2.is_some() && GumboLib::mav_input_eq_output_spec(final(api).In2.unwrap(), final(api).Out2.unwrap()),
-      // guarantee hlr_19_mav3_drop_mav_cmd_flash_bootloader
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=6
-      final(api).In3.is_some() && msg_is_wellformed(final(api).In3.unwrap().payload) &&
-        msg_is_mav_cmd_flash_bootloader(final(api).In3.unwrap().payload) ==>
+      // guarantee hlr_22_llr_3_lane3_allow
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).In3.is_some() &&
+        msg_is_allowed(final(api).In3.unwrap()) ==>
+        final(api).Out3.is_some() &&
+          (final(api).Out3.unwrap() == final(api).In3.unwrap()),
+      // guarantee hlr_19_20_32_lane3_reject
+      final(api).In3.is_some() && !(msg_is_allowed(final(api).In3.unwrap())) ==>
         final(api).Out3.is_none(),
-      // guarantee hlr_20_mav3_drop_malformed_msg
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-      final(api).In3.is_some() && !(msg_is_wellformed(final(api).In3.unwrap().payload)) ==>
+      // guarantee hlr_21_lane3_no_input
+      !(final(api).In3.is_some()) ==> final(api).Out3.is_none(),
+      // guarantee hlr_28_llr_10_lane3_recovery
+      (final(api).Mode == SW::OperatingMode::Recovery) ==>
         final(api).Out3.is_none(),
-      // guarantee hlr_21_mav3_no_input
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-      final(api).In3.is_some() || final(api).Out3.is_none(),
-      // guarantee hlr_22_mav3_allow
-      //   https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=7
-      final(api).In3.is_some() && msg_is_wellformed(final(api).In3.unwrap().payload) &&
-        !(msg_is_blacklisted(final(api).In3.unwrap().payload)) ==>
-        final(api).Out3.is_some() && GumboLib::mav_input_eq_output_spec(final(api).In3.unwrap(), final(api).Out3.unwrap()),
       // END MARKER TIME TRIGGERED ENSURES
   )]
   pub fn timeTriggered<API: seL4_MavlinkFirewall_MavlinkFirewall_Full_Api> (
@@ -206,10 +221,10 @@ verus! {
   /// Verus wrapper for the GUMBO spec function `test` that delegates to the developer-supplied Verus
   /// specification function that must have the following signature:
   /// 
-  ///   pub open spec fn msg_is_wellformed__developer_verus(msg: SW::UdpPayload) -> (res: bool) { ... }
+  ///   pub open spec fn msg_is_wellformed__developer_verus(msg: SW::MAVLinkUDPMessage_Impl) -> (res: bool) { ... }
   /// 
   /// The semantics of the GUMBO spec function are entirely defined by the developer-supplied implementation.
-  pub open spec fn msg_is_wellformed(msg: SW::UdpPayload) -> bool
+  pub open spec fn msg_is_wellformed(msg: SW::MAVLinkUDPMessage_Impl) -> bool
   {
     msg_is_wellformed__developer_verus(msg)
   }
@@ -217,17 +232,94 @@ verus! {
   /// Verus wrapper for the GUMBO spec function `test` that delegates to the developer-supplied Verus
   /// specification function that must have the following signature:
   /// 
-  ///   pub open spec fn msg_is_mav_cmd_flash_bootloader__developer_verus(msg: SW::UdpPayload) -> (res: bool) { ... }
+  ///   pub open spec fn msg_is_mav_cmd_flash_bootloader__developer_verus(msg: SW::MAVLinkUDPMessage_Impl) -> (res: bool) { ... }
   /// 
   /// The semantics of the GUMBO spec function are entirely defined by the developer-supplied implementation.
-  pub open spec fn msg_is_mav_cmd_flash_bootloader(msg: SW::UdpPayload) -> bool
+  pub open spec fn msg_is_mav_cmd_flash_bootloader(msg: SW::MAVLinkUDPMessage_Impl) -> bool
   {
     msg_is_mav_cmd_flash_bootloader__developer_verus(msg)
   }
 
-  pub open spec fn msg_is_blacklisted(msg: SW::UdpPayload) -> bool
+  /// Verus wrapper for the GUMBO spec function `test` that delegates to the developer-supplied Verus
+  /// specification function that must have the following signature:
+  /// 
+  ///   pub open spec fn msg_is_secure_command_flash_bootloader__developer_verus(msg: SW::MAVLinkUDPMessage_Impl) -> (res: bool) { ... }
+  /// 
+  /// The semantics of the GUMBO spec function are entirely defined by the developer-supplied implementation.
+  pub open spec fn msg_is_secure_command_flash_bootloader(msg: SW::MAVLinkUDPMessage_Impl) -> bool
   {
-    msg_is_mav_cmd_flash_bootloader(msg)
+    msg_is_secure_command_flash_bootloader__developer_verus(msg)
+  }
+
+  pub open spec fn payload_fits_carrier(msg: SW::MAVLinkUDPMessage_Impl) -> bool
+  {
+    (msg.ethernet_frame.len() == 1600) &&
+      (msg.payload_offset <= 1600u16) &&
+      (msg.payload_length <= 1600u16 - msg.payload_offset)
+  }
+
+  pub open spec fn msg_is_blacklisted(msg: SW::MAVLinkUDPMessage_Impl) -> bool
+  {
+    msg_is_mav_cmd_flash_bootloader(msg) || msg_is_secure_command_flash_bootloader(msg)
+  }
+
+  pub open spec fn msg_is_allowed(msg: SW::MAVLinkUDPMessage_Impl) -> bool
+  {
+    payload_fits_carrier(msg) && msg_is_wellformed(msg) &&
+      !(msg_is_blacklisted(msg))
+  }
+
+  pub open spec fn rejection_limit() -> u16
+  {
+    20u16
+  }
+
+  pub open spec fn error_threshold() -> u16
+  {
+    5u16
+  }
+
+  pub open spec fn rejection_total(
+    lane0: bool,
+    lane1: bool,
+    lane2: bool,
+    lane3: bool) -> u16
+  {
+    ((if (lane0) {
+      1u16
+    } else {
+      0u16
+    }) +
+      (if (lane1) {
+        1u16
+      } else {
+        0u16
+      }) +
+      (if (lane2) {
+        1u16
+      } else {
+        0u16
+      }) +
+      (if (lane3) {
+        1u16
+      } else {
+        0u16
+      })) as u16
+  }
+
+  pub open spec fn saturated_rejection_count(
+    count: u16,
+    increment: u16) -> u16
+  {
+    if (count >= rejection_limit()) {
+      rejection_limit()
+    } else {
+      if (increment >= rejection_limit() - count) {
+        rejection_limit()
+      } else {
+        (count + increment) as u16
+      }
+    }
   }
   // END MARKER GUMBO METHODS
 

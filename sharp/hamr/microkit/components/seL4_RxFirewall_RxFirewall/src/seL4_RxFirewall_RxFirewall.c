@@ -6,14 +6,16 @@ void seL4_RxFirewall_RxFirewall_initialize(void);
 void seL4_RxFirewall_RxFirewall_notify(microkit_channel channel);
 void seL4_RxFirewall_RxFirewall_timeTriggered(void);
 
+volatile sb_queue_SW_OperatingMode_1_t *Mode_queue_1;
+sb_queue_SW_OperatingMode_1_Recv_t Mode_recv_queue;
 volatile sb_queue_SW_RawEthernetMessage_1_t *VmmOut0_queue_1;
 volatile sb_queue_SW_RawEthernetMessage_1_t *VmmOut1_queue_1;
 volatile sb_queue_SW_RawEthernetMessage_1_t *VmmOut2_queue_1;
 volatile sb_queue_SW_RawEthernetMessage_1_t *VmmOut3_queue_1;
-volatile sb_queue_SW_UdpFrame_Impl_1_t *MavlinkOut0_queue_1;
-volatile sb_queue_SW_UdpFrame_Impl_1_t *MavlinkOut1_queue_1;
-volatile sb_queue_SW_UdpFrame_Impl_1_t *MavlinkOut2_queue_1;
-volatile sb_queue_SW_UdpFrame_Impl_1_t *MavlinkOut3_queue_1;
+volatile sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *MavlinkOut0_queue_1;
+volatile sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *MavlinkOut1_queue_1;
+volatile sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *MavlinkOut2_queue_1;
+volatile sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *MavlinkOut3_queue_1;
 volatile sb_queue_SW_RawEthernetMessage_1_t *EthernetFramesRxIn0_queue_1;
 sb_queue_SW_RawEthernetMessage_1_Recv_t EthernetFramesRxIn0_recv_queue;
 volatile sb_queue_SW_RawEthernetMessage_1_t *EthernetFramesRxIn1_queue_1;
@@ -24,6 +26,23 @@ volatile sb_queue_SW_RawEthernetMessage_1_t *EthernetFramesRxIn3_queue_1;
 sb_queue_SW_RawEthernetMessage_1_Recv_t EthernetFramesRxIn3_recv_queue;
 
 #define PORT_FROM_MON 0
+
+SW_OperatingMode last_Mode_payload;
+
+bool get_Mode(SW_OperatingMode *data) {
+  sb_event_counter_t numDropped;
+  SW_OperatingMode fresh_data;
+  bool isFresh = sb_queue_SW_OperatingMode_1_dequeue((sb_queue_SW_OperatingMode_1_Recv_t *) &Mode_recv_queue, &numDropped, &fresh_data);
+  if (isFresh) {
+    last_Mode_payload = fresh_data;
+  }
+  *data = last_Mode_payload;
+  return isFresh;
+}
+
+uintmax_t get_Mode_num_invalid(void) {
+  return sb_queue_SW_OperatingMode_1_numInvalid((sb_queue_SW_OperatingMode_1_Recv_t *) &Mode_recv_queue);
+}
 
 bool put_VmmOut0(const SW_RawEthernetMessage *data) {
   sb_queue_SW_RawEthernetMessage_1_enqueue((sb_queue_SW_RawEthernetMessage_1_t *) VmmOut0_queue_1, (SW_RawEthernetMessage *) data);
@@ -49,26 +68,26 @@ bool put_VmmOut3(const SW_RawEthernetMessage *data) {
   return true;
 }
 
-bool put_MavlinkOut0(const SW_UdpFrame_Impl *data) {
-  sb_queue_SW_UdpFrame_Impl_1_enqueue((sb_queue_SW_UdpFrame_Impl_1_t *) MavlinkOut0_queue_1, (SW_UdpFrame_Impl *) data);
+bool put_MavlinkOut0(const SW_MAVLinkUDPMessage_Impl *data) {
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_enqueue((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) MavlinkOut0_queue_1, (SW_MAVLinkUDPMessage_Impl *) data);
 
   return true;
 }
 
-bool put_MavlinkOut1(const SW_UdpFrame_Impl *data) {
-  sb_queue_SW_UdpFrame_Impl_1_enqueue((sb_queue_SW_UdpFrame_Impl_1_t *) MavlinkOut1_queue_1, (SW_UdpFrame_Impl *) data);
+bool put_MavlinkOut1(const SW_MAVLinkUDPMessage_Impl *data) {
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_enqueue((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) MavlinkOut1_queue_1, (SW_MAVLinkUDPMessage_Impl *) data);
 
   return true;
 }
 
-bool put_MavlinkOut2(const SW_UdpFrame_Impl *data) {
-  sb_queue_SW_UdpFrame_Impl_1_enqueue((sb_queue_SW_UdpFrame_Impl_1_t *) MavlinkOut2_queue_1, (SW_UdpFrame_Impl *) data);
+bool put_MavlinkOut2(const SW_MAVLinkUDPMessage_Impl *data) {
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_enqueue((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) MavlinkOut2_queue_1, (SW_MAVLinkUDPMessage_Impl *) data);
 
   return true;
 }
 
-bool put_MavlinkOut3(const SW_UdpFrame_Impl *data) {
-  sb_queue_SW_UdpFrame_Impl_1_enqueue((sb_queue_SW_UdpFrame_Impl_1_t *) MavlinkOut3_queue_1, (SW_UdpFrame_Impl *) data);
+bool put_MavlinkOut3(const SW_MAVLinkUDPMessage_Impl *data) {
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_enqueue((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) MavlinkOut3_queue_1, (SW_MAVLinkUDPMessage_Impl *) data);
 
   return true;
 }
@@ -144,6 +163,8 @@ uintmax_t get_EthernetFramesRxIn3_num_invalid(void) {
 void init(void) {
   printf("%s | INIT!\n", microkit_name);
 
+  sb_queue_SW_OperatingMode_1_Recv_init(&Mode_recv_queue, (sb_queue_SW_OperatingMode_1_t *) Mode_queue_1);
+
   sb_queue_SW_RawEthernetMessage_1_init((sb_queue_SW_RawEthernetMessage_1_t *) VmmOut0_queue_1);
 
   sb_queue_SW_RawEthernetMessage_1_init((sb_queue_SW_RawEthernetMessage_1_t *) VmmOut1_queue_1);
@@ -152,13 +173,13 @@ void init(void) {
 
   sb_queue_SW_RawEthernetMessage_1_init((sb_queue_SW_RawEthernetMessage_1_t *) VmmOut3_queue_1);
 
-  sb_queue_SW_UdpFrame_Impl_1_init((sb_queue_SW_UdpFrame_Impl_1_t *) MavlinkOut0_queue_1);
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_init((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) MavlinkOut0_queue_1);
 
-  sb_queue_SW_UdpFrame_Impl_1_init((sb_queue_SW_UdpFrame_Impl_1_t *) MavlinkOut1_queue_1);
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_init((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) MavlinkOut1_queue_1);
 
-  sb_queue_SW_UdpFrame_Impl_1_init((sb_queue_SW_UdpFrame_Impl_1_t *) MavlinkOut2_queue_1);
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_init((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) MavlinkOut2_queue_1);
 
-  sb_queue_SW_UdpFrame_Impl_1_init((sb_queue_SW_UdpFrame_Impl_1_t *) MavlinkOut3_queue_1);
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_init((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) MavlinkOut3_queue_1);
 
   sb_queue_SW_RawEthernetMessage_1_Recv_init(&EthernetFramesRxIn0_recv_queue, (sb_queue_SW_RawEthernetMessage_1_t *) EthernetFramesRxIn0_queue_1);
 

@@ -44,7 +44,7 @@ verus! {
     #[verifier::external_body]
     fn unverified_put_MavlinkOut0(
       &mut self,
-      value: SW::UdpFrame_Impl)
+      value: SW::MAVLinkUDPMessage_Impl)
     {
       extern_api::unsafe_put_MavlinkOut0(&value);
     }
@@ -52,7 +52,7 @@ verus! {
     #[verifier::external_body]
     fn unverified_put_MavlinkOut1(
       &mut self,
-      value: SW::UdpFrame_Impl)
+      value: SW::MAVLinkUDPMessage_Impl)
     {
       extern_api::unsafe_put_MavlinkOut1(&value);
     }
@@ -60,7 +60,7 @@ verus! {
     #[verifier::external_body]
     fn unverified_put_MavlinkOut2(
       &mut self,
-      value: SW::UdpFrame_Impl)
+      value: SW::MAVLinkUDPMessage_Impl)
     {
       extern_api::unsafe_put_MavlinkOut2(&value);
     }
@@ -68,13 +68,29 @@ verus! {
     #[verifier::external_body]
     fn unverified_put_MavlinkOut3(
       &mut self,
-      value: SW::UdpFrame_Impl)
+      value: SW::MAVLinkUDPMessage_Impl)
     {
       extern_api::unsafe_put_MavlinkOut3(&value);
     }
   }
 
   pub trait seL4_RxFirewall_RxFirewall_Get_Api: seL4_RxFirewall_RxFirewall_Api {
+    #[verifier::external_body]
+    fn unverified_get_Mode(
+      &mut self,
+      value: &Ghost<SW::OperatingMode>) -> (res : SW::OperatingMode)
+      ensures
+        res == value@,
+    {
+      return extern_api::unsafe_get_Mode();
+    }
+
+    #[verifier::external_body]
+    fn unverified_get_Mode_num_invalid(&self) -> u64
+    {
+      return extern_api::unsafe_get_Mode_num_invalid();
+    }
+
     #[verifier::external_body]
     fn unverified_get_EthernetFramesRxIn0(
       &mut self,
@@ -145,6 +161,7 @@ verus! {
   pub struct seL4_RxFirewall_RxFirewall_Application_Api<API: seL4_RxFirewall_RxFirewall_Api> {
     pub api: API,
 
+    pub ghost Mode: SW::OperatingMode,
     pub ghost EthernetFramesRxIn0: Option<SW::RawEthernetMessage>,
     pub ghost EthernetFramesRxIn1: Option<SW::RawEthernetMessage>,
     pub ghost EthernetFramesRxIn2: Option<SW::RawEthernetMessage>,
@@ -153,17 +170,21 @@ verus! {
     pub ghost VmmOut1: Option<SW::RawEthernetMessage>,
     pub ghost VmmOut2: Option<SW::RawEthernetMessage>,
     pub ghost VmmOut3: Option<SW::RawEthernetMessage>,
-    pub ghost MavlinkOut0: Option<SW::UdpFrame_Impl>,
-    pub ghost MavlinkOut1: Option<SW::UdpFrame_Impl>,
-    pub ghost MavlinkOut2: Option<SW::UdpFrame_Impl>,
-    pub ghost MavlinkOut3: Option<SW::UdpFrame_Impl>,
+    pub ghost MavlinkOut0: Option<SW::MAVLinkUDPMessage_Impl>,
+    pub ghost MavlinkOut1: Option<SW::MAVLinkUDPMessage_Impl>,
+    pub ghost MavlinkOut2: Option<SW::MAVLinkUDPMessage_Impl>,
+    pub ghost MavlinkOut3: Option<SW::MAVLinkUDPMessage_Impl>,
   }
 
   impl<API: seL4_RxFirewall_RxFirewall_Put_Api> seL4_RxFirewall_RxFirewall_Application_Api<API> {
     pub fn put_VmmOut0(
       &mut self,
       value: SW::RawEthernetMessage)
+      requires
+        // guarantee llr_2_direct_output_0
+        GumboLib::valid_arp_spec(value) || GumboLib::valid_ipv4_udp_port_spec(value),
       ensures
+        old(self).Mode == final(self).Mode,
         old(self).EthernetFramesRxIn0 == final(self).EthernetFramesRxIn0,
         old(self).EthernetFramesRxIn1 == final(self).EthernetFramesRxIn1,
         old(self).EthernetFramesRxIn2 == final(self).EthernetFramesRxIn2,
@@ -183,7 +204,11 @@ verus! {
     pub fn put_VmmOut1(
       &mut self,
       value: SW::RawEthernetMessage)
+      requires
+        // guarantee llr_2_direct_output_1
+        GumboLib::valid_arp_spec(value) || GumboLib::valid_ipv4_udp_port_spec(value),
       ensures
+        old(self).Mode == final(self).Mode,
         old(self).EthernetFramesRxIn0 == final(self).EthernetFramesRxIn0,
         old(self).EthernetFramesRxIn1 == final(self).EthernetFramesRxIn1,
         old(self).EthernetFramesRxIn2 == final(self).EthernetFramesRxIn2,
@@ -203,7 +228,11 @@ verus! {
     pub fn put_VmmOut2(
       &mut self,
       value: SW::RawEthernetMessage)
+      requires
+        // guarantee llr_2_direct_output_2
+        GumboLib::valid_arp_spec(value) || GumboLib::valid_ipv4_udp_port_spec(value),
       ensures
+        old(self).Mode == final(self).Mode,
         old(self).EthernetFramesRxIn0 == final(self).EthernetFramesRxIn0,
         old(self).EthernetFramesRxIn1 == final(self).EthernetFramesRxIn1,
         old(self).EthernetFramesRxIn2 == final(self).EthernetFramesRxIn2,
@@ -223,7 +252,11 @@ verus! {
     pub fn put_VmmOut3(
       &mut self,
       value: SW::RawEthernetMessage)
+      requires
+        // guarantee llr_2_direct_output_3
+        GumboLib::valid_arp_spec(value) || GumboLib::valid_ipv4_udp_port_spec(value),
       ensures
+        old(self).Mode == final(self).Mode,
         old(self).EthernetFramesRxIn0 == final(self).EthernetFramesRxIn0,
         old(self).EthernetFramesRxIn1 == final(self).EthernetFramesRxIn1,
         old(self).EthernetFramesRxIn2 == final(self).EthernetFramesRxIn2,
@@ -242,8 +275,12 @@ verus! {
     }
     pub fn put_MavlinkOut0(
       &mut self,
-      value: SW::UdpFrame_Impl)
+      value: SW::MAVLinkUDPMessage_Impl)
+      requires
+        // guarantee llr_3_bounded_mavlink_0
+        GumboLib::valid_mavlink_carrier_spec(value),
       ensures
+        old(self).Mode == final(self).Mode,
         old(self).EthernetFramesRxIn0 == final(self).EthernetFramesRxIn0,
         old(self).EthernetFramesRxIn1 == final(self).EthernetFramesRxIn1,
         old(self).EthernetFramesRxIn2 == final(self).EthernetFramesRxIn2,
@@ -262,8 +299,12 @@ verus! {
     }
     pub fn put_MavlinkOut1(
       &mut self,
-      value: SW::UdpFrame_Impl)
+      value: SW::MAVLinkUDPMessage_Impl)
+      requires
+        // guarantee llr_3_bounded_mavlink_1
+        GumboLib::valid_mavlink_carrier_spec(value),
       ensures
+        old(self).Mode == final(self).Mode,
         old(self).EthernetFramesRxIn0 == final(self).EthernetFramesRxIn0,
         old(self).EthernetFramesRxIn1 == final(self).EthernetFramesRxIn1,
         old(self).EthernetFramesRxIn2 == final(self).EthernetFramesRxIn2,
@@ -282,8 +323,12 @@ verus! {
     }
     pub fn put_MavlinkOut2(
       &mut self,
-      value: SW::UdpFrame_Impl)
+      value: SW::MAVLinkUDPMessage_Impl)
+      requires
+        // guarantee llr_3_bounded_mavlink_2
+        GumboLib::valid_mavlink_carrier_spec(value),
       ensures
+        old(self).Mode == final(self).Mode,
         old(self).EthernetFramesRxIn0 == final(self).EthernetFramesRxIn0,
         old(self).EthernetFramesRxIn1 == final(self).EthernetFramesRxIn1,
         old(self).EthernetFramesRxIn2 == final(self).EthernetFramesRxIn2,
@@ -302,8 +347,12 @@ verus! {
     }
     pub fn put_MavlinkOut3(
       &mut self,
-      value: SW::UdpFrame_Impl)
+      value: SW::MAVLinkUDPMessage_Impl)
+      requires
+        // guarantee llr_3_bounded_mavlink_3
+        GumboLib::valid_mavlink_carrier_spec(value),
       ensures
+        old(self).Mode == final(self).Mode,
         old(self).EthernetFramesRxIn0 == final(self).EthernetFramesRxIn0,
         old(self).EthernetFramesRxIn1 == final(self).EthernetFramesRxIn1,
         old(self).EthernetFramesRxIn2 == final(self).EthernetFramesRxIn2,
@@ -323,8 +372,34 @@ verus! {
   }
 
   impl<API: seL4_RxFirewall_RxFirewall_Get_Api> seL4_RxFirewall_RxFirewall_Application_Api<API> {
+    pub fn get_Mode(&mut self) -> (res : SW::OperatingMode)
+      ensures
+        old(self).Mode == final(self).Mode,
+        res == final(self).Mode,
+        old(self).EthernetFramesRxIn0 == final(self).EthernetFramesRxIn0,
+        old(self).EthernetFramesRxIn1 == final(self).EthernetFramesRxIn1,
+        old(self).EthernetFramesRxIn2 == final(self).EthernetFramesRxIn2,
+        old(self).EthernetFramesRxIn3 == final(self).EthernetFramesRxIn3,
+        old(self).VmmOut0 == final(self).VmmOut0,
+        old(self).VmmOut1 == final(self).VmmOut1,
+        old(self).VmmOut2 == final(self).VmmOut2,
+        old(self).VmmOut3 == final(self).VmmOut3,
+        old(self).MavlinkOut0 == final(self).MavlinkOut0,
+        old(self).MavlinkOut1 == final(self).MavlinkOut1,
+        old(self).MavlinkOut2 == final(self).MavlinkOut2,
+        old(self).MavlinkOut3 == final(self).MavlinkOut3,
+    {
+      self.api.unverified_get_Mode(&Ghost(self.Mode))
+    }/// The number of messages received on Mode that were dropped because they held
+    /// an invalid bit pattern (an out-of-range enum, a bool that is neither 0 nor 1, or a
+    /// string with no terminating NUL)
+    pub fn get_Mode_num_invalid(&self) -> u64
+    {
+      self.api.unverified_get_Mode_num_invalid()
+    }
     pub fn get_EthernetFramesRxIn0(&mut self) -> (res : Option<SW::RawEthernetMessage>)
       ensures
+        old(self).Mode == final(self).Mode,
         old(self).EthernetFramesRxIn0 == final(self).EthernetFramesRxIn0,
         res == final(self).EthernetFramesRxIn0,
         old(self).EthernetFramesRxIn1 == final(self).EthernetFramesRxIn1,
@@ -349,6 +424,7 @@ verus! {
     }
     pub fn get_EthernetFramesRxIn1(&mut self) -> (res : Option<SW::RawEthernetMessage>)
       ensures
+        old(self).Mode == final(self).Mode,
         old(self).EthernetFramesRxIn0 == final(self).EthernetFramesRxIn0,
         old(self).EthernetFramesRxIn1 == final(self).EthernetFramesRxIn1,
         res == final(self).EthernetFramesRxIn1,
@@ -373,6 +449,7 @@ verus! {
     }
     pub fn get_EthernetFramesRxIn2(&mut self) -> (res : Option<SW::RawEthernetMessage>)
       ensures
+        old(self).Mode == final(self).Mode,
         old(self).EthernetFramesRxIn0 == final(self).EthernetFramesRxIn0,
         old(self).EthernetFramesRxIn1 == final(self).EthernetFramesRxIn1,
         old(self).EthernetFramesRxIn2 == final(self).EthernetFramesRxIn2,
@@ -397,6 +474,7 @@ verus! {
     }
     pub fn get_EthernetFramesRxIn3(&mut self) -> (res : Option<SW::RawEthernetMessage>)
       ensures
+        old(self).Mode == final(self).Mode,
         old(self).EthernetFramesRxIn0 == final(self).EthernetFramesRxIn0,
         old(self).EthernetFramesRxIn1 == final(self).EthernetFramesRxIn1,
         old(self).EthernetFramesRxIn2 == final(self).EthernetFramesRxIn2,
@@ -429,6 +507,7 @@ verus! {
     return seL4_RxFirewall_RxFirewall_Application_Api {
       api: seL4_RxFirewall_RxFirewall_Initialization_Api {},
 
+      Mode: SW::OperatingMode::Normal,
       EthernetFramesRxIn0: None,
       EthernetFramesRxIn1: None,
       EthernetFramesRxIn2: None,
@@ -454,6 +533,7 @@ verus! {
     return seL4_RxFirewall_RxFirewall_Application_Api {
       api: seL4_RxFirewall_RxFirewall_Compute_Api {},
 
+      Mode: SW::OperatingMode::Normal,
       EthernetFramesRxIn0: None,
       EthernetFramesRxIn1: None,
       EthernetFramesRxIn2: None,

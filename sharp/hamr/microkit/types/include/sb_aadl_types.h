@@ -61,6 +61,36 @@ static inline bool uint64_t_is_valid(const uint64_t *v) { (void) v; return true;
 static inline bool float_is_valid(const float *v) { (void) v; return true; }
 static inline bool double_is_valid(const double *v) { (void) v; return true; }
 
+typedef
+  enum {Normal, Recovery} SW_OperatingMode;
+
+_Static_assert(sizeof(SW_OperatingMode) == 4, "SW_OperatingMode: memory layout differs from HAMR's");
+_Static_assert(_Alignof(SW_OperatingMode) == 4, "SW_OperatingMode: memory layout differs from HAMR's");
+
+
+static inline bool SW_OperatingMode_is_valid(const SW_OperatingMode *v) {
+  return (uint32_t) *v < 2;
+}
+
+#define SW_RawEthernetMessage_DIM_0 1600
+
+typedef uint8_t SW_RawEthernetMessage [SW_RawEthernetMessage_DIM_0];
+
+#define SW_RawEthernetMessage_BYTE_SIZE (sizeof(SW_RawEthernetMessage))
+
+_Static_assert(sizeof(SW_RawEthernetMessage) == 1600, "SW_RawEthernetMessage: memory layout differs from HAMR's");
+_Static_assert(_Alignof(SW_RawEthernetMessage) == 1, "SW_RawEthernetMessage: memory layout differs from HAMR's");
+
+
+static inline bool SW_RawEthernetMessage_is_valid(const SW_RawEthernetMessage *v) {
+  for (size_t i = 0; i < SW_RawEthernetMessage_DIM_0; i++) {
+    if (!uint8_t_is_valid(&(*v)[i])) {
+      return false;
+    }
+  }
+  return true;
+}
+
 #define SW_EthIpUdpHeaders_DIM_0 42
 
 typedef uint8_t SW_EthIpUdpHeaders [SW_EthIpUdpHeaders_DIM_0];
@@ -99,25 +129,6 @@ static inline bool SW_UdpPayload_is_valid(const SW_UdpPayload *v) {
   return true;
 }
 
-#define SW_RawEthernetMessage_DIM_0 1600
-
-typedef uint8_t SW_RawEthernetMessage [SW_RawEthernetMessage_DIM_0];
-
-#define SW_RawEthernetMessage_BYTE_SIZE (sizeof(SW_RawEthernetMessage))
-
-_Static_assert(sizeof(SW_RawEthernetMessage) == 1600, "SW_RawEthernetMessage: memory layout differs from HAMR's");
-_Static_assert(_Alignof(SW_RawEthernetMessage) == 1, "SW_RawEthernetMessage: memory layout differs from HAMR's");
-
-
-static inline bool SW_RawEthernetMessage_is_valid(const SW_RawEthernetMessage *v) {
-  for (size_t i = 0; i < SW_RawEthernetMessage_DIM_0; i++) {
-    if (!uint8_t_is_valid(&(*v)[i])) {
-      return false;
-    }
-  }
-  return true;
-}
-
 #define SW_u16Array_DIM_0 1
 
 typedef uint16_t SW_u16Array [SW_u16Array_DIM_0];
@@ -137,19 +148,22 @@ static inline bool SW_u16Array_is_valid(const SW_u16Array *v) {
   return true;
 }
 
-typedef struct SW_UdpFrame_Impl {
-  SW_EthIpUdpHeaders headers;
-  SW_UdpPayload payload;
-} SW_UdpFrame_Impl;
+typedef struct SW_MAVLinkUDPMessage_Impl {
+  SW_RawEthernetMessage ethernet_frame;
+  uint16_t payload_offset;
+  uint16_t payload_length;
+} SW_MAVLinkUDPMessage_Impl;
 
-_Static_assert(sizeof(SW_UdpFrame_Impl) == 1600, "SW_UdpFrame_Impl: memory layout differs from HAMR's");
-_Static_assert(_Alignof(SW_UdpFrame_Impl) == 1, "SW_UdpFrame_Impl: memory layout differs from HAMR's");
-_Static_assert(offsetof(SW_UdpFrame_Impl, headers) == 0, "SW_UdpFrame_Impl: memory layout differs from HAMR's");
-_Static_assert(offsetof(SW_UdpFrame_Impl, payload) == 42, "SW_UdpFrame_Impl: memory layout differs from HAMR's");
+_Static_assert(sizeof(SW_MAVLinkUDPMessage_Impl) == 1604, "SW_MAVLinkUDPMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(_Alignof(SW_MAVLinkUDPMessage_Impl) == 2, "SW_MAVLinkUDPMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(offsetof(SW_MAVLinkUDPMessage_Impl, ethernet_frame) == 0, "SW_MAVLinkUDPMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(offsetof(SW_MAVLinkUDPMessage_Impl, payload_offset) == 1600, "SW_MAVLinkUDPMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(offsetof(SW_MAVLinkUDPMessage_Impl, payload_length) == 1602, "SW_MAVLinkUDPMessage_Impl: memory layout differs from HAMR's");
 
-static inline bool SW_UdpFrame_Impl_is_valid(const SW_UdpFrame_Impl *v) {
-  return SW_EthIpUdpHeaders_is_valid(&v->headers) &&
-                  SW_UdpPayload_is_valid(&v->payload);
+static inline bool SW_MAVLinkUDPMessage_Impl_is_valid(const SW_MAVLinkUDPMessage_Impl *v) {
+  return SW_RawEthernetMessage_is_valid(&v->ethernet_frame) &&
+                  uint16_t_is_valid(&v->payload_offset) &&
+                  uint16_t_is_valid(&v->payload_length);
 }
 
 typedef struct SW_SizedEthernetMessage_Impl {

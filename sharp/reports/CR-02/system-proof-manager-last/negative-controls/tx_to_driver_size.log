@@ -1,0 +1,12 @@
+    Checking negative_tx_to_driver_size v0.1.0 (/tmp/cr02-system-proof/proof-harness/negative_tx_to_driver_size)
+error: postcondition not satisfied
+  --> ../../negative/tx_to_driver_size/src/tx_to_driver_size/vc_sequential.rs:55:5
+   |
+49 | pub proof fn vc_next_assert_task_tx(pre: SystemState, post: SystemState)
+   | ------------------------------------------------------------------------ at the end of the function body
+...
+55 |     sys_assert_tx_to_driver_size_after_tx(post),
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ failed this postcondition
+
+verification results:: 44 verified, 1 errors
+error: could not compile `negative_tx_to_driver_size` (lib) due to 1 previous error

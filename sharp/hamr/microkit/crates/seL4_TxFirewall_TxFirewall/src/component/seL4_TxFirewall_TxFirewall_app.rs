@@ -30,7 +30,16 @@ impl seL4_TxFirewall_TxFirewall {
 
   #[verus_spec(
     ensures
-      // PLACEHOLDER MARKER INITIALIZATION ENSURES
+      // BEGIN MARKER INITIALIZATION ENSURES
+      // guarantee hlr_16_initial_tx0
+      final(api).EthernetFramesTxOut0.is_none(),
+      // guarantee hlr_16_initial_tx1
+      final(api).EthernetFramesTxOut1.is_none(),
+      // guarantee hlr_16_initial_tx2
+      final(api).EthernetFramesTxOut2.is_none(),
+      // guarantee hlr_16_initial_tx3
+      final(api).EthernetFramesTxOut3.is_none(),
+      // END MARKER INITIALIZATION ENSURES
   )]
   pub fn initialize<API: seL4_TxFirewall_TxFirewall_Put_Api> (
     &mut self,

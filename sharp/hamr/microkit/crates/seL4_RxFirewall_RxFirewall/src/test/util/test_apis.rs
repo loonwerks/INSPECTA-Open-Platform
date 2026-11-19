@@ -7,6 +7,7 @@ use proptest::prelude::*;
 
 /// container for component's incoming port values
 pub struct PreStateContainer {
+  pub api_Mode: SW::OperatingMode,
   pub api_EthernetFramesRxIn0: Option<SW::RawEthernetMessage>,
   pub api_EthernetFramesRxIn1: Option<SW::RawEthernetMessage>,
   pub api_EthernetFramesRxIn2: Option<SW::RawEthernetMessage>,
@@ -16,6 +17,7 @@ pub struct PreStateContainer {
 /// setter for component's incoming port values
 pub fn put_concrete_inputs_container(container: PreStateContainer)
 {
+  put_Mode(container.api_Mode);
   put_EthernetFramesRxIn0(container.api_EthernetFramesRxIn0);
   put_EthernetFramesRxIn1(container.api_EthernetFramesRxIn1);
   put_EthernetFramesRxIn2(container.api_EthernetFramesRxIn2);
@@ -24,15 +26,23 @@ pub fn put_concrete_inputs_container(container: PreStateContainer)
 
 /// setter for component's incoming port values
 pub fn put_concrete_inputs(
+  Mode: SW::OperatingMode,
   EthernetFramesRxIn0: Option<SW::RawEthernetMessage>,
   EthernetFramesRxIn1: Option<SW::RawEthernetMessage>,
   EthernetFramesRxIn2: Option<SW::RawEthernetMessage>,
   EthernetFramesRxIn3: Option<SW::RawEthernetMessage>)
 {
+  put_Mode(Mode);
   put_EthernetFramesRxIn0(EthernetFramesRxIn0);
   put_EthernetFramesRxIn1(EthernetFramesRxIn1);
   put_EthernetFramesRxIn2(EthernetFramesRxIn2);
   put_EthernetFramesRxIn3(EthernetFramesRxIn3);
+}
+
+/// setter for IN DataPort
+pub fn put_Mode(value: SW::OperatingMode)
+{
+  *extern_api::IN_Mode.lock().unwrap_or_else(|e| e.into_inner()) = Some(value)
 }
 
 /// setter for IN EventDataPort
@@ -84,25 +94,25 @@ pub fn get_VmmOut3() -> Option<SW::RawEthernetMessage>
 }
 
 /// getter for OUT EventDataPort
-pub fn get_MavlinkOut0() -> Option<SW::UdpFrame_Impl>
+pub fn get_MavlinkOut0() -> Option<SW::MAVLinkUDPMessage_Impl>
 {
   return extern_api::OUT_MavlinkOut0.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 /// getter for OUT EventDataPort
-pub fn get_MavlinkOut1() -> Option<SW::UdpFrame_Impl>
+pub fn get_MavlinkOut1() -> Option<SW::MAVLinkUDPMessage_Impl>
 {
   return extern_api::OUT_MavlinkOut1.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 /// getter for OUT EventDataPort
-pub fn get_MavlinkOut2() -> Option<SW::UdpFrame_Impl>
+pub fn get_MavlinkOut2() -> Option<SW::MAVLinkUDPMessage_Impl>
 {
   return extern_api::OUT_MavlinkOut2.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 /// getter for OUT EventDataPort
-pub fn get_MavlinkOut3() -> Option<SW::UdpFrame_Impl>
+pub fn get_MavlinkOut3() -> Option<SW::MAVLinkUDPMessage_Impl>
 {
   return extern_api::OUT_MavlinkOut3.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }

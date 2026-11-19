@@ -6,131 +6,209 @@ void seL4_MavlinkFirewall_MavlinkFirewall_initialize(void);
 void seL4_MavlinkFirewall_MavlinkFirewall_notify(microkit_channel channel);
 void seL4_MavlinkFirewall_MavlinkFirewall_timeTriggered(void);
 
-volatile sb_queue_SW_RawEthernetMessage_1_t *Out0_queue_1;
-volatile sb_queue_SW_RawEthernetMessage_1_t *Out1_queue_1;
-volatile sb_queue_SW_RawEthernetMessage_1_t *Out2_queue_1;
-volatile sb_queue_SW_RawEthernetMessage_1_t *Out3_queue_1;
-volatile sb_queue_SW_UdpFrame_Impl_1_t *In0_queue_1;
-sb_queue_SW_UdpFrame_Impl_1_Recv_t In0_recv_queue;
-volatile sb_queue_SW_UdpFrame_Impl_1_t *In1_queue_1;
-sb_queue_SW_UdpFrame_Impl_1_Recv_t In1_recv_queue;
-volatile sb_queue_SW_UdpFrame_Impl_1_t *In2_queue_1;
-sb_queue_SW_UdpFrame_Impl_1_Recv_t In2_recv_queue;
-volatile sb_queue_SW_UdpFrame_Impl_1_t *In3_queue_1;
-sb_queue_SW_UdpFrame_Impl_1_Recv_t In3_recv_queue;
+volatile sb_queue_SW_OperatingMode_1_t *Mode_queue_1;
+sb_queue_SW_OperatingMode_1_Recv_t Mode_recv_queue;
+volatile sb_queue_bool_1_t *ErrorStatus_queue_1;
+volatile sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *Out0_queue_1;
+volatile sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *Out1_queue_1;
+volatile sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *Out2_queue_1;
+volatile sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *Out3_queue_1;
+volatile sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *In0_queue_1;
+sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t In0_recv_queue;
+volatile sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *In1_queue_1;
+sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t In1_recv_queue;
+volatile sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *In2_queue_1;
+sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t In2_recv_queue;
+volatile sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *In3_queue_1;
+sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t In3_recv_queue;
 
 #define PORT_FROM_MON 0
 
-bool put_Out0(const SW_RawEthernetMessage *data) {
-  sb_queue_SW_RawEthernetMessage_1_enqueue((sb_queue_SW_RawEthernetMessage_1_t *) Out0_queue_1, (SW_RawEthernetMessage *) data);
+SW_OperatingMode last_Mode_payload;
+
+bool get_Mode(SW_OperatingMode *data) {
+  sb_event_counter_t numDropped;
+  SW_OperatingMode fresh_data;
+  bool isFresh = sb_queue_SW_OperatingMode_1_dequeue((sb_queue_SW_OperatingMode_1_Recv_t *) &Mode_recv_queue, &numDropped, &fresh_data);
+  if (isFresh) {
+    last_Mode_payload = fresh_data;
+  }
+  *data = last_Mode_payload;
+  return isFresh;
+}
+
+uintmax_t get_Mode_num_invalid(void) {
+  return sb_queue_SW_OperatingMode_1_numInvalid((sb_queue_SW_OperatingMode_1_Recv_t *) &Mode_recv_queue);
+}
+
+bool peek_Mode(SW_OperatingMode *data) {
+  sb_event_counter_t numDropped;
+  SW_OperatingMode freshData;
+  bool isFresh = sb_queue_SW_OperatingMode_1_peek((sb_queue_SW_OperatingMode_1_Recv_t *) &Mode_recv_queue, &numDropped, &freshData);
+  *data = isFresh ? freshData : last_Mode_payload;
+  return isFresh;
+}
+
+bool put_ErrorStatus(const bool *data) {
+  sb_queue_bool_1_enqueue((sb_queue_bool_1_t *) ErrorStatus_queue_1, (bool *) data);
 
   return true;
 }
 
-bool put_Out1(const SW_RawEthernetMessage *data) {
-  sb_queue_SW_RawEthernetMessage_1_enqueue((sb_queue_SW_RawEthernetMessage_1_t *) Out1_queue_1, (SW_RawEthernetMessage *) data);
+bool peek_ErrorStatus(bool *data) {
+  return sb_queue_bool_1_peek_latest((sb_queue_bool_1_t *) ErrorStatus_queue_1, data);
+}
+
+bool put_Out0(const SW_MAVLinkUDPMessage_Impl *data) {
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_enqueue((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) Out0_queue_1, (SW_MAVLinkUDPMessage_Impl *) data);
 
   return true;
 }
 
-bool put_Out2(const SW_RawEthernetMessage *data) {
-  sb_queue_SW_RawEthernetMessage_1_enqueue((sb_queue_SW_RawEthernetMessage_1_t *) Out2_queue_1, (SW_RawEthernetMessage *) data);
+bool peek_Out0(SW_MAVLinkUDPMessage_Impl *data) {
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_peek_latest((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) Out0_queue_1, data);
+}
+
+bool put_Out1(const SW_MAVLinkUDPMessage_Impl *data) {
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_enqueue((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) Out1_queue_1, (SW_MAVLinkUDPMessage_Impl *) data);
 
   return true;
 }
 
-bool put_Out3(const SW_RawEthernetMessage *data) {
-  sb_queue_SW_RawEthernetMessage_1_enqueue((sb_queue_SW_RawEthernetMessage_1_t *) Out3_queue_1, (SW_RawEthernetMessage *) data);
+bool peek_Out1(SW_MAVLinkUDPMessage_Impl *data) {
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_peek_latest((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) Out1_queue_1, data);
+}
+
+bool put_Out2(const SW_MAVLinkUDPMessage_Impl *data) {
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_enqueue((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) Out2_queue_1, (SW_MAVLinkUDPMessage_Impl *) data);
 
   return true;
+}
+
+bool peek_Out2(SW_MAVLinkUDPMessage_Impl *data) {
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_peek_latest((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) Out2_queue_1, data);
+}
+
+bool put_Out3(const SW_MAVLinkUDPMessage_Impl *data) {
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_enqueue((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) Out3_queue_1, (SW_MAVLinkUDPMessage_Impl *) data);
+
+  return true;
+}
+
+bool peek_Out3(SW_MAVLinkUDPMessage_Impl *data) {
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_peek_latest((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) Out3_queue_1, data);
 }
 
 bool In0_is_empty(void) {
-  return sb_queue_SW_UdpFrame_Impl_1_is_empty(&In0_recv_queue);
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_is_empty(&In0_recv_queue);
 }
 
-bool get_In0_poll(sb_event_counter_t *numDropped, SW_UdpFrame_Impl *data) {
-  return sb_queue_SW_UdpFrame_Impl_1_dequeue((sb_queue_SW_UdpFrame_Impl_1_Recv_t *) &In0_recv_queue, numDropped, data);
+bool get_In0_poll(sb_event_counter_t *numDropped, SW_MAVLinkUDPMessage_Impl *data) {
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_dequeue((sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t *) &In0_recv_queue, numDropped, data);
 }
 
-bool get_In0(SW_UdpFrame_Impl *data) {
+bool get_In0(SW_MAVLinkUDPMessage_Impl *data) {
   sb_event_counter_t numDropped;
   return get_In0_poll (&numDropped, data);
 }
 
 uintmax_t get_In0_num_invalid(void) {
-  return sb_queue_SW_UdpFrame_Impl_1_numInvalid((sb_queue_SW_UdpFrame_Impl_1_Recv_t *) &In0_recv_queue);
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_numInvalid((sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t *) &In0_recv_queue);
+}
+
+bool peek_In0(SW_MAVLinkUDPMessage_Impl *data) {
+  sb_event_counter_t numDropped;
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_peek((sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t *) &In0_recv_queue, &numDropped, data);
 }
 
 bool In1_is_empty(void) {
-  return sb_queue_SW_UdpFrame_Impl_1_is_empty(&In1_recv_queue);
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_is_empty(&In1_recv_queue);
 }
 
-bool get_In1_poll(sb_event_counter_t *numDropped, SW_UdpFrame_Impl *data) {
-  return sb_queue_SW_UdpFrame_Impl_1_dequeue((sb_queue_SW_UdpFrame_Impl_1_Recv_t *) &In1_recv_queue, numDropped, data);
+bool get_In1_poll(sb_event_counter_t *numDropped, SW_MAVLinkUDPMessage_Impl *data) {
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_dequeue((sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t *) &In1_recv_queue, numDropped, data);
 }
 
-bool get_In1(SW_UdpFrame_Impl *data) {
+bool get_In1(SW_MAVLinkUDPMessage_Impl *data) {
   sb_event_counter_t numDropped;
   return get_In1_poll (&numDropped, data);
 }
 
 uintmax_t get_In1_num_invalid(void) {
-  return sb_queue_SW_UdpFrame_Impl_1_numInvalid((sb_queue_SW_UdpFrame_Impl_1_Recv_t *) &In1_recv_queue);
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_numInvalid((sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t *) &In1_recv_queue);
+}
+
+bool peek_In1(SW_MAVLinkUDPMessage_Impl *data) {
+  sb_event_counter_t numDropped;
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_peek((sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t *) &In1_recv_queue, &numDropped, data);
 }
 
 bool In2_is_empty(void) {
-  return sb_queue_SW_UdpFrame_Impl_1_is_empty(&In2_recv_queue);
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_is_empty(&In2_recv_queue);
 }
 
-bool get_In2_poll(sb_event_counter_t *numDropped, SW_UdpFrame_Impl *data) {
-  return sb_queue_SW_UdpFrame_Impl_1_dequeue((sb_queue_SW_UdpFrame_Impl_1_Recv_t *) &In2_recv_queue, numDropped, data);
+bool get_In2_poll(sb_event_counter_t *numDropped, SW_MAVLinkUDPMessage_Impl *data) {
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_dequeue((sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t *) &In2_recv_queue, numDropped, data);
 }
 
-bool get_In2(SW_UdpFrame_Impl *data) {
+bool get_In2(SW_MAVLinkUDPMessage_Impl *data) {
   sb_event_counter_t numDropped;
   return get_In2_poll (&numDropped, data);
 }
 
 uintmax_t get_In2_num_invalid(void) {
-  return sb_queue_SW_UdpFrame_Impl_1_numInvalid((sb_queue_SW_UdpFrame_Impl_1_Recv_t *) &In2_recv_queue);
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_numInvalid((sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t *) &In2_recv_queue);
+}
+
+bool peek_In2(SW_MAVLinkUDPMessage_Impl *data) {
+  sb_event_counter_t numDropped;
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_peek((sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t *) &In2_recv_queue, &numDropped, data);
 }
 
 bool In3_is_empty(void) {
-  return sb_queue_SW_UdpFrame_Impl_1_is_empty(&In3_recv_queue);
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_is_empty(&In3_recv_queue);
 }
 
-bool get_In3_poll(sb_event_counter_t *numDropped, SW_UdpFrame_Impl *data) {
-  return sb_queue_SW_UdpFrame_Impl_1_dequeue((sb_queue_SW_UdpFrame_Impl_1_Recv_t *) &In3_recv_queue, numDropped, data);
+bool get_In3_poll(sb_event_counter_t *numDropped, SW_MAVLinkUDPMessage_Impl *data) {
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_dequeue((sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t *) &In3_recv_queue, numDropped, data);
 }
 
-bool get_In3(SW_UdpFrame_Impl *data) {
+bool get_In3(SW_MAVLinkUDPMessage_Impl *data) {
   sb_event_counter_t numDropped;
   return get_In3_poll (&numDropped, data);
 }
 
 uintmax_t get_In3_num_invalid(void) {
-  return sb_queue_SW_UdpFrame_Impl_1_numInvalid((sb_queue_SW_UdpFrame_Impl_1_Recv_t *) &In3_recv_queue);
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_numInvalid((sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t *) &In3_recv_queue);
+}
+
+bool peek_In3(SW_MAVLinkUDPMessage_Impl *data) {
+  sb_event_counter_t numDropped;
+  return sb_queue_SW_MAVLinkUDPMessage_Impl_1_peek((sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_t *) &In3_recv_queue, &numDropped, data);
 }
 
 void init(void) {
   printf("%s | INIT!\n", microkit_name);
 
-  sb_queue_SW_RawEthernetMessage_1_init((sb_queue_SW_RawEthernetMessage_1_t *) Out0_queue_1);
+  sb_queue_SW_OperatingMode_1_Recv_init(&Mode_recv_queue, (sb_queue_SW_OperatingMode_1_t *) Mode_queue_1);
 
-  sb_queue_SW_RawEthernetMessage_1_init((sb_queue_SW_RawEthernetMessage_1_t *) Out1_queue_1);
+  sb_queue_bool_1_init((sb_queue_bool_1_t *) ErrorStatus_queue_1);
 
-  sb_queue_SW_RawEthernetMessage_1_init((sb_queue_SW_RawEthernetMessage_1_t *) Out2_queue_1);
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_init((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) Out0_queue_1);
 
-  sb_queue_SW_RawEthernetMessage_1_init((sb_queue_SW_RawEthernetMessage_1_t *) Out3_queue_1);
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_init((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) Out1_queue_1);
 
-  sb_queue_SW_UdpFrame_Impl_1_Recv_init(&In0_recv_queue, (sb_queue_SW_UdpFrame_Impl_1_t *) In0_queue_1);
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_init((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) Out2_queue_1);
 
-  sb_queue_SW_UdpFrame_Impl_1_Recv_init(&In1_recv_queue, (sb_queue_SW_UdpFrame_Impl_1_t *) In1_queue_1);
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_init((sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) Out3_queue_1);
 
-  sb_queue_SW_UdpFrame_Impl_1_Recv_init(&In2_recv_queue, (sb_queue_SW_UdpFrame_Impl_1_t *) In2_queue_1);
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_init(&In0_recv_queue, (sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) In0_queue_1);
 
-  sb_queue_SW_UdpFrame_Impl_1_Recv_init(&In3_recv_queue, (sb_queue_SW_UdpFrame_Impl_1_t *) In3_queue_1);
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_init(&In1_recv_queue, (sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) In1_queue_1);
+
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_init(&In2_recv_queue, (sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) In2_queue_1);
+
+  sb_queue_SW_MAVLinkUDPMessage_Impl_1_Recv_init(&In3_recv_queue, (sb_queue_SW_MAVLinkUDPMessage_Impl_1_t *) In3_queue_1);
 
   seL4_MavlinkFirewall_MavlinkFirewall_initialize();
 

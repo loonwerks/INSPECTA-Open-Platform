@@ -74,6 +74,21 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
     #######################################
     # PARTITION PROTECTION DOMAINS
     #######################################
+    seL4_ModeManager_ModeManager_MON = ProtectionDomain(
+      name="seL4_ModeManager_ModeManager_MON",
+      program_image="seL4_ModeManager_ModeManager_MON.elf",
+      priority=150,
+      passive=True)
+    scheduler.add_child_pd(seL4_ModeManager_ModeManager_MON)
+
+    seL4_ModeManager_ModeManager = ProtectionDomain(
+      name="seL4_ModeManager_ModeManager",
+      program_image="seL4_ModeManager_ModeManager.elf",
+      priority=140,
+      passive=True,
+      stack_size=0x100_000)
+    seL4_ModeManager_ModeManager_MON.add_child_pd(seL4_ModeManager_ModeManager, child_id=1)
+
     seL4_MavlinkFirewall_MavlinkFirewall_MON = ProtectionDomain(
       name="seL4_MavlinkFirewall_MavlinkFirewall_MON",
       program_image="seL4_MavlinkFirewall_MavlinkFirewall_MON.elf",
@@ -159,6 +174,10 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
     sdf.add_mr(ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_VM_GIC)
     ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_VM_Serial = MemoryRegion(sdf, "ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_VM_Serial", 0x1_000, paddr=0x9_000_000)
     sdf.add_mr(ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_VM_Serial)
+    ZCU102_Impl_Instance_seL4_ModeManager_ModeManager_Mode_1_Memory_Region = MemoryRegion(sdf, "ZCU102_Impl_Instance_seL4_ModeManager_ModeManager_Mode_1_Memory_Region", 0x1_000)
+    sdf.add_mr(ZCU102_Impl_Instance_seL4_ModeManager_ModeManager_Mode_1_Memory_Region)
+    ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_ErrorStatus_1_Memory_Region = MemoryRegion(sdf, "ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_ErrorStatus_1_Memory_Region", 0x1_000)
+    sdf.add_mr(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_ErrorStatus_1_Memory_Region)
     ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out0_1_Memory_Region = MemoryRegion(sdf, "ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out0_1_Memory_Region", 0x1_000)
     sdf.add_mr(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out0_1_Memory_Region)
     ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out1_1_Memory_Region = MemoryRegion(sdf, "ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out1_1_Memory_Region", 0x1_000)
@@ -209,30 +228,35 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
     sdf.add_mr(ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx3_1_Memory_Region)
 
     seL4_ArduPilot_ArduPilot.add_map(Map(ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_VM_Guest_RAM, 0x40_000_000, perms="rw", setvar_vaddr="ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_VM_Guest_RAM_vaddr"))
-    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out0_1_Memory_Region, 0x10_000_000, perms="rw", setvar_vaddr="Out0_queue_1"))
+    seL4_ModeManager_ModeManager.add_map(Map(ZCU102_Impl_Instance_seL4_ModeManager_ModeManager_Mode_1_Memory_Region, 0x10_000_000, perms="rw", setvar_vaddr="Mode_queue_1"))
+    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_ModeManager_ModeManager_Mode_1_Memory_Region, 0x10_000_000, perms="r", setvar_vaddr="Mode_queue_1"))
+    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_ModeManager_ModeManager_Mode_1_Memory_Region, 0x10_000_000, perms="r", setvar_vaddr="Mode_queue_1"))
+    seL4_ModeManager_ModeManager.add_map(Map(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_ErrorStatus_1_Memory_Region, 0x10_002_000, perms="r", setvar_vaddr="ErrorStatus_queue_1"))
+    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_ErrorStatus_1_Memory_Region, 0x10_002_000, perms="rw", setvar_vaddr="ErrorStatus_queue_1"))
+    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out0_1_Memory_Region, 0x10_004_000, perms="rw", setvar_vaddr="Out0_queue_1"))
     seL4_ArduPilot_ArduPilot.add_map(Map(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out0_1_Memory_Region, 0x20_000_000, perms="r", setvar_vaddr="MavlinkRx0_queue_1"))
-    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out1_1_Memory_Region, 0x10_002_000, perms="rw", setvar_vaddr="Out1_queue_1"))
+    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out1_1_Memory_Region, 0x10_006_000, perms="rw", setvar_vaddr="Out1_queue_1"))
     seL4_ArduPilot_ArduPilot.add_map(Map(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out1_1_Memory_Region, 0x20_002_000, perms="r", setvar_vaddr="MavlinkRx1_queue_1"))
-    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out2_1_Memory_Region, 0x10_004_000, perms="rw", setvar_vaddr="Out2_queue_1"))
+    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out2_1_Memory_Region, 0x10_008_000, perms="rw", setvar_vaddr="Out2_queue_1"))
     seL4_ArduPilot_ArduPilot.add_map(Map(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out2_1_Memory_Region, 0x20_004_000, perms="r", setvar_vaddr="MavlinkRx2_queue_1"))
-    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out3_1_Memory_Region, 0x10_006_000, perms="rw", setvar_vaddr="Out3_queue_1"))
+    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out3_1_Memory_Region, 0x10_00A_000, perms="rw", setvar_vaddr="Out3_queue_1"))
     seL4_ArduPilot_ArduPilot.add_map(Map(ZCU102_Impl_Instance_seL4_MavlinkFirewall_MavlinkFirewall_Out3_1_Memory_Region, 0x20_006_000, perms="r", setvar_vaddr="MavlinkRx3_queue_1"))
-    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut0_1_Memory_Region, 0x10_000_000, perms="rw", setvar_vaddr="VmmOut0_queue_1"))
+    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut0_1_Memory_Region, 0x10_002_000, perms="rw", setvar_vaddr="VmmOut0_queue_1"))
     seL4_ArduPilot_ArduPilot.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut0_1_Memory_Region, 0x20_008_000, perms="r", setvar_vaddr="FirewallRx0_queue_1"))
-    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut1_1_Memory_Region, 0x10_002_000, perms="rw", setvar_vaddr="VmmOut1_queue_1"))
+    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut1_1_Memory_Region, 0x10_004_000, perms="rw", setvar_vaddr="VmmOut1_queue_1"))
     seL4_ArduPilot_ArduPilot.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut1_1_Memory_Region, 0x20_00A_000, perms="r", setvar_vaddr="FirewallRx1_queue_1"))
-    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut2_1_Memory_Region, 0x10_004_000, perms="rw", setvar_vaddr="VmmOut2_queue_1"))
+    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut2_1_Memory_Region, 0x10_006_000, perms="rw", setvar_vaddr="VmmOut2_queue_1"))
     seL4_ArduPilot_ArduPilot.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut2_1_Memory_Region, 0x20_00C_000, perms="r", setvar_vaddr="FirewallRx2_queue_1"))
-    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut3_1_Memory_Region, 0x10_006_000, perms="rw", setvar_vaddr="VmmOut3_queue_1"))
+    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut3_1_Memory_Region, 0x10_008_000, perms="rw", setvar_vaddr="VmmOut3_queue_1"))
     seL4_ArduPilot_ArduPilot.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_VmmOut3_1_Memory_Region, 0x20_00E_000, perms="r", setvar_vaddr="FirewallRx3_queue_1"))
-    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut0_1_Memory_Region, 0x10_008_000, perms="r", setvar_vaddr="In0_queue_1"))
-    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut0_1_Memory_Region, 0x10_008_000, perms="rw", setvar_vaddr="MavlinkOut0_queue_1"))
-    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut1_1_Memory_Region, 0x10_00A_000, perms="r", setvar_vaddr="In1_queue_1"))
-    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut1_1_Memory_Region, 0x10_00A_000, perms="rw", setvar_vaddr="MavlinkOut1_queue_1"))
-    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut2_1_Memory_Region, 0x10_00C_000, perms="r", setvar_vaddr="In2_queue_1"))
-    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut2_1_Memory_Region, 0x10_00C_000, perms="rw", setvar_vaddr="MavlinkOut2_queue_1"))
-    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut3_1_Memory_Region, 0x10_00E_000, perms="r", setvar_vaddr="In3_queue_1"))
-    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut3_1_Memory_Region, 0x10_00E_000, perms="rw", setvar_vaddr="MavlinkOut3_queue_1"))
+    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut0_1_Memory_Region, 0x10_00C_000, perms="r", setvar_vaddr="In0_queue_1"))
+    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut0_1_Memory_Region, 0x10_00A_000, perms="rw", setvar_vaddr="MavlinkOut0_queue_1"))
+    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut1_1_Memory_Region, 0x10_00E_000, perms="r", setvar_vaddr="In1_queue_1"))
+    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut1_1_Memory_Region, 0x10_00C_000, perms="rw", setvar_vaddr="MavlinkOut1_queue_1"))
+    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut2_1_Memory_Region, 0x10_010_000, perms="r", setvar_vaddr="In2_queue_1"))
+    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut2_1_Memory_Region, 0x10_00E_000, perms="rw", setvar_vaddr="MavlinkOut2_queue_1"))
+    seL4_MavlinkFirewall_MavlinkFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut3_1_Memory_Region, 0x10_012_000, perms="r", setvar_vaddr="In3_queue_1"))
+    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_RxFirewall_RxFirewall_MavlinkOut3_1_Memory_Region, 0x10_010_000, perms="rw", setvar_vaddr="MavlinkOut3_queue_1"))
     seL4_TxFirewall_TxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut0_1_Memory_Region, 0x10_000_000, perms="rw", setvar_vaddr="EthernetFramesTxOut0_queue_1"))
     seL4_LowLevelEthernetDriver_LowLevelEthernetDriver.add_map(Map(ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut0_1_Memory_Region, 0x10_000_000, perms="r", setvar_vaddr="EthernetFramesTx0_queue_1"))
     seL4_TxFirewall_TxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut1_1_Memory_Region, 0x10_002_000, perms="rw", setvar_vaddr="EthernetFramesTxOut1_queue_1"))
@@ -241,13 +265,13 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
     seL4_LowLevelEthernetDriver_LowLevelEthernetDriver.add_map(Map(ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut2_1_Memory_Region, 0x10_004_000, perms="r", setvar_vaddr="EthernetFramesTx2_queue_1"))
     seL4_TxFirewall_TxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut3_1_Memory_Region, 0x10_006_000, perms="rw", setvar_vaddr="EthernetFramesTxOut3_queue_1"))
     seL4_LowLevelEthernetDriver_LowLevelEthernetDriver.add_map(Map(ZCU102_Impl_Instance_seL4_TxFirewall_TxFirewall_EthernetFramesTxOut3_1_Memory_Region, 0x10_006_000, perms="r", setvar_vaddr="EthernetFramesTx3_queue_1"))
-    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx0_1_Memory_Region, 0x10_010_000, perms="r", setvar_vaddr="EthernetFramesRxIn0_queue_1"))
+    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx0_1_Memory_Region, 0x10_012_000, perms="r", setvar_vaddr="EthernetFramesRxIn0_queue_1"))
     seL4_LowLevelEthernetDriver_LowLevelEthernetDriver.add_map(Map(ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx0_1_Memory_Region, 0x10_008_000, perms="rw", setvar_vaddr="EthernetFramesRx0_queue_1"))
-    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx1_1_Memory_Region, 0x10_012_000, perms="r", setvar_vaddr="EthernetFramesRxIn1_queue_1"))
+    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx1_1_Memory_Region, 0x10_014_000, perms="r", setvar_vaddr="EthernetFramesRxIn1_queue_1"))
     seL4_LowLevelEthernetDriver_LowLevelEthernetDriver.add_map(Map(ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx1_1_Memory_Region, 0x10_00A_000, perms="rw", setvar_vaddr="EthernetFramesRx1_queue_1"))
-    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx2_1_Memory_Region, 0x10_014_000, perms="r", setvar_vaddr="EthernetFramesRxIn2_queue_1"))
+    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx2_1_Memory_Region, 0x10_016_000, perms="r", setvar_vaddr="EthernetFramesRxIn2_queue_1"))
     seL4_LowLevelEthernetDriver_LowLevelEthernetDriver.add_map(Map(ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx2_1_Memory_Region, 0x10_00C_000, perms="rw", setvar_vaddr="EthernetFramesRx2_queue_1"))
-    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx3_1_Memory_Region, 0x10_016_000, perms="r", setvar_vaddr="EthernetFramesRxIn3_queue_1"))
+    seL4_RxFirewall_RxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx3_1_Memory_Region, 0x10_018_000, perms="r", setvar_vaddr="EthernetFramesRxIn3_queue_1"))
     seL4_LowLevelEthernetDriver_LowLevelEthernetDriver.add_map(Map(ZCU102_Impl_Instance_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_EthernetFramesRx3_1_Memory_Region, 0x10_00E_000, perms="rw", setvar_vaddr="EthernetFramesRx3_queue_1"))
     seL4_TxFirewall_TxFirewall.add_map(Map(ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx0_1_Memory_Region, 0x10_008_000, perms="r", setvar_vaddr="EthernetFramesTxIn0_queue_1"))
     seL4_ArduPilot_ArduPilot.add_map(Map(ZCU102_Impl_Instance_seL4_ArduPilot_ArduPilot_EthernetFramesTx0_1_Memory_Region, 0x20_010_000, perms="rw", setvar_vaddr="EthernetFramesTx0_queue_1"))
@@ -270,12 +294,15 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
     #######################################
     # CHANNELS
     #######################################
+    channel_seL4_ModeManager_ModeManager_MON = 7
     channel_seL4_MavlinkFirewall_MavlinkFirewall_MON = 6
     channel_seL4_RxFirewall_RxFirewall_MON = 5
     channel_seL4_TxFirewall_TxFirewall_MON = 3
     channel_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON = 4
     channel_seL4_ArduPilot_ArduPilot_MON = 2
 
+    sdf.add_channel(Channel(a=scheduler, a_id=7, b=seL4_ModeManager_ModeManager_MON, b_id=0))
+    sdf.add_channel(Channel(a=seL4_ModeManager_ModeManager_MON, a_id=1, b=seL4_ModeManager_ModeManager, b_id=0))
     sdf.add_channel(Channel(a=scheduler, a_id=6, b=seL4_MavlinkFirewall_MavlinkFirewall_MON, b_id=0))
     sdf.add_channel(Channel(a=seL4_MavlinkFirewall_MavlinkFirewall_MON, a_id=1, b=seL4_MavlinkFirewall_MavlinkFirewall, b_id=0))
     sdf.add_channel(Channel(a=scheduler, a_id=5, b=seL4_RxFirewall_RxFirewall_MON, b_id=0))
@@ -295,13 +322,15 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
     ts_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON = (channel_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON, 300000, True)
     ts_seL4_RxFirewall_RxFirewall_MON = (channel_seL4_RxFirewall_RxFirewall_MON, 300000, True)
     ts_seL4_MavlinkFirewall_MavlinkFirewall_MON = (channel_seL4_MavlinkFirewall_MavlinkFirewall_MON, 300000, True)
+    ts_seL4_ModeManager_ModeManager_MON = (channel_seL4_ModeManager_ModeManager_MON, 100000, True)
 
     user_schedule = schedule(
       ts_seL4_ArduPilot_ArduPilot_MON,
       ts_seL4_TxFirewall_TxFirewall_MON,
       ts_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON,
       ts_seL4_RxFirewall_RxFirewall_MON,
-      ts_seL4_MavlinkFirewall_MavlinkFirewall_MON
+      ts_seL4_MavlinkFirewall_MavlinkFirewall_MON,
+      ts_seL4_ModeManager_ModeManager_MON
     )
 
     # END META MARKER
