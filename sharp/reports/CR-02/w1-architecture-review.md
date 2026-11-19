@@ -1,7 +1,7 @@
 # CR-02 W1 structural architecture review
 
 Date: 2026-11-19. Workflow: ChangeExec / SysModeling. Profile: audited.
-Status: awaiting SysModeling.AP1 approval. W1 remains in progress.
+Status: SysModeling.AP1 approved by Developer (user), 2026-11-19: “I approve the model updates”. W1 remains in progress.
 
 ## Execution baseline
 
@@ -23,7 +23,7 @@ is preserved; current LLR-3 supplies the carrier definition.
 | MavlinkFirewall | Sampled Mode input and ErrorStatus output; four carrier inputs/outputs | HLR-25/28/31/32; LLR-5–13 |
 | ArduPilot/VMM | Four MAVLink inputs accept the carrier; adapter will extract original ethernet_frame | LLR-19 |
 | Feedback/fanout | Mavlink.ErrorStatus → manager.ErrorStatus; manager.Mode → Rx.Mode; manager.Mode → Mavlink.Mode | HLR-24–29; LLR-11/12/14 |
-| Runtime monitor | Located within ModeManager; no additional component or channel needed; specification and implementation pending | HLR-30; LLR-15–18 |
+| Runtime monitor | Associated with MAVLinkFirewall per LLR-15; observes its frozen Mode and final ErrorStatus; specification and implementation pending | HLR-30; LLR-15–18 |
 | Ethernet/Tx/direct Rx path | Existing frame types, lanes, connections and component budgets preserved | Existing firewall requirements; LLR-19/21 |
 
 `MAVLinkUDPMessage_Impl` contains `ethernet_frame: RawEthernetMessage` (1600 bytes),
@@ -78,4 +78,6 @@ Approve the structural architecture to continue W1 with CompGUMBOSpec, integrati
 checking, code generation, VMM adaptation and schedule changes under the approved plan.
 SysModeling.AP1 requires: “stop; present a summary; await approval” under audited profile.
 
-Developer-requested architecture revision: consolidated ModeManager outputs into one sampled Mode port, with a single process passthrough and two system connections. Full model type-check rerun successfully. Architecture approval remains pending.
+Developer-requested architecture revision: consolidated ModeManager outputs into one sampled Mode port, with a single process passthrough and two system connections. Full model type-check rerun successfully. Architecture subsequently approved by Developer (user), 2026-11-19.
+
+Approval recorded after the single Mode fan-out revision. This approves the structural model; subsequent component contracts retain their audited sign-off gates. The earlier statement locating the runtime monitor in ModeManager was a reporting error, corrected to MAVLinkFirewall per LLR-15.

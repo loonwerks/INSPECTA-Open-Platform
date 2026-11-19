@@ -21,5 +21,12 @@ Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-19
 | SysModeling(CR-02).3 | done | 2026-11-19 | ModeManager native domain 7; single sampled Mode output fans out to Rx/Mavlink (developer requested); ErrorStatus feedback |
 | SysModeling(CR-02).4 | done | 2026-11-19 | Feedback/fan-out and four carrier lanes connected; 1900 us model frame; runtime meta.py pending |
 | SysModeling(CR-02).5 | done | 2026-11-19 | Installed full model reports Well-formed; sysmodeling-tipe.log recorded |
-| SysModeling(CR-02).AP1 | blocked | 2026-11-19 | Await developer architecture approval; reports/CR-02/w1-architecture-review.md |
+| SysModeling(CR-02).AP1 | done | 2026-11-19 | Developer: “I approve the model updates”; includes single Mode fan-out revision |
 | CR-02 baseline support tests | done | 2026-11-19 | Ethernet core 8 pass; parser 0 tests; firewall_core test compile fails (pre-existing missing src_port), recorded for repair |
+| SysModeling(CR-02) | done | 2026-11-19 | Full model tipe passed; architecture explicitly approved by developer |
+| CompGUMBOSpec(component=RxFirewall).1 | done | 2026-11-19 | Four-lane frozen-mode, routing, bounds, initialize and output integration contracts |
+| CompGUMBOSpec(component=RxFirewall).2 | done | 2026-11-19 | Full installed model Well-formed; reports/CR-02/rx-contracts-tipe.log |
+| CompGUMBOSpec(component=RxFirewall).3 | done | 2026-11-19 | Catalog audit; generated oracle stale, demonstrations deferred to CompDev.3 |
+| CompGUMBOSpec(component=RxFirewall).4 | done | 2026-11-19 | RX-1..5 addressed; no open catalog findings; shared Tx regression pending |
+| CompGUMBOSpec(component=RxFirewall).AP1 | blocked | 2026-11-19 | Await contract sign-off; reports/CR-02/RxFirewall-specification-audit.md |
+| CR-02 Rx specification readability | done | 2026-11-19 | Developer requested named IPv4/UDP getters, byte counts and predicates; direct substitution equivalence inspected; full model tipe passes; contract approval pending |

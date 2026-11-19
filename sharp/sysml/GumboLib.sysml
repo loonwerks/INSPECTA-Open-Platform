@@ -67,9 +67,44 @@ package GumboLib {
       def wellformed_arp_frame(aframe: SW::RawEthernetMessage): Base_Types::Boolean :=
         valid_arp_op(aframe) & valid_arp_htype(aframe) & valid_arp_ptype(aframe);
 
+      // Byte counts for the supported Ethernet / IPv4-without-options / UDP layout.
+      def ethernet_header_bytes(): Base_Types::Unsigned_16 := 14[u16];
+      def ipv4_header_bytes(): Base_Types::Unsigned_16 := 20[u16];
+      def udp_header_bytes(): Base_Types::Unsigned_16 := 8[u16];
+      def minimum_ipv4_udp_bytes(): Base_Types::Unsigned_16 := 28[u16];
+      def maximum_ipv4_packet_bytes(): Base_Types::Unsigned_16 := 1586[u16];
+      def udp_payload_offset_bytes(): Base_Types::Unsigned_16 := 42[u16];
+
+      // Wire fields are big-endian; offsets are measured from the Ethernet frame start.
+      // Getters do not validate lengths: callers retain their existing bounds guards.
+      def ipv4_total_length_bytes(aframe: SW::RawEthernetMessage): Base_Types::Unsigned_16 :=
+        two_bytes_to_u16_be(aframe#(16), aframe#(17));
+
+      def udp_length_bytes(aframe: SW::RawEthernetMessage): Base_Types::Unsigned_16 :=
+        two_bytes_to_u16_be(aframe#(38), aframe#(39));
+
+      // Call after checking that the IPv4 packet contains its header.
+      def ipv4_payload_length_bytes(aframe: SW::RawEthernetMessage): Base_Types::Unsigned_16 :=
+        ipv4_total_length_bytes(aframe) - ipv4_header_bytes();
+
+      // Call after checking that the UDP datagram contains its header.
+      def udp_payload_length_bytes(aframe: SW::RawEthernetMessage): Base_Types::Unsigned_16 :=
+        udp_length_bytes(aframe) - udp_header_bytes();
+
+      def ipv4_contains_udp_header(aframe: SW::RawEthernetMessage): Base_Types::Boolean :=
+        ipv4_total_length_bytes(aframe) >= minimum_ipv4_udp_bytes();
+
+      def udp_contains_header(aframe: SW::RawEthernetMessage): Base_Types::Boolean :=
+        udp_length_bytes(aframe) >= udp_header_bytes();
+
+      // The UDP datagram must occupy exactly the containing IPv4 payload.
+      def udp_length_matches_ipv4_payload(aframe: SW::RawEthernetMessage): Base_Types::Boolean :=
+        udp_length_bytes(aframe) == ipv4_payload_length_bytes(aframe);
+
       def valid_ipv4_length(aframe: SW::RawEthernetMessage): Base_Types::Boolean :=
         size(aframe) == 1600 and
-        (two_bytes_to_u16_be(aframe#(16), aframe#(17)) <= 9000[u16]);
+        (ipv4_total_length_bytes(aframe) >= ipv4_header_bytes()) and
+        (ipv4_total_length_bytes(aframe) <= maximum_ipv4_packet_bytes());
 
       def valid_ipv4_protocol(aframe: SW::RawEthernetMessage): Base_Types::Boolean :=
         size(aframe) == 1600 and
@@ -112,7 +147,7 @@ package GumboLib {
 
       def valid_output_ipv4_size(input: SW::RawEthernetMessage, output: SW::SizedEthernetMessage_Impl): Base_Types::Boolean :=
         //output.sz == (ipv4_length(input)+14[u16]);
-        (size(input) == 1600) and (output.sz == (two_bytes_to_u16_be(input#(16),input#(17))+14[u16]));
+        (size(input) == 1600) and (output.sz == (ipv4_total_length_bytes(input)+ethernet_header_bytes()));
 
       def tx_allow_outbound_frame(aframe: SW::RawEthernetMessage): Base_Types::Boolean :=
         valid_arp(aframe) | valid_ipv4(aframe);
@@ -154,13 +189,16 @@ package GumboLib {
         frame_is_wellformed_eth2(aframe) & frame_has_ipv4(aframe) & wellformed_ipv4_frame(aframe) & ipv4_is_tcp(aframe);
 
       def valid_ipv4_udp(aframe: SW::RawEthernetMessage): Base_Types::Boolean :=
-        frame_is_wellformed_eth2(aframe) & frame_has_ipv4(aframe) & wellformed_ipv4_frame(aframe) & ipv4_is_udp(aframe);
+        frame_is_wellformed_eth2(aframe) and frame_has_ipv4(aframe) and wellformed_ipv4_frame(aframe) and ipv4_is_udp(aframe) and
+        ipv4_contains_udp_header(aframe) and
+        udp_contains_header(aframe) and
+        udp_length_matches_ipv4_payload(aframe);
 
       def valid_ipv4_tcp_port(aframe: SW::RawEthernetMessage): Base_Types::Boolean :=
         valid_ipv4_tcp(aframe) & frame_has_ipv4_tcp_on_allowed_port_quant(aframe);
 
       def valid_ipv4_udp_port(aframe: SW::RawEthernetMessage): Base_Types::Boolean :=
-        valid_ipv4_udp(aframe) & udp_is_valid_direct_dst_port(aframe) & not udp_is_mavlink(aframe);
+        valid_ipv4_udp(aframe) & udp_is_valid_direct_dst_port(aframe) & not udp_is_mavlink_src_port(aframe) & not udp_is_mavlink_dst_port(aframe);
 
       def valid_ipv4_udp_mavlink(aframe: SW::RawEthernetMessage): Base_Types::Boolean :=
         valid_ipv4_udp(aframe) & udp_is_mavlink(aframe);
@@ -178,9 +216,14 @@ package GumboLib {
         (size(aframe) == 1600 & size(payload) == 1558) and
         ((0 .. (size(payload)- 1)) -> forAll {in i; aframe#(i + size(headers)) == payload#(i)});
 
-      // CR-02 structural carrier migration; payload-bound obligations are added in CompGUMBOSpec.
+      // LLR-3/4: fixed IHL=5 gives payload offset 14+20+8=42.
+      // Guard subtraction with validated lengths; never treat storage padding as payload.
+      def valid_mavlink_carrier(carrier: SW::MAVLinkUDPMessage_Impl): Base_Types::Boolean :=
+        valid_ipv4_udp_mavlink(carrier.ethernet_frame) and
+        carrier.payload_offset == udp_payload_offset_bytes() and
+        carrier.payload_length == udp_payload_length_bytes(carrier.ethernet_frame);
       def input_eq_mav_output(aframe: SW::RawEthernetMessage, output: SW::MAVLinkUDPMessage_Impl): Base_Types::Boolean :=
-        aframe == output.ethernet_frame;
+        aframe == output.ethernet_frame and valid_mavlink_carrier(output);
 
       // MavlinkFirewall
 

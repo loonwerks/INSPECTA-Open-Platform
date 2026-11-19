@@ -128,69 +128,93 @@ package SW {
     attribute :>> Stack_Size = 1048576[byte];
     attribute :>> Implementation_Language = Rust;			
 
+    // CR-02: Mode is the dispatch-frozen sampled input (LLR-10/11).
+    // No mode/environment assumption excludes Recovery, malformed, or empty inputs.
     language "GUMBO" /*{
-
+      integration
+        guarantee llr_2_direct_output_0:
+          GumboLib::GUMBO__Library::valid_arp(VmmOut0) | GumboLib::GUMBO__Library::valid_ipv4_udp_port(VmmOut0);
+        guarantee llr_3_bounded_mavlink_0:
+          GumboLib::GUMBO__Library::valid_mavlink_carrier(MavlinkOut0);
+        guarantee llr_2_direct_output_1:
+          GumboLib::GUMBO__Library::valid_arp(VmmOut1) | GumboLib::GUMBO__Library::valid_ipv4_udp_port(VmmOut1);
+        guarantee llr_3_bounded_mavlink_1:
+          GumboLib::GUMBO__Library::valid_mavlink_carrier(MavlinkOut1);
+        guarantee llr_2_direct_output_2:
+          GumboLib::GUMBO__Library::valid_arp(VmmOut2) | GumboLib::GUMBO__Library::valid_ipv4_udp_port(VmmOut2);
+        guarantee llr_3_bounded_mavlink_2:
+          GumboLib::GUMBO__Library::valid_mavlink_carrier(MavlinkOut2);
+        guarantee llr_2_direct_output_3:
+          GumboLib::GUMBO__Library::valid_arp(VmmOut3) | GumboLib::GUMBO__Library::valid_ipv4_udp_port(VmmOut3);
+        guarantee llr_3_bounded_mavlink_3:
+          GumboLib::GUMBO__Library::valid_mavlink_carrier(MavlinkOut3);
+      initialize
+        guarantee llr_2_no_initial_frames:
+          NoSend(VmmOut0) & NoSend(MavlinkOut0) & NoSend(VmmOut1) & NoSend(MavlinkOut1) & NoSend(VmmOut2) & NoSend(MavlinkOut2) & NoSend(VmmOut3) & NoSend(MavlinkOut3);
       compute
-
-        guarantee hlr_05_rx0_can_send_arp_to_vmm "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3":
-          ((HasEvent(EthernetFramesRxIn0) and GumboLib::GUMBO__Library::valid_arp(EthernetFramesRxIn0)) implies
-            (HasEvent(VmmOut0) and (EthernetFramesRxIn0 == VmmOut0) & NoSend(MavlinkOut0)));
-        guarantee hlr_18_rx0_can_send_mavlink_udp "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4":
-          ((HasEvent(EthernetFramesRxIn0) and GumboLib::GUMBO__Library::valid_ipv4_udp_mavlink(EthernetFramesRxIn0)) implies
-            (HasEvent(MavlinkOut0) and GumboLib::GUMBO__Library::input_eq_mav_output(EthernetFramesRxIn0, MavlinkOut0) & NoSend(VmmOut0)));
-        guarantee hlr_13_rx0_can_send_ipv4_udp "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3":
-          ((HasEvent(EthernetFramesRxIn0) and GumboLib::GUMBO__Library::valid_ipv4_udp_port(EthernetFramesRxIn0)) implies
-            (HasEvent(VmmOut0) and (EthernetFramesRxIn0 == VmmOut0) & NoSend(MavlinkOut0)));
-        guarantee hlr_15_rx0_disallow "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4":
+        guarantee hlr_29_rx0_recovery:
+          Mode == SW::OperatingMode.Recovery implies (NoSend(VmmOut0) & NoSend(MavlinkOut0));
+        guarantee hlr_17_rx0_no_input:
+          not HasEvent(EthernetFramesRxIn0) implies (NoSend(VmmOut0) & NoSend(MavlinkOut0));
+        guarantee hlr_05_13_rx0_direct:
+          (Mode == SW::OperatingMode.Normal and HasEvent(EthernetFramesRxIn0) and
+            (GumboLib::GUMBO__Library::valid_arp(EthernetFramesRxIn0) | GumboLib::GUMBO__Library::valid_ipv4_udp_port(EthernetFramesRxIn0))) implies
+            (HasEvent(VmmOut0) and VmmOut0 == EthernetFramesRxIn0 and NoSend(MavlinkOut0));
+        guarantee hlr_18_llr_3_rx0_mavlink:
+          (Mode == SW::OperatingMode.Normal and HasEvent(EthernetFramesRxIn0) and
+            GumboLib::GUMBO__Library::valid_ipv4_udp_mavlink(EthernetFramesRxIn0)) implies
+            (HasEvent(MavlinkOut0) and GumboLib::GUMBO__Library::input_eq_mav_output(EthernetFramesRxIn0, MavlinkOut0) and NoSend(VmmOut0));
+        guarantee hlr_15_rx0_disallow:
           (HasEvent(EthernetFramesRxIn0) and not GumboLib::GUMBO__Library::rx_allow_outbound_frame(EthernetFramesRxIn0)) implies
             (NoSend(VmmOut0) & NoSend(MavlinkOut0));
-        guarantee hlr_17_rx0_no_input "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4":
-          (HasEvent(EthernetFramesRxIn0) | (NoSend(VmmOut0) & NoSend(MavlinkOut0)));
 
-        guarantee hlr_05_rx1_can_send_arp_to_vmm "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3":
-          ((HasEvent(EthernetFramesRxIn1) and GumboLib::GUMBO__Library::valid_arp(EthernetFramesRxIn1)) implies
-            (HasEvent(VmmOut1) and (EthernetFramesRxIn1 == VmmOut1) & NoSend(MavlinkOut1)));
-        guarantee hlr_18_rx1_can_send_mavlink_udp "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4":
-          ((HasEvent(EthernetFramesRxIn1) and GumboLib::GUMBO__Library::valid_ipv4_udp_mavlink(EthernetFramesRxIn1)) implies
-            (HasEvent(MavlinkOut1) and GumboLib::GUMBO__Library::input_eq_mav_output(EthernetFramesRxIn1, MavlinkOut1) & NoSend(VmmOut1)));
-        guarantee hlr_13_rx1_can_send_ipv4_udp "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3":
-          ((HasEvent(EthernetFramesRxIn1) and GumboLib::GUMBO__Library::valid_ipv4_udp_port(EthernetFramesRxIn1)) implies
-            (HasEvent(VmmOut1) and (EthernetFramesRxIn1 == VmmOut1) & NoSend(MavlinkOut1)));
-        guarantee hlr_15_rx1_disallow "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4":
+        guarantee hlr_29_rx1_recovery:
+          Mode == SW::OperatingMode.Recovery implies (NoSend(VmmOut1) & NoSend(MavlinkOut1));
+        guarantee hlr_17_rx1_no_input:
+          not HasEvent(EthernetFramesRxIn1) implies (NoSend(VmmOut1) & NoSend(MavlinkOut1));
+        guarantee hlr_05_13_rx1_direct:
+          (Mode == SW::OperatingMode.Normal and HasEvent(EthernetFramesRxIn1) and
+            (GumboLib::GUMBO__Library::valid_arp(EthernetFramesRxIn1) | GumboLib::GUMBO__Library::valid_ipv4_udp_port(EthernetFramesRxIn1))) implies
+            (HasEvent(VmmOut1) and VmmOut1 == EthernetFramesRxIn1 and NoSend(MavlinkOut1));
+        guarantee hlr_18_llr_3_rx1_mavlink:
+          (Mode == SW::OperatingMode.Normal and HasEvent(EthernetFramesRxIn1) and
+            GumboLib::GUMBO__Library::valid_ipv4_udp_mavlink(EthernetFramesRxIn1)) implies
+            (HasEvent(MavlinkOut1) and GumboLib::GUMBO__Library::input_eq_mav_output(EthernetFramesRxIn1, MavlinkOut1) and NoSend(VmmOut1));
+        guarantee hlr_15_rx1_disallow:
           (HasEvent(EthernetFramesRxIn1) and not GumboLib::GUMBO__Library::rx_allow_outbound_frame(EthernetFramesRxIn1)) implies
             (NoSend(VmmOut1) & NoSend(MavlinkOut1));
-        guarantee hlr_17_rx1_no_input "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4":
-          (HasEvent(EthernetFramesRxIn1) | (NoSend(VmmOut1) & NoSend(MavlinkOut1)));
 
-        guarantee hlr_05_rx2_can_send_arp_to_vmm "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3":
-          ((HasEvent(EthernetFramesRxIn2) and GumboLib::GUMBO__Library::valid_arp(EthernetFramesRxIn2)) implies
-            (HasEvent(VmmOut2) and (EthernetFramesRxIn2 == VmmOut2) & NoSend(MavlinkOut2)));
-        guarantee hlr_18_rx2_can_send_mavlink_udp "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4":
-          ((HasEvent(EthernetFramesRxIn2) and GumboLib::GUMBO__Library::valid_ipv4_udp_mavlink(EthernetFramesRxIn2)) implies
-            (HasEvent(MavlinkOut2) and GumboLib::GUMBO__Library::input_eq_mav_output(EthernetFramesRxIn2, MavlinkOut2) & NoSend(VmmOut2)));
-        guarantee hlr_13_rx2_can_send_ipv4_udp "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3":
-          ((HasEvent(EthernetFramesRxIn2) and GumboLib::GUMBO__Library::valid_ipv4_udp_port(EthernetFramesRxIn2)) implies
-            (HasEvent(VmmOut2) and (EthernetFramesRxIn2 == VmmOut2) & NoSend(MavlinkOut2)));
-        guarantee hlr_15_rx2_disallow "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4":
+        guarantee hlr_29_rx2_recovery:
+          Mode == SW::OperatingMode.Recovery implies (NoSend(VmmOut2) & NoSend(MavlinkOut2));
+        guarantee hlr_17_rx2_no_input:
+          not HasEvent(EthernetFramesRxIn2) implies (NoSend(VmmOut2) & NoSend(MavlinkOut2));
+        guarantee hlr_05_13_rx2_direct:
+          (Mode == SW::OperatingMode.Normal and HasEvent(EthernetFramesRxIn2) and
+            (GumboLib::GUMBO__Library::valid_arp(EthernetFramesRxIn2) | GumboLib::GUMBO__Library::valid_ipv4_udp_port(EthernetFramesRxIn2))) implies
+            (HasEvent(VmmOut2) and VmmOut2 == EthernetFramesRxIn2 and NoSend(MavlinkOut2));
+        guarantee hlr_18_llr_3_rx2_mavlink:
+          (Mode == SW::OperatingMode.Normal and HasEvent(EthernetFramesRxIn2) and
+            GumboLib::GUMBO__Library::valid_ipv4_udp_mavlink(EthernetFramesRxIn2)) implies
+            (HasEvent(MavlinkOut2) and GumboLib::GUMBO__Library::input_eq_mav_output(EthernetFramesRxIn2, MavlinkOut2) and NoSend(VmmOut2));
+        guarantee hlr_15_rx2_disallow:
           (HasEvent(EthernetFramesRxIn2) and not GumboLib::GUMBO__Library::rx_allow_outbound_frame(EthernetFramesRxIn2)) implies
             (NoSend(VmmOut2) & NoSend(MavlinkOut2));
-        guarantee hlr_17_rx2_no_input "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4":
-          (HasEvent(EthernetFramesRxIn2) | (NoSend(VmmOut2) & NoSend(MavlinkOut2)));
 
-        guarantee hlr_05_rx3_can_send_arp_to_vmm "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3":
-          ((HasEvent(EthernetFramesRxIn3) and GumboLib::GUMBO__Library::valid_arp(EthernetFramesRxIn3)) implies
-            (HasEvent(VmmOut3) and (EthernetFramesRxIn3 == VmmOut3) & NoSend(MavlinkOut3)));
-        guarantee hlr_18_rx3_can_send_mavlink_udp "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4":
-          ((HasEvent(EthernetFramesRxIn3) and GumboLib::GUMBO__Library::valid_ipv4_udp_mavlink(EthernetFramesRxIn3)) implies
-            (HasEvent(MavlinkOut3) and GumboLib::GUMBO__Library::input_eq_mav_output(EthernetFramesRxIn3, MavlinkOut3) & NoSend(VmmOut3)));
-        guarantee hlr_13_rx3_can_send_ipv4_udp "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=3":
-          ((HasEvent(EthernetFramesRxIn3) and GumboLib::GUMBO__Library::valid_ipv4_udp_port(EthernetFramesRxIn3)) implies
-            (HasEvent(VmmOut3) and (EthernetFramesRxIn3 == VmmOut3) & NoSend(MavlinkOut3)));
-        guarantee hlr_15_rx3_disallow "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4":
+        guarantee hlr_29_rx3_recovery:
+          Mode == SW::OperatingMode.Recovery implies (NoSend(VmmOut3) & NoSend(MavlinkOut3));
+        guarantee hlr_17_rx3_no_input:
+          not HasEvent(EthernetFramesRxIn3) implies (NoSend(VmmOut3) & NoSend(MavlinkOut3));
+        guarantee hlr_05_13_rx3_direct:
+          (Mode == SW::OperatingMode.Normal and HasEvent(EthernetFramesRxIn3) and
+            (GumboLib::GUMBO__Library::valid_arp(EthernetFramesRxIn3) | GumboLib::GUMBO__Library::valid_ipv4_udp_port(EthernetFramesRxIn3))) implies
+            (HasEvent(VmmOut3) and VmmOut3 == EthernetFramesRxIn3 and NoSend(MavlinkOut3));
+        guarantee hlr_18_llr_3_rx3_mavlink:
+          (Mode == SW::OperatingMode.Normal and HasEvent(EthernetFramesRxIn3) and
+            GumboLib::GUMBO__Library::valid_ipv4_udp_mavlink(EthernetFramesRxIn3)) implies
+            (HasEvent(MavlinkOut3) and GumboLib::GUMBO__Library::input_eq_mav_output(EthernetFramesRxIn3, MavlinkOut3) and NoSend(VmmOut3));
+        guarantee hlr_15_rx3_disallow:
           (HasEvent(EthernetFramesRxIn3) and not GumboLib::GUMBO__Library::rx_allow_outbound_frame(EthernetFramesRxIn3)) implies
             (NoSend(VmmOut3) & NoSend(MavlinkOut3));
-        guarantee hlr_17_rx3_no_input "https://loonwerks.com/INSPECTA-Open-Platform/ardupilot-basic/requirements/Inspecta-HLRs.pdf#page=4":
-          (HasEvent(EthernetFramesRxIn3) | (NoSend(VmmOut3) & NoSend(MavlinkOut3)));
     }*/
   }
   
