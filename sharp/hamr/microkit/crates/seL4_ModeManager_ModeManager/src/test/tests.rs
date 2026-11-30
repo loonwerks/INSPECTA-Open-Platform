@@ -10,19 +10,43 @@ mod tests {
 
   #[test]
   #[serial]
-  fn test_initialization() {
+  fn test_mode_publication_transition_retention_and_reboot() {
+    use crate::bridge::extern_c_api::OUT_Mode;
+    use test_apis::*;
+
+    let normal = SW::OperatingMode::Normal;
+    let recovery = SW::OperatingMode::Recovery;
     crate::seL4_ModeManager_ModeManager_initialize();
+    assert_eq!((get_retained_mode(), get_Mode()), (normal, normal));
+
+    for (error_status, expected) in [
+      (false, normal),
+      (true, recovery),
+      (true, recovery),
+      (false, recovery),
+    ] {
+      // Require a fresh publication on every compute dispatch.
+      *OUT_Mode.lock().unwrap_or_else(|e| e.into_inner()) = None;
+      put_ErrorStatus(error_status);
+      crate::seL4_ModeManager_ModeManager_timeTriggered();
+      assert_eq!((get_retained_mode(), get_Mode()), (expected, expected));
+    }
+
+    crate::seL4_ModeManager_ModeManager_initialize();
+    assert_eq!((get_retained_mode(), get_Mode()), (normal, normal));
   }
 
   #[test]
-  #[serial]
-  fn test_compute() {
-    crate::seL4_ModeManager_ModeManager_initialize();
+  fn test_oracles_reject_incorrect_state_or_publication() {
+    use crate::bridge::seL4_ModeManager_ModeManager_GUMBOX as gumbo;
 
-    // populate incoming data ports
-    test_apis::put_ErrorStatus(false);
-
-    crate::seL4_ModeManager_ModeManager_timeTriggered();
+    let normal = SW::OperatingMode::Normal;
+    let recovery = SW::OperatingMode::Recovery;
+    assert!(!gumbo::initialize_IEP_Post(recovery, recovery));
+    assert!(!gumbo::initialize_IEP_Post(normal, recovery));
+    assert!(!gumbo::compute_CEP_T_Guar(normal, normal, true, normal));
+    assert!(!gumbo::compute_CEP_T_Guar(recovery, normal, false, normal));
+    assert!(!gumbo::compute_CEP_T_Guar(normal, recovery, true, normal));
   }
 }
 

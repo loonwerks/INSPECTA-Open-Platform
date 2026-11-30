@@ -389,6 +389,7 @@ pub fn compute_spec_llr_13_count_monotonic_guarantee(
   * @param api_In1 incoming event data port
   * @param api_In2 incoming event data port
   * @param api_In3 incoming event data port
+  * @param api_Mode incoming data port
   */
 pub fn compute_spec_hlr_31_llr_13_count_update_guarantee(
   In_rejected_count: u16,
@@ -396,9 +397,29 @@ pub fn compute_spec_hlr_31_llr_13_count_update_guarantee(
   api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
   api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
   api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
-  api_In3: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+  api_In3: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Mode: SW::OperatingMode) -> bool
 {
-  rejected_count == saturated_rejection_count(In_rejected_count, rejection_total(api_In0.is_some() && !(msg_is_allowed(api_In0.unwrap())), api_In1.is_some() && !(msg_is_allowed(api_In1.unwrap())), api_In2.is_some() && !(msg_is_allowed(api_In2.unwrap())), api_In3.is_some() && !(msg_is_allowed(api_In3.unwrap()))))
+  implies!(
+    (api_Mode == SW::OperatingMode::Normal),
+    (rejected_count == saturated_rejection_count(In_rejected_count, rejection_total(api_In0.is_some() && !(msg_is_allowed(api_In0.unwrap())), api_In1.is_some() && !(msg_is_allowed(api_In1.unwrap())), api_In2.is_some() && !(msg_is_allowed(api_In2.unwrap())), api_In3.is_some() && !(msg_is_allowed(api_In3.unwrap()))))))
+}
+
+/** Compute Entrypoint Contract
+  *
+  * guarantee llr_13_recovery_retains_count
+  * @param In_rejected_count pre-state state variable
+  * @param rejected_count post-state state variable
+  * @param api_Mode incoming data port
+  */
+pub fn compute_spec_llr_13_recovery_retains_count_guarantee(
+  In_rejected_count: u16,
+  rejected_count: u16,
+  api_Mode: SW::OperatingMode) -> bool
+{
+  implies!(
+    (api_Mode == SW::OperatingMode::Recovery),
+    (rejected_count == In_rejected_count))
 }
 
 /** Compute Entrypoint Contract
@@ -438,14 +459,18 @@ pub fn compute_spec_hlr_22_llr_3_lane0_allow_guarantee(
   *
   * guarantee hlr_19_20_32_lane0_reject
   * @param api_In0 incoming event data port
+  * @param api_Mode incoming data port
   * @param api_Out0 outgoing event data port
   */
 pub fn compute_spec_hlr_19_20_32_lane0_reject_guarantee(
   api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Mode: SW::OperatingMode,
   api_Out0: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In0.is_some() && !(msg_is_allowed(api_In0.unwrap())),
+    (api_Mode == SW::OperatingMode::Normal) &&
+      api_In0.is_some() &&
+      !(msg_is_allowed(api_In0.unwrap())),
     api_Out0.is_none())
 }
 
@@ -503,14 +528,18 @@ pub fn compute_spec_hlr_22_llr_3_lane1_allow_guarantee(
   *
   * guarantee hlr_19_20_32_lane1_reject
   * @param api_In1 incoming event data port
+  * @param api_Mode incoming data port
   * @param api_Out1 outgoing event data port
   */
 pub fn compute_spec_hlr_19_20_32_lane1_reject_guarantee(
   api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Mode: SW::OperatingMode,
   api_Out1: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In1.is_some() && !(msg_is_allowed(api_In1.unwrap())),
+    (api_Mode == SW::OperatingMode::Normal) &&
+      api_In1.is_some() &&
+      !(msg_is_allowed(api_In1.unwrap())),
     api_Out1.is_none())
 }
 
@@ -568,14 +597,18 @@ pub fn compute_spec_hlr_22_llr_3_lane2_allow_guarantee(
   *
   * guarantee hlr_19_20_32_lane2_reject
   * @param api_In2 incoming event data port
+  * @param api_Mode incoming data port
   * @param api_Out2 outgoing event data port
   */
 pub fn compute_spec_hlr_19_20_32_lane2_reject_guarantee(
   api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Mode: SW::OperatingMode,
   api_Out2: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In2.is_some() && !(msg_is_allowed(api_In2.unwrap())),
+    (api_Mode == SW::OperatingMode::Normal) &&
+      api_In2.is_some() &&
+      !(msg_is_allowed(api_In2.unwrap())),
     api_Out2.is_none())
 }
 
@@ -633,14 +666,18 @@ pub fn compute_spec_hlr_22_llr_3_lane3_allow_guarantee(
   *
   * guarantee hlr_19_20_32_lane3_reject
   * @param api_In3 incoming event data port
+  * @param api_Mode incoming data port
   * @param api_Out3 outgoing event data port
   */
 pub fn compute_spec_hlr_19_20_32_lane3_reject_guarantee(
   api_In3: Option<SW::MAVLinkUDPMessage_Impl>,
+  api_Mode: SW::OperatingMode,
   api_Out3: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
 {
   implies!(
-    api_In3.is_some() && !(msg_is_allowed(api_In3.unwrap())),
+    (api_Mode == SW::OperatingMode::Normal) &&
+      api_In3.is_some() &&
+      !(msg_is_allowed(api_In3.unwrap())),
     api_Out3.is_none())
 }
 
@@ -705,26 +742,27 @@ pub fn compute_CEP_T_Guar(
 {
   let r0: bool = compute_spec_hlr_31_count_post_bound_guarantee(rejected_count);
   let r1: bool = compute_spec_llr_13_count_monotonic_guarantee(In_rejected_count, rejected_count);
-  let r2: bool = compute_spec_hlr_31_llr_13_count_update_guarantee(In_rejected_count, rejected_count, api_In0, api_In1, api_In2, api_In3);
-  let r3: bool = compute_spec_hlr_25_llr_12_post_count_status_guarantee(rejected_count, api_ErrorStatus);
-  let r4: bool = compute_spec_hlr_22_llr_3_lane0_allow_guarantee(api_In0, api_Mode, api_Out0);
-  let r5: bool = compute_spec_hlr_19_20_32_lane0_reject_guarantee(api_In0, api_Out0);
-  let r6: bool = compute_spec_hlr_21_lane0_no_input_guarantee(api_In0, api_Out0);
-  let r7: bool = compute_spec_hlr_28_llr_10_lane0_recovery_guarantee(api_Mode, api_Out0);
-  let r8: bool = compute_spec_hlr_22_llr_3_lane1_allow_guarantee(api_In1, api_Mode, api_Out1);
-  let r9: bool = compute_spec_hlr_19_20_32_lane1_reject_guarantee(api_In1, api_Out1);
-  let r10: bool = compute_spec_hlr_21_lane1_no_input_guarantee(api_In1, api_Out1);
-  let r11: bool = compute_spec_hlr_28_llr_10_lane1_recovery_guarantee(api_Mode, api_Out1);
-  let r12: bool = compute_spec_hlr_22_llr_3_lane2_allow_guarantee(api_In2, api_Mode, api_Out2);
-  let r13: bool = compute_spec_hlr_19_20_32_lane2_reject_guarantee(api_In2, api_Out2);
-  let r14: bool = compute_spec_hlr_21_lane2_no_input_guarantee(api_In2, api_Out2);
-  let r15: bool = compute_spec_hlr_28_llr_10_lane2_recovery_guarantee(api_Mode, api_Out2);
-  let r16: bool = compute_spec_hlr_22_llr_3_lane3_allow_guarantee(api_In3, api_Mode, api_Out3);
-  let r17: bool = compute_spec_hlr_19_20_32_lane3_reject_guarantee(api_In3, api_Out3);
-  let r18: bool = compute_spec_hlr_21_lane3_no_input_guarantee(api_In3, api_Out3);
-  let r19: bool = compute_spec_hlr_28_llr_10_lane3_recovery_guarantee(api_Mode, api_Out3);
+  let r2: bool = compute_spec_hlr_31_llr_13_count_update_guarantee(In_rejected_count, rejected_count, api_In0, api_In1, api_In2, api_In3, api_Mode);
+  let r3: bool = compute_spec_llr_13_recovery_retains_count_guarantee(In_rejected_count, rejected_count, api_Mode);
+  let r4: bool = compute_spec_hlr_25_llr_12_post_count_status_guarantee(rejected_count, api_ErrorStatus);
+  let r5: bool = compute_spec_hlr_22_llr_3_lane0_allow_guarantee(api_In0, api_Mode, api_Out0);
+  let r6: bool = compute_spec_hlr_19_20_32_lane0_reject_guarantee(api_In0, api_Mode, api_Out0);
+  let r7: bool = compute_spec_hlr_21_lane0_no_input_guarantee(api_In0, api_Out0);
+  let r8: bool = compute_spec_hlr_28_llr_10_lane0_recovery_guarantee(api_Mode, api_Out0);
+  let r9: bool = compute_spec_hlr_22_llr_3_lane1_allow_guarantee(api_In1, api_Mode, api_Out1);
+  let r10: bool = compute_spec_hlr_19_20_32_lane1_reject_guarantee(api_In1, api_Mode, api_Out1);
+  let r11: bool = compute_spec_hlr_21_lane1_no_input_guarantee(api_In1, api_Out1);
+  let r12: bool = compute_spec_hlr_28_llr_10_lane1_recovery_guarantee(api_Mode, api_Out1);
+  let r13: bool = compute_spec_hlr_22_llr_3_lane2_allow_guarantee(api_In2, api_Mode, api_Out2);
+  let r14: bool = compute_spec_hlr_19_20_32_lane2_reject_guarantee(api_In2, api_Mode, api_Out2);
+  let r15: bool = compute_spec_hlr_21_lane2_no_input_guarantee(api_In2, api_Out2);
+  let r16: bool = compute_spec_hlr_28_llr_10_lane2_recovery_guarantee(api_Mode, api_Out2);
+  let r17: bool = compute_spec_hlr_22_llr_3_lane3_allow_guarantee(api_In3, api_Mode, api_Out3);
+  let r18: bool = compute_spec_hlr_19_20_32_lane3_reject_guarantee(api_In3, api_Mode, api_Out3);
+  let r19: bool = compute_spec_hlr_21_lane3_no_input_guarantee(api_In3, api_Out3);
+  let r20: bool = compute_spec_hlr_28_llr_10_lane3_recovery_guarantee(api_Mode, api_Out3);
 
-  return r0 && r1 && r2 && r3 && r4 && r5 && r6 && r7 && r8 && r9 && r10 && r11 && r12 && r13 && r14 && r15 && r16 && r17 && r18 && r19;
+  return r0 && r1 && r2 && r3 && r4 && r5 && r6 && r7 && r8 && r9 && r10 && r11 && r12 && r13 && r14 && r15 && r16 && r17 && r18 && r19 && r20;
 }
 
 /** CEP-Post: Compute Entrypoint Post-Condition for MavlinkFirewall

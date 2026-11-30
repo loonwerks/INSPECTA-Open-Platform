@@ -238,9 +238,22 @@ pub mod mav {
     api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
     api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
     api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
-    api_In3: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
+    api_In3: Option<SW::MAVLinkUDPMessage_Impl>,
+    api_Mode: SW::OperatingMode) -> bool
   {
-    rejected_count == saturated_rejection_count(In_rejected_count, rejection_total(api_In0.is_some() && !(msg_is_allowed(api_In0.unwrap())), api_In1.is_some() && !(msg_is_allowed(api_In1.unwrap())), api_In2.is_some() && !(msg_is_allowed(api_In2.unwrap())), api_In3.is_some() && !(msg_is_allowed(api_In3.unwrap()))))
+    (api_Mode == SW::OperatingMode::Normal) ==>
+      (rejected_count == saturated_rejection_count(In_rejected_count, rejection_total(api_In0.is_some() && !(msg_is_allowed(api_In0.unwrap())), api_In1.is_some() && !(msg_is_allowed(api_In1.unwrap())), api_In2.is_some() && !(msg_is_allowed(api_In2.unwrap())), api_In3.is_some() && !(msg_is_allowed(api_In3.unwrap())))))
+  }
+
+  /** compute guarantee llr_13_recovery_retains_count
+    */
+  pub open spec fn compute_spec_llr_13_recovery_retains_count_guarantee(
+    In_rejected_count: u16,
+    rejected_count: u16,
+    api_Mode: SW::OperatingMode) -> bool
+  {
+    (api_Mode == SW::OperatingMode::Recovery) ==>
+      (rejected_count == In_rejected_count)
   }
 
   /** compute guarantee hlr_25_llr_12_post_count_status
@@ -270,9 +283,12 @@ pub mod mav {
     */
   pub open spec fn compute_spec_hlr_19_20_32_lane0_reject_guarantee(
     api_In0: Option<SW::MAVLinkUDPMessage_Impl>,
+    api_Mode: SW::OperatingMode,
     api_Out0: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
   {
-    api_In0.is_some() && !(msg_is_allowed(api_In0.unwrap())) ==>
+    (api_Mode == SW::OperatingMode::Normal) &&
+      api_In0.is_some() &&
+      !(msg_is_allowed(api_In0.unwrap())) ==>
       api_Out0.is_none()
   }
 
@@ -313,9 +329,12 @@ pub mod mav {
     */
   pub open spec fn compute_spec_hlr_19_20_32_lane1_reject_guarantee(
     api_In1: Option<SW::MAVLinkUDPMessage_Impl>,
+    api_Mode: SW::OperatingMode,
     api_Out1: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
   {
-    api_In1.is_some() && !(msg_is_allowed(api_In1.unwrap())) ==>
+    (api_Mode == SW::OperatingMode::Normal) &&
+      api_In1.is_some() &&
+      !(msg_is_allowed(api_In1.unwrap())) ==>
       api_Out1.is_none()
   }
 
@@ -356,9 +375,12 @@ pub mod mav {
     */
   pub open spec fn compute_spec_hlr_19_20_32_lane2_reject_guarantee(
     api_In2: Option<SW::MAVLinkUDPMessage_Impl>,
+    api_Mode: SW::OperatingMode,
     api_Out2: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
   {
-    api_In2.is_some() && !(msg_is_allowed(api_In2.unwrap())) ==>
+    (api_Mode == SW::OperatingMode::Normal) &&
+      api_In2.is_some() &&
+      !(msg_is_allowed(api_In2.unwrap())) ==>
       api_Out2.is_none()
   }
 
@@ -399,9 +421,12 @@ pub mod mav {
     */
   pub open spec fn compute_spec_hlr_19_20_32_lane3_reject_guarantee(
     api_In3: Option<SW::MAVLinkUDPMessage_Impl>,
+    api_Mode: SW::OperatingMode,
     api_Out3: Option<SW::MAVLinkUDPMessage_Impl>) -> bool
   {
-    api_In3.is_some() && !(msg_is_allowed(api_In3.unwrap())) ==>
+    (api_Mode == SW::OperatingMode::Normal) &&
+      api_In3.is_some() &&
+      !(msg_is_allowed(api_In3.unwrap())) ==>
       api_Out3.is_none()
   }
 

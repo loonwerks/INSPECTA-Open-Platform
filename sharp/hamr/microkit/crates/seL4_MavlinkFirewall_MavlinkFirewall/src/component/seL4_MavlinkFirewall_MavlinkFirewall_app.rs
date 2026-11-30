@@ -9,12 +9,18 @@ use data::{
 };
 
 use mavlink_parser_vest::{
-    parse_mavlink_msg, MavlinkMsg, MavlinkMsgMsg, MessageIdsV1, MessageIdsV2,
+    parse_mavlink_msg, parse_validated_mavlink_msg, MavlinkMsg, MavlinkMsgMsg, MessageIdsV1, MessageIdsV2,
 };
 #[cfg(verus_keep_ghost)]
-use mavlink_parser_vest::spec_mavlink_msg;
+use mavlink_parser_vest::{spec_mavlink_msg, wire_integrity};
 use mavlink_parser_vest::{MavlinkMsgSpec as SpecMavlinkMsg, MavlinkMsgMsgSpec as SpecMavlinkMsgMsg};
 use vest_lib::core::spec::SpecParser;
+use vstd::slice::slice_subrange;
+
+verus! {
+    const REJECTION_LIMIT: u16 = 20;
+    const ERROR_THRESHOLD: u16 = 5;
+}
 
 
 // Need an allocator for the vest lib
@@ -41,6 +47,7 @@ pub struct seL4_MavlinkFirewall_MavlinkFirewall {
   // BEGIN MARKER STATE VARS
   pub rejected_count: u16,
   // END MARKER STATE VARS
+  pub recovery_timeout_reported: bool,
 }
 
 #[verus_verify]
@@ -51,10 +58,15 @@ impl seL4_MavlinkFirewall_MavlinkFirewall {
       // BEGIN MARKER STATE VAR INIT
       rejected_count: 0,
       // END MARKER STATE VAR INIT
+      recovery_timeout_reported: false,
     }
   }
 
   #[verus_spec(
+    requires
+      // The generated initialization API starts with empty output ports.
+      old(api).Out0.is_none(), old(api).Out1.is_none(),
+      old(api).Out2.is_none(), old(api).Out3.is_none(),
     ensures
       // BEGIN MARKER INITIALIZATION ENSURES
       // guarantee llr_11_initial_count
@@ -75,6 +87,9 @@ impl seL4_MavlinkFirewall_MavlinkFirewall {
     &mut self,
     api: &mut seL4_MavlinkFirewall_MavlinkFirewall_Application_Api<API>)
   {
+    self.rejected_count = 0;
+    self.recovery_timeout_reported = false;
+    api.put_ErrorStatus(false);
   }
 
   #[verus_spec(
@@ -96,7 +111,11 @@ impl seL4_MavlinkFirewall_MavlinkFirewall {
       // guarantee llr_13_count_monotonic
       final(self).rejected_count >= old(self).rejected_count,
       // guarantee hlr_31_llr_13_count_update
-      final(self).rejected_count == saturated_rejection_count(old(self).rejected_count, rejection_total(final(api).In0.is_some() && !(msg_is_allowed(final(api).In0.unwrap())), final(api).In1.is_some() && !(msg_is_allowed(final(api).In1.unwrap())), final(api).In2.is_some() && !(msg_is_allowed(final(api).In2.unwrap())), final(api).In3.is_some() && !(msg_is_allowed(final(api).In3.unwrap())))),
+      (final(api).Mode == SW::OperatingMode::Normal) ==>
+        (final(self).rejected_count == saturated_rejection_count(old(self).rejected_count, rejection_total(final(api).In0.is_some() && !(msg_is_allowed(final(api).In0.unwrap())), final(api).In1.is_some() && !(msg_is_allowed(final(api).In1.unwrap())), final(api).In2.is_some() && !(msg_is_allowed(final(api).In2.unwrap())), final(api).In3.is_some() && !(msg_is_allowed(final(api).In3.unwrap()))))),
+      // guarantee llr_13_recovery_retains_count
+      (final(api).Mode == SW::OperatingMode::Recovery) ==>
+        (final(self).rejected_count == old(self).rejected_count),
       // guarantee hlr_25_llr_12_post_count_status
       final(api).ErrorStatus == (final(self).rejected_count >= error_threshold()),
       // guarantee hlr_22_llr_3_lane0_allow
@@ -106,7 +125,9 @@ impl seL4_MavlinkFirewall_MavlinkFirewall {
         final(api).Out0.is_some() &&
           (final(api).Out0.unwrap() == final(api).In0.unwrap()),
       // guarantee hlr_19_20_32_lane0_reject
-      final(api).In0.is_some() && !(msg_is_allowed(final(api).In0.unwrap())) ==>
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).In0.is_some() &&
+        !(msg_is_allowed(final(api).In0.unwrap())) ==>
         final(api).Out0.is_none(),
       // guarantee hlr_21_lane0_no_input
       !(final(api).In0.is_some()) ==> final(api).Out0.is_none(),
@@ -120,7 +141,9 @@ impl seL4_MavlinkFirewall_MavlinkFirewall {
         final(api).Out1.is_some() &&
           (final(api).Out1.unwrap() == final(api).In1.unwrap()),
       // guarantee hlr_19_20_32_lane1_reject
-      final(api).In1.is_some() && !(msg_is_allowed(final(api).In1.unwrap())) ==>
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).In1.is_some() &&
+        !(msg_is_allowed(final(api).In1.unwrap())) ==>
         final(api).Out1.is_none(),
       // guarantee hlr_21_lane1_no_input
       !(final(api).In1.is_some()) ==> final(api).Out1.is_none(),
@@ -134,7 +157,9 @@ impl seL4_MavlinkFirewall_MavlinkFirewall {
         final(api).Out2.is_some() &&
           (final(api).Out2.unwrap() == final(api).In2.unwrap()),
       // guarantee hlr_19_20_32_lane2_reject
-      final(api).In2.is_some() && !(msg_is_allowed(final(api).In2.unwrap())) ==>
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).In2.is_some() &&
+        !(msg_is_allowed(final(api).In2.unwrap())) ==>
         final(api).Out2.is_none(),
       // guarantee hlr_21_lane2_no_input
       !(final(api).In2.is_some()) ==> final(api).Out2.is_none(),
@@ -148,7 +173,9 @@ impl seL4_MavlinkFirewall_MavlinkFirewall {
         final(api).Out3.is_some() &&
           (final(api).Out3.unwrap() == final(api).In3.unwrap()),
       // guarantee hlr_19_20_32_lane3_reject
-      final(api).In3.is_some() && !(msg_is_allowed(final(api).In3.unwrap())) ==>
+      (final(api).Mode == SW::OperatingMode::Normal) &&
+        final(api).In3.is_some() &&
+        !(msg_is_allowed(final(api).In3.unwrap())) ==>
         final(api).Out3.is_none(),
       // guarantee hlr_21_lane3_no_input
       !(final(api).In3.is_some()) ==> final(api).Out3.is_none(),
@@ -161,29 +188,33 @@ impl seL4_MavlinkFirewall_MavlinkFirewall {
     &mut self,
     api: &mut seL4_MavlinkFirewall_MavlinkFirewall_Application_Api<API>)
   {
-    if let Some(udp_frame) = api.get_In0() {
-        if can_send(udp_frame) {
-            api.put_Out0(udp_frame);
+    if let SW::OperatingMode::Normal = api.get_Mode() {
+      if let Some(carrier) = api.get_In0() {
+        if accept_input(&mut self.rejected_count, carrier) {
+          api.put_Out0(carrier);
         }
+      }
+
+      if let Some(carrier) = api.get_In1() {
+        if accept_input(&mut self.rejected_count, carrier) {
+          api.put_Out1(carrier);
+        }
+      }
+
+      if let Some(carrier) = api.get_In2() {
+        if accept_input(&mut self.rejected_count, carrier) {
+          api.put_Out2(carrier);
+        }
+      }
+
+      if let Some(carrier) = api.get_In3() {
+        if accept_input(&mut self.rejected_count, carrier) {
+          api.put_Out3(carrier);
+        }
+      }
     }
 
-    if let Some(udp_frame) = api.get_In1() {
-        if can_send(udp_frame) {
-            api.put_Out1(udp_frame);
-        }
-    }
-
-    if let Some(udp_frame) = api.get_In2() {
-        if can_send(udp_frame) {
-            api.put_Out2(udp_frame);
-        }
-    }
-
-    if let Some(udp_frame) = api.get_In3() {
-        if can_send(udp_frame) {
-            api.put_Out3(udp_frame);
-        }
-    }
+    api.put_ErrorStatus(self.rejected_count >= ERROR_THRESHOLD);
   }
 
   pub fn notify(
@@ -203,6 +234,11 @@ impl seL4_MavlinkFirewall_MavlinkFirewall {
 pub fn log_info(msg: &str)
 {
   log::info!("{0}", msg);
+}
+
+#[verus_verify(external_body)]
+pub(super) fn log_recovery_timeout() {
+  log::error!("MAVLink firewall mode-transition timeout");
 }
 
 #[verus_verify(external_body)]
@@ -324,7 +360,7 @@ verus! {
   /// This function may be freely refined as long as it remains a pure Verus `spec fn`.
   pub open spec fn msg_is_wellformed__developer_verus(msg: SW::MAVLinkUDPMessage_Impl) -> (res: bool)
   {
-    spec_mavlink_msg().spec_parse(spec_carrier_payload(msg)).is_some()
+    payload_fits_carrier(msg) && wire_integrity(spec_carrier_payload(msg))
   }
 
   /// Developer-supplied Verus realization of the GUMBO spec function `test`.
@@ -332,9 +368,13 @@ verus! {
   /// This function may be freely refined as long as it remains a pure Verus `spec fn`.
   pub open spec fn msg_is_mav_cmd_flash_bootloader__developer_verus(msg: SW::MAVLinkUDPMessage_Impl) -> (res: bool)
   {
-    match spec_mavlink_msg().spec_parse(spec_carrier_payload(msg)) {
-        Some((_, msg)) => spec_msg_is_flash_bootloader(msg),
-        None => false,
+    if payload_fits_carrier(msg) {
+        match spec_mavlink_msg().spec_parse(spec_carrier_payload(msg)) {
+            Some((_, msg)) => spec_msg_is_flash_bootloader(msg),
+            None => false,
+        }
+    } else {
+        false
     }
   }
 
@@ -350,7 +390,7 @@ verus! {
       res == msg_is_wellformed__developer_verus(msg),
   {
     match carrier_payload(&msg) {
-        Some(payload) => parse_mavlink_msg(payload).is_ok(),
+        Some(payload) => parse_validated_mavlink_msg(payload).is_some(),
         None => false,
     }
   }
@@ -405,35 +445,42 @@ verus! {
         }
     }
 
-    // Exec Code
-    fn can_send(carrier: SW::MAVLinkUDPMessage_Impl) -> bool
+    fn accept_input(count: &mut u16, carrier: SW::MAVLinkUDPMessage_Impl) -> (allowed: bool)
+        requires
+            *old(count) <= rejection_limit(),
+        ensures
+            allowed == msg_is_allowed(carrier),
+            *final(count) == saturated_rejection_count(*old(count), if allowed { 0 } else { 1 }),
+            *old(count) <= *final(count) <= rejection_limit(),
     {
-        let start = carrier.payload_offset as usize;
-        let length = carrier.payload_length as usize;
-        if start > carrier.ethernet_frame.len() || length > carrier.ethernet_frame.len() - start {
+        let allowed = can_send(carrier);
+        if !allowed && *count < REJECTION_LIMIT {
+            *count += 1;
+        }
+        allowed
+    }
+
+    fn can_send(carrier: SW::MAVLinkUDPMessage_Impl) -> (allowed: bool)
+        ensures allowed == msg_is_allowed(carrier),
+    {
+        let Some(payload) = carrier_payload(&carrier) else {
             log_info("Throw away out-of-bounds MAVLink carrier");
             return false;
-        }
-        // W1 interface adaptation only: legacy Vest classification remains until
-        // W2 supplies full framing/CRC/dialect/blacklist implementations and proofs.
-        match parse_mavlink_msg(&carrier.ethernet_frame[start..start + length]) {
-            Ok((_, msg)) => !ex_msg_is_blacklisted(&msg),
-            Err(_) => {
-                log_info("Throw away malformed mavlink");
+        };
+        match parse_validated_mavlink_msg(payload) {
+            Some(msg) => {
+                if msg_is_flash_bootloader(&msg) || msg_is_secure_flash_bootloader(&msg) {
+                    log_info("Throw away flash bootloader command");
+                    false
+                } else {
+                    true
+                }
+            },
+            _ => {
+                log_info("Throw away malformed MAVLink");
                 false
             }
         }
-    }
-
-    fn ex_msg_is_blacklisted(msg: &MavlinkMsg) -> (r: bool)
-        ensures
-            r == spec_msg_is_flash_bootloader(msg.deep_view()),
-    {
-        let res = msg_is_flash_bootloader(msg);
-        if res {
-            log_info("Throw away flash bootloader command");
-        }
-        res
     }
 
     fn msg_is_flash_bootloader(msg: &MavlinkMsg) -> (r: bool)
@@ -525,24 +572,78 @@ mod upstream_vest_tests {
         bytes
     }
 
+    fn carrier(payload: &[u8]) -> SW::MAVLinkUDPMessage_Impl {
+        let mut carrier = SW::MAVLinkUDPMessage_Impl::default();
+        let start = 42;
+        carrier.ethernet_frame[start..start + payload.len()].copy_from_slice(payload);
+        carrier.payload_offset = start as u16;
+        carrier.payload_length = payload.len() as u16;
+        carrier
+    }
+
+    fn wire_length(version: u8) -> usize {
+        if version == 1 { 38 } else { 42 }
+    }
+
     #[test]
     fn flash_bootloader_commands_are_blocked_for_both_versions() {
         for version in [1, 2] {
             for msgid in [75, 76] {
                 let bytes = command(version, msgid, 42650, false);
-                assert!(msg_is_wellformed__developer_gumbox(bytes));
+                let bytes = carrier(&bytes[..wire_length(version)]);
                 assert!(msg_is_mav_cmd_flash_bootloader__developer_gumbox(bytes));
-                assert!(!can_send(bytes));
             }
         }
     }
 
     #[test]
-    fn other_commands_and_unknown_messages_remain_allowed() {
+    fn other_commands_are_not_blacklisted() {
         for version in [1, 2] {
-            assert!(can_send(command(version, 76, 400, false)));
-            assert!(can_send(command(version, 42, 42650, false)));
+            let bytes = command(version, 76, 400, false);
+            let (_, parsed) = parse_mavlink_msg(&bytes[..wire_length(version)]).unwrap();
+            assert!(!msg_is_flash_bootloader(&parsed));
         }
+    }
+
+    #[test]
+    fn secure_command_classifies_the_decoded_operation_with_zero_extension() {
+        let heartbeat = [253, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 213, 44];
+        let (_, mut parsed) = parse_mavlink_msg(&heartbeat).unwrap();
+        let MavlinkMsgMsg::MavLink2(ref mut v2) = parsed.msg else { unreachable!() };
+        v2.msgid = MessageIdsV2::Unknown(11004);
+
+        for (payload, blocked) in [
+            (&[0, 0, 0, 0][..], false),
+            (&[0, 0, 0, 0, 1][..], false),
+            (&[0, 0, 0, 0, 7][..], true),
+            (&[0, 0, 0, 0, 7, 0][..], true),
+            (&[0, 0, 0, 0, 7, 0, 0][..], true),
+            (&[0, 0, 0, 0, 7, 0, 0, 0][..], true),
+            (&[0, 0, 0, 0, 7, 1, 0, 0][..], false),
+            (&[0, 0, 0, 0, 7, 0, 1, 0][..], false),
+            (&[0, 0, 0, 0, 7, 0, 0, 1][..], false),
+        ] {
+            let MavlinkMsgMsg::MavLink2(ref mut v2) = parsed.msg else { unreachable!() };
+            v2.payload = payload;
+            assert_eq!(msg_is_secure_flash_bootloader(&parsed), blocked);
+        }
+    }
+
+    #[test]
+    fn rejects_carrier_overflow_and_invalid_sender_fields() {
+        let mut outside_carrier = SW::MAVLinkUDPMessage_Impl::default();
+        outside_carrier.payload_offset = 1599;
+        outside_carrier.payload_length = 2;
+        assert!(!can_send(outside_carrier));
+        assert!(!msg_is_wellformed__developer_gumbox(outside_carrier));
+        assert!(!msg_is_secure_command_flash_bootloader__developer_gumbox(outside_carrier));
+
+        let valid_v1 = [254, 9, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 67, 72];
+        assert!(can_send(carrier(&valid_v1)));
+        let sender_id_zero = [253, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 179];
+        assert!(parse_mavlink_msg(&sender_id_zero).is_err());
+        assert!(!can_send(carrier(&sender_id_zero)));
+        assert!(!msg_is_wellformed__developer_gumbox(carrier(&sender_id_zero)));
     }
 
     #[test]
@@ -550,44 +651,105 @@ mod upstream_vest_tests {
         let bytes = command(2, 76, 42650, true);
         assert!(parse_mavlink_msg(&bytes[..55]).is_ok());
         assert!(parse_mavlink_msg(&bytes[..54]).is_err());
-        assert!(!can_send(bytes));
+        assert!(!can_send(carrier(&bytes[..55])));
     }
 
     #[test]
     fn malformed_magic_and_truncated_payload_are_rejected() {
         let mut bytes = command(1, 76, 400, false);
         assert!(parse_mavlink_msg(&bytes[..35]).is_err());
+        assert!(!can_send(carrier(&bytes[..39])));
         bytes[0] = 0;
+        let bytes = carrier(&bytes[..38]);
         assert!(!msg_is_wellformed__developer_gumbox(bytes));
         assert!(!can_send(bytes));
     }
 }
 
-// CR-02 W1 scaffolding: W2 must replace this abstract hook and fail-stop oracle
-// with the reviewed SECURE_COMMAND classifier before any functional acceptance.
 verus! {
-    pub uninterp spec fn msg_is_secure_command_flash_bootloader__developer_verus(
-        msg: SW::MAVLinkUDPMessage_Impl) -> bool;
+    pub open spec fn spec_secure_flash_bootloader(msg: SpecMavlinkMsg) -> bool {
+        msg.msg matches SpecMavlinkMsgMsg::MavLink2(v2) &&
+            v2.msgid == MessageIdsV2::Unknown(11004) &&
+            operation_is_flash_bootloader(v2.payload)
+    }
+
+    // MAVLink 2 omits a trailing zero suffix. An omitted operation byte is zero.
+    // The operation is a little-endian u32 at payload offsets 4 through 7.
+    pub open spec fn operation_is_flash_bootloader(payload: Seq<u8>) -> bool {
+        payload.len() > 4 && payload[4] == 7 &&
+            (payload.len() <= 5 || payload[5] == 0) &&
+            (payload.len() <= 6 || payload[6] == 0) &&
+            (payload.len() <= 7 || payload[7] == 0)
+    }
+
+    fn msg_is_secure_flash_bootloader(msg: &MavlinkMsg) -> (blocked: bool)
+        ensures blocked == spec_secure_flash_bootloader(msg.deep_view()),
+    {
+        proof {
+            msg.lemma_deep_view_fields();
+            msg.msg.lemma_deep_view_fields();
+        }
+        if let MavlinkMsgMsg::MavLink2(v2) = &msg.msg {
+            proof {
+                v2.lemma_deep_view_fields();
+                v2.msgid.lemma_deep_view();
+            }
+            let payload = v2.payload;
+            matches!(v2.msgid, MessageIdsV2::Unknown(11004)) &&
+                payload.len() > 4 && payload[4] == 7 &&
+                (payload.len() <= 5 || payload[5] == 0) &&
+                (payload.len() <= 6 || payload[6] == 0) &&
+                (payload.len() <= 7 || payload[7] == 0)
+        } else {
+            false
+        }
+    }
+
+    pub open spec fn msg_is_secure_command_flash_bootloader__developer_verus(
+        msg: SW::MAVLinkUDPMessage_Impl,
+    ) -> bool {
+        if payload_fits_carrier(msg) {
+            match spec_mavlink_msg().spec_parse(spec_carrier_payload(msg)) {
+                Some((_, parsed)) => spec_secure_flash_bootloader(parsed),
+                None => false,
+            }
+        } else {
+            false
+        }
+    }
 
     pub exec fn msg_is_secure_command_flash_bootloader__developer_gumbox(
-        msg: SW::MAVLinkUDPMessage_Impl) -> bool
+        msg: SW::MAVLinkUDPMessage_Impl,
+    ) -> (blocked: bool)
+        ensures blocked == msg_is_secure_command_flash_bootloader__developer_verus(msg),
     {
-        unimplemented!("CR-02 W2: SECURE_COMMAND classification oracle")
+        let Some(payload) = carrier_payload(&msg) else {
+            return false;
+        };
+        match parse_mavlink_msg(payload) {
+            Ok((_, parsed)) => msg_is_secure_flash_bootloader(&parsed),
+            Err(_) => false,
+        }
     }
 
     pub open spec fn spec_carrier_payload(msg: SW::MAVLinkUDPMessage_Impl) -> Seq<u8> {
-        if msg.payload_offset as int <= msg.ethernet_frame@.len() &&
-            msg.payload_length as int <= msg.ethernet_frame@.len() - msg.payload_offset as int {
+        if payload_fits_carrier(msg) {
             msg.ethernet_frame@.subrange(msg.payload_offset as int,
                 msg.payload_offset as int + msg.payload_length as int)
         } else { Seq::empty() }
     }
-}
 
-fn carrier_payload(msg: &SW::MAVLinkUDPMessage_Impl) -> Option<&[u8]> {
-    let start = msg.payload_offset as usize;
-    let length = msg.payload_length as usize;
-    if start > msg.ethernet_frame.len() || length > msg.ethernet_frame.len() - start {
-        None
-    } else { Some(&msg.ethernet_frame[start..start + length]) }
+    fn carrier_payload(msg: &SW::MAVLinkUDPMessage_Impl) -> (payload: Option<&[u8]>)
+        ensures
+            payload.is_some() == payload_fits_carrier(*msg),
+            payload.is_some() ==> payload.unwrap()@ == spec_carrier_payload(*msg),
+    {
+        let start = msg.payload_offset as usize;
+        let length = msg.payload_length as usize;
+        if start > msg.ethernet_frame.len() || length > msg.ethernet_frame.len() - start {
+            None
+        } else {
+            Some(slice_subrange(&msg.ethernet_frame, start, start + length))
+        }
+    }
 }

@@ -1,6 +1,6 @@
 # Workflow Status
 
-Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-19
+Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-30
 
 | Step | Status | Updated | Notes |
 |---|---|---|---|
@@ -72,6 +72,26 @@ Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-19
 | ChangeExec(CR-02)/CodeGen boundary | done | 2026-11-19 | Developer: “approve”; proceed with W1 carrier/VMM compile integration |
 | ChangeExec(CR-02)/W1 carrier adaptation | done | 2026-11-19 | 10 Rust board builds and 31 C units per board pass; carrier/VMM adapted; explicit W2 hook scaffold retained |
 | ChangeExec(cr=CR-02-add-mode-manager).W1 | done | 2026-11-19 | Model/contracts/proofs/generation/carrier integration and both-board compile gates complete; w1-review.md; functional W2 work pending |
-| ChangeExec(cr=CR-02-add-mode-manager).AP1/W1 | blocked | 2026-11-19 | Await W1 wave approval; developer-owned LLR-20 wording reconciliation remains pending |
-| ChangeExec(cr=CR-02-add-mode-manager).W2 | not-started | 2026-11-19 | Await W1 approval; implementation, protocol hook refinement, actual monitor tests, proofs and coverage |
+| ChangeExec(cr=CR-02-add-mode-manager).AP1/W1 | done | 2026-11-30 | Developer: “Approve W1”; developer-owned LLR-20 wording remains pending |
+| ChangeExec(cr=CR-02-add-mode-manager).W2 | done | 2026-11-30 | All component work and regressions complete; 71 tests, both-board verified component builds and system proof pass; w2-review.md |
 | CR-02 core-owned UDP payload bounds | done | 2026-11-30 | Developer-requested follow-up: core 24 tests/41 verified; Rx/Tx both-board builds and Tx tests pass; existing W2 component/test gaps retained; core-payload-bounds.md |
+| CompDev(component=RxFirewall).AP1 | done | 2026-11-30 | Developer approved W2 coverage gaps; 6 tests pass, application branches 56/60, generated GUMBOX branches 108/152; reports/CR-02/w2-rx-coverage.md |
+| CompDev(component=RxFirewall).6 | done | 2026-11-30 | Docker AArch64 Verus: 42 verified, 0 errors |
+| CompDev(component=RxFirewall).7 | done | 2026-11-30 | Initialization and carrier contracts discharged; frozen mode checked by enum pattern; six tests pass and branch totals retained |
+| CompDev(component=RxFirewall).AP2 | done | 2026-11-30 | Developer approved Rx verification; reports/CR-02/w2-rx-coverage.md |
+| CompDev(component=RxFirewall) | done | 2026-11-30 | Both audited sign-offs approved; six tests pass and Verus 42/0 |
+| CompDev(component=MavlinkFirewall) | done | 2026-11-30 | Developer approved the W2 updates and reported verification |
+| CompDev(component=MavlinkFirewall).AP1 | done | 2026-11-30 | Developer approved MavlinkFirewall updates; 14 component tests and 3 parser tests pass; app 57/62, GUMBOX 107/146 branches; reports/CR-02/w2-mavlink-coverage.md |
+| CompDev(component=MavlinkFirewall).AP2 | done | 2026-11-30 | Developer approved MavlinkFirewall updates; 43 component, 231 parser and 45 regenerated system obligations verified |
+| CompDev(component=ModeManager) | in-progress | 2026-11-30 | Normal initialization, latched Recovery, Mode publication and transition logging implemented |
+| CompDev(component=ModeManager).AP1 | done | 2026-11-30 | Developer approved coverage; five tests pass; application 4/4 and generated GUMBOX 8/8 branches; reports/CR-02/w2-mode-manager-coverage.md |
+| CompDev(component=ModeManager).6 | done | 2026-11-30 | Docker AArch64 Verus: 9 verified, 0 errors |
+| CompDev(component=ModeManager).7 | done | 2026-11-30 | Verification passed on first run |
+| CompDev(component=ModeManager).AP2 | done | 2026-11-30 | Developer approved ModeManager verification |
+| CompDev(component=ModeManager) | done | 2026-11-30 | Coverage and verification approved; five tests and nine Verus obligations passed |
+| CompDev(component=TxFirewall)/TestOnly | done | 2026-11-30 | 8 tests pass; application 26/26 and GUMBOX 87/126 branches; coverage gaps submitted in W2 review |
+| CompDev(component=TxFirewall)/VerifyOnly | done | 2026-11-30 | 20 verified, 0 errors on each board feature set |
+| CompDev(component=LowLevelEthernetDriver)/TestOnly | done | 2026-11-30 | 3 mocked QEMU component and 8 driver-core tests pass; all four TX lanes and six size cases |
+| CompDev(component=LowLevelEthernetDriver)/VerifyOnly | done | 2026-11-30 | 18 verified, 0 errors on each board feature set at the existing hardware boundary |
+| ChangeExec(cr=CR-02-add-mode-manager).AP1/W2 | blocked | 2026-11-30 | Await audited W2 approval and review of documented coverage gaps; w2-review.md |
+| ChangeExec(cr=CR-02-add-mode-manager).W3 | not-started | 2026-11-30 | Await W2 approval; loader images, QEMU timing/traffic, and developer-operated ZCU102 acceptance pending |

@@ -13,15 +13,22 @@ cargo +1.97.1 install --git https://github.com/secure-foundations/vest \
 vest src/mavlink.vest -o src/mavlink.rs
 ```
 
-`src/mavlink.rs` is compiler output. `src/lib.rs` supplies the application's
-`parse_mavlink_msg` entry point over upstream's `MavlinkMsgFmt` parser. The grammar
-uses the named `Signed` enum variant for the MAVLink 2 signature branch.
-The firewall uses upstream's typed message-ID enums and `DeepView` specifications.
-Existing acceptance semantics are retained; this grammar does not validate CRCs
-or authenticate signatures.
+`src/mavlink.rs` is compiler output. The grammar accepts only the unsigned and
+signed v2 incompatibility flag values and selects a 13-byte signature for the
+signed variant. The `parse_mavlink_msg` entry point composes the generated frame
+parser with Vest's `AndThen(Tail, MavlinkMsgFmt)` to require exact consumption.
+This composition lives in `src/lib.rs` because the pinned compiler emits
+serializer proof obligations it cannot discharge for a top-level
+`Tail >>= mavlink_msg` definition.
+
+`parse_validated_mavlink_msg` adds dialect membership, version-specific payload
+lengths, and CRC validation using the parsed fields. The CRC calculation reads
+the original header and payload bytes and uses the pinned dialect extra.
+`DIALECT.md` records how to reproduce that metadata. Signature bytes are
+checked for completeness.
 
 The library uses `default-features = false` and `alloc` for the seL4 target.
 The shared crates use `vstd` and `verus_builtin_macros` version
-`0.0.0-2026-08-09-0044`; that vstd release uses `verus_builtin` version
-`0.0.0-2026-08-09-0044`. Verification requires Verus `0.2026.08.09.92f466f`,
+`0.0.0-2026-08-23-0033` and `verus_builtin` version
+`0.0.0-2026-08-09-0044`. Verification requires Verus `0.2026.08.23.fbbbbcf`,
 with Rust 1.97.1. Preserve these aligned dependency pins after HAMR regeneration.

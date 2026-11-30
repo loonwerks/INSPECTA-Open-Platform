@@ -1,6 +1,33 @@
 # Mavlink Firewall
 
-The Mavlink Firewall performs deep packet inspection on MAVLink messages carried within UDP payloads. It receives `UdpFrame_Impl` messages from the RX Firewall (already identified as MAVLink traffic), parses the UDP payload as a MAVLink message, checks it against a blacklist, and either forwards it as a reassembled `RawEthernetMessage` or drops it.
+## CR-02 implementation
+
+RxFirewall supplies a `MAVLinkUDPMessage_Impl` on each of four lanes. It contains
+the original Ethernet frame and a validated UDP payload offset and length.
+MavlinkFirewall bounds-checks that range and validates exactly one MAVLink v1
+or v2 frame. Validation checks dialect membership, payload lengths, v2
+incompatibility flags, CRC including the dialect extra, and the length of any
+signature field. Signature authentication is outside the structural check.
+The [dialect manifest](../hamr/microkit/crates/mavlink_parser_vest/DIALECT.md)
+records the pinned definitions and metadata generation command.
+
+The classifier rejects the firmware-activation commands specified by HLR-19
+and HLR-32. An allowed carrier, including FILE_TRANSFER_PROTOCOL, is forwarded
+unchanged on its original lane in Normal mode. Recovery suppresses all four
+carrier outputs and skips parsing, preserving the rejection count.
+In Normal mode, each invalid or blacklisted input increments the count
+once, up to 20. Every dispatch publishes ErrorStatus from the resulting
+count, with a threshold of five.
+
+The generated R2U2 monitor samples the frozen Mode and final ErrorStatus once
+per compute dispatch, including empty dispatches. After the first true
+ErrorStatus at D0, Recovery at D1 or D2 satisfies the deadline. The handler
+logs a timeout at D2 if Recovery is missing, and reports it once per boot.
+The monitor does not participate in forwarding, classification, or counting.
+
+## Legacy implementation reference
+
+The following sections document the pre-CR-02 carrier and parsing logic.
 
 ## Requirements
 

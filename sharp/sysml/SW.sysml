@@ -492,11 +492,14 @@ package SW {
         guarantee hlr_31_count_post_bound: rejected_count <= rejection_limit();
         guarantee llr_13_count_monotonic: rejected_count >= In(rejected_count);
         guarantee hlr_31_llr_13_count_update:
-          rejected_count == saturated_rejection_count(In(rejected_count), rejection_total(
-            HasEvent(In0) and not msg_is_allowed(In0),
-            HasEvent(In1) and not msg_is_allowed(In1),
-            HasEvent(In2) and not msg_is_allowed(In2),
-            HasEvent(In3) and not msg_is_allowed(In3)));
+          Mode == SW::OperatingMode.Normal implies
+            rejected_count == saturated_rejection_count(In(rejected_count), rejection_total(
+              HasEvent(In0) and not msg_is_allowed(In0),
+              HasEvent(In1) and not msg_is_allowed(In1),
+              HasEvent(In2) and not msg_is_allowed(In2),
+              HasEvent(In3) and not msg_is_allowed(In3)));
+        guarantee llr_13_recovery_retains_count:
+          Mode == SW::OperatingMode.Recovery implies rejected_count == In(rejected_count);
         // Final value; last-output-update ordering is an implementation obligation.
         guarantee hlr_25_llr_12_post_count_status:
           ErrorStatus == (rejected_count >= error_threshold());
@@ -505,7 +508,7 @@ package SW {
           (Mode == SW::OperatingMode.Normal and HasEvent(In0) and msg_is_allowed(In0)) implies
             (HasEvent(Out0) and Out0 == In0);
         guarantee hlr_19_20_32_lane0_reject:
-          (HasEvent(In0) and not msg_is_allowed(In0)) implies NoSend(Out0);
+          (Mode == SW::OperatingMode.Normal and HasEvent(In0) and not msg_is_allowed(In0)) implies NoSend(Out0);
         guarantee hlr_21_lane0_no_input:
           not HasEvent(In0) implies NoSend(Out0);
         guarantee hlr_28_llr_10_lane0_recovery:
@@ -515,7 +518,7 @@ package SW {
           (Mode == SW::OperatingMode.Normal and HasEvent(In1) and msg_is_allowed(In1)) implies
             (HasEvent(Out1) and Out1 == In1);
         guarantee hlr_19_20_32_lane1_reject:
-          (HasEvent(In1) and not msg_is_allowed(In1)) implies NoSend(Out1);
+          (Mode == SW::OperatingMode.Normal and HasEvent(In1) and not msg_is_allowed(In1)) implies NoSend(Out1);
         guarantee hlr_21_lane1_no_input:
           not HasEvent(In1) implies NoSend(Out1);
         guarantee hlr_28_llr_10_lane1_recovery:
@@ -525,7 +528,7 @@ package SW {
           (Mode == SW::OperatingMode.Normal and HasEvent(In2) and msg_is_allowed(In2)) implies
             (HasEvent(Out2) and Out2 == In2);
         guarantee hlr_19_20_32_lane2_reject:
-          (HasEvent(In2) and not msg_is_allowed(In2)) implies NoSend(Out2);
+          (Mode == SW::OperatingMode.Normal and HasEvent(In2) and not msg_is_allowed(In2)) implies NoSend(Out2);
         guarantee hlr_21_lane2_no_input:
           not HasEvent(In2) implies NoSend(Out2);
         guarantee hlr_28_llr_10_lane2_recovery:
@@ -535,7 +538,7 @@ package SW {
           (Mode == SW::OperatingMode.Normal and HasEvent(In3) and msg_is_allowed(In3)) implies
             (HasEvent(Out3) and Out3 == In3);
         guarantee hlr_19_20_32_lane3_reject:
-          (HasEvent(In3) and not msg_is_allowed(In3)) implies NoSend(Out3);
+          (Mode == SW::OperatingMode.Normal and HasEvent(In3) and not msg_is_allowed(In3)) implies NoSend(Out3);
         guarantee hlr_21_lane3_no_input:
           not HasEvent(In3) implies NoSend(Out3);
         guarantee hlr_28_llr_10_lane3_recovery:

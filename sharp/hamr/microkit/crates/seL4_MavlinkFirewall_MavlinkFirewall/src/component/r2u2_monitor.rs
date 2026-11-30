@@ -3,7 +3,7 @@
 use crate::bridge::seL4_MavlinkFirewall_MavlinkFirewall_api::*;
 use crate::bridge::seL4_MavlinkFirewall_MavlinkFirewall_GUMBOX as GUMBOX;
 use data::*;
-use super::seL4_MavlinkFirewall_MavlinkFirewall_app::{seL4_MavlinkFirewall_MavlinkFirewall, log_info};
+use super::seL4_MavlinkFirewall_MavlinkFirewall_app::{seL4_MavlinkFirewall_MavlinkFirewall};
 use vstd::prelude::*;
 
 // Instance of the R2U2 monitor.
@@ -24,16 +24,15 @@ verus! {
 
     {
       // BEGIN MARKER R2U2 VERDICT HANDLER
-      // Optional implementation placeholder for handling R2U2 verdicts.
       match property {
         R2U2Property::hlr_30_llr_15_16_recovery_deadline => {
-          match verdict {
-            Some(true) => log_info("hlr_30_llr_15_16_recovery_deadline is currently True"),
-            Some(false) => log_info("hlr_30_llr_15_16_recovery_deadline is currently False"),
-            None => log_info("hlr_30_llr_15_16_recovery_deadline is currently unknown"),
+          if let Some(false) = verdict {
+            if !self.recovery_timeout_reported {
+              self.recovery_timeout_reported = true;
+              super::seL4_MavlinkFirewall_MavlinkFirewall_app::log_recovery_timeout();
+            }
           }
         },
-        _ => {}
       }
       // END MARKER R2U2 VERDICT HANDLER
     }

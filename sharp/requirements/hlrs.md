@@ -539,20 +539,21 @@ sampled Mode or ErrorStatus value until replaced by a newer publication.
 
 ### Post-count ErrorStatus ([*RC\_INSPECTA\_00-LLR-12*])
 
-At each dispatch, MAVLinkFirewall shall process the available input on
-all four lanes, update its rejection count, and then publish ErrorStatus
-as its final application output update. ErrorStatus shall equal true
-exactly when the resulting count is at least five. Publication shall
-occur even when all Ethernet inputs are empty or the frozen Mode input
-is Recovery.
+In Normal mode, MAVLinkFirewall shall classify the available input on
+all four lanes and update its rejection count. In Recovery mode, it shall
+skip classification and retain its rejection count. At each dispatch, it
+shall publish ErrorStatus as its final application output update.
+ErrorStatus shall equal true exactly when the resulting count is at least
+five. Publication shall occur even when all Ethernet inputs are empty or
+the frozen Mode input is Recovery.
 
-### Saturation and Recovery counting ([*RC\_INSPECTA\_00-LLR-13*])
+### Saturation and count retention in Recovery ([*RC\_INSPECTA\_00-LLR-13*])
 
-MAVLinkFirewall shall continue classifying available inputs during
-Recovery. Malformed or blacklisted messages shall each contribute
+In Normal mode, malformed or blacklisted messages shall each contribute
 exactly one rejection, including when multiple rejection criteria apply.
-Messages suppressed solely because of Recovery, allowed messages and
-absent inputs shall contribute zero.
+Allowed messages and absent inputs shall contribute zero. In Recovery
+mode, MAVLinkFirewall shall skip parsing and blacklist checks. Each
+Recovery dispatch shall contribute zero rejections.
 
 Only messages presented to MAVLinkFirewall for classification shall
 contribute to its rejection count. Frames rejected upstream or lost before
@@ -564,8 +565,9 @@ For each dispatch:
 new_count = min(20, previous_count + rejected_messages_this_dispatch)
 ```
 
-The count shall never decrease before reboot. Reaching twenty shall stop
-further increments without stopping processing of remaining inputs.
+The count shall never decrease before reboot. In Normal mode, reaching
+twenty shall stop further increments while classification continues on
+the remaining lanes.
 Reboot shall reset the count to zero.
 
 ### Mode transition and publication ([*RC\_INSPECTA\_00-LLR-14*])

@@ -35,7 +35,8 @@ impl seL4_ModeManager_ModeManager {
     &mut self,
     api: &mut seL4_ModeManager_ModeManager_Application_Api<API>)
   {
-    log_info("initialize entrypoint invoked");
+    self.retained_mode = SW::OperatingMode::Normal;
+    api.put_Mode(self.retained_mode);
   }
 
   #[verus_spec(
@@ -59,7 +60,14 @@ impl seL4_ModeManager_ModeManager {
     &mut self,
     api: &mut seL4_ModeManager_ModeManager_Application_Api<API>)
   {
-    log_info("compute entrypoint invoked");
+    let error_status = api.get_ErrorStatus();
+    if let SW::OperatingMode::Normal = self.retained_mode {
+      if error_status {
+        self.retained_mode = SW::OperatingMode::Recovery;
+        log_info("ModeManager entered Recovery");
+      }
+    }
+    api.put_Mode(self.retained_mode);
   }
 
   pub fn notify(

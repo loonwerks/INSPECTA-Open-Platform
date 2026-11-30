@@ -579,11 +579,11 @@ impl SpecMap for ProtocolMagicReverse {
 # [repr (u8)]
 # [derive (Debug, PartialEq, Eq, Clone, Copy, StructuralEq)]
 pub enum IncompatFlags {
+    Unsigned = 0,
     Signed = 1,
-    Unknown (u8),
 }
 pub type IncompatFlagsSpec = IncompatFlags ;
-pub type IncompatFlagsInner = Sum < u8, u8 > ;
+pub type IncompatFlagsInner = u8 ;
 impl DeepView for IncompatFlags {
     type V = Self ;
     # [verifier::opaque] open spec fn deep_view (& self) -> Self::V {
@@ -596,25 +596,22 @@ impl IncompatFlags {
         reveal(< IncompatFlags as DeepView>::deep_view) ;
     }
     pub open spec fn structural_valid (input: IncompatFlagsInner) -> bool {
-        match input {
-            L (x) => x == 1,
-            R (x) => true,
+        {
+            let x = input ;
+            x == 0 || x == 1
         }
     }
     # [verifier::opaque] pub open spec fn from_structural (input: IncompatFlagsInner) -> Self {
         match input {
-            L (x) => match x {
-                1 => Self::Signed,
-                _ => arbitrary(),
-            }
-           ,
-            R (x) => Self::Unknown (x),
+            0 => Self::Unsigned,
+            1 => Self::Signed,
+            _ => arbitrary(),
         }
     }
     # [verifier::opaque] pub open spec fn into_structural (self) -> IncompatFlagsInner {
         match self {
-            Self::Signed => L (1),
-            Self::Unknown (x) => R (x),
+            Self::Unsigned => 0,
+            Self::Signed => 1,
         }
     }
     pub broadcast proof fn lemma_from_into (self) ensures # [trigger] Self::from_structural (Self::into_structural (self)) == self,
@@ -622,10 +619,10 @@ impl IncompatFlags {
         reveal(IncompatFlags::from_structural) ;
         reveal(IncompatFlags::into_structural) ;
         match self {
-            Self::Signed => {
+            Self::Unsigned => {
             }
            ,
-            Self::Unknown (_) => {
+            Self::Signed => {
             }
            ,
         }
@@ -636,18 +633,15 @@ impl IncompatFlags {
         reveal(IncompatFlags::from_structural) ;
         reveal(IncompatFlags::into_structural) ;
         match input {
-            L (x) => match x {
-                1 => {
-                }
-               ,
-                _ => {
-                    assert (false) ;
-                }
+            0 => {
             }
            ,
-            R (_) => {
+            1 => {
             }
            ,
+            _ => {
+                assert (false) ;
+            }
         }
     }
 }
@@ -1132,28 +1126,28 @@ impl SpecMap for MavlinkMsgMsgReverse {
 # [doc = "data type for `mavlink_v2_msg_signature`."]
 # [derive (Debug, PartialEq, Eq, Clone, Copy)]
 pub enum MavlinkV2MsgSignature<'i> {
+    Unsigned (&'i [u8]),
     Signed (&'i [u8]),
-    Default (&'i [u8]),
 }
 # [verifier::ext_equal]
 pub enum MavlinkV2MsgSignatureSpec < T0 = Seq < u8 >, T1 = Seq < u8 > > {
-    Signed (T0),
-    Default (T1),
+    Unsigned (T0),
+    Signed (T1),
 }
 pub type MavlinkV2MsgSignatureInner = Sum < Seq < u8 >, Seq < u8 > > ;
 impl<'i> DeepView for MavlinkV2MsgSignature<'i> {
     type V = MavlinkV2MsgSignatureSpec ;
     # [verifier::opaque] open spec fn deep_view (& self) -> Self::V {
         match self {
+            MavlinkV2MsgSignature::Unsigned (v) => MavlinkV2MsgSignatureSpec::Unsigned (v.deep_view()),
             MavlinkV2MsgSignature::Signed (v) => MavlinkV2MsgSignatureSpec::Signed (v.deep_view()),
-            MavlinkV2MsgSignature::Default (v) => MavlinkV2MsgSignatureSpec::Default (v.deep_view()),
         }
     }
 }
 impl<'i> MavlinkV2MsgSignature<'i> {
     pub proof fn lemma_deep_view_fields (& self) ensures self.deep_view() == match self {
+        MavlinkV2MsgSignature::Unsigned (v) => MavlinkV2MsgSignatureSpec::Unsigned (v.deep_view()),
         MavlinkV2MsgSignature::Signed (v) => MavlinkV2MsgSignatureSpec::Signed (v.deep_view()),
-        MavlinkV2MsgSignature::Default (v) => MavlinkV2MsgSignatureSpec::Default (v.deep_view()),
     }
    ,
     {
@@ -1164,15 +1158,15 @@ impl < T0, T1 > MavlinkV2MsgSignatureSpec < T0, T1 > {
     # [verifier::opaque] pub open spec fn from_structural (input: Sum < T0,
     T1 >) -> Self {
         match input {
-            L (value) => Self::Signed (value),
-            R (value) => Self::Default (value),
+            L (value) => Self::Unsigned (value),
+            R (value) => Self::Signed (value),
         }
     }
     # [verifier::opaque] pub open spec fn into_structural (self) -> Sum < T0,
     T1 > {
         match self {
-            Self::Signed (value) => L (value),
-            Self::Default (value) => R (value),
+            Self::Unsigned (value) => L (value),
+            Self::Signed (value) => R (value),
         }
     }
     pub broadcast proof fn lemma_from_into (self) ensures # [trigger] Self::from_structural (Self::into_structural (self)) == self,
@@ -1180,10 +1174,10 @@ impl < T0, T1 > MavlinkV2MsgSignatureSpec < T0, T1 > {
         reveal(MavlinkV2MsgSignatureSpec::from_structural) ;
         reveal(MavlinkV2MsgSignatureSpec::into_structural) ;
         match self {
-            Self::Signed (_) => {
+            Self::Unsigned (_) => {
             }
            ,
-            Self::Default (_) => {
+            Self::Signed (_) => {
             }
            ,
         }
@@ -1203,8 +1197,8 @@ impl < T0, T1 > MavlinkV2MsgSignatureSpec < T0, T1 > {
         }
     }
     pub proof fn lemma_into_structural_variant (self) ensures Self::into_structural (self) == match self {
-        Self::Signed (value) => L (value),
-        Self::Default (value) => R (value),
+        Self::Unsigned (value) => L (value),
+        Self::Signed (value) => R (value),
     }
    ,
     {
@@ -1338,16 +1332,14 @@ impl ProtocolMagicFmt {
 # [derive (Clone, Copy)]
 pub struct IncompatFlagsFmt ;
 
-pub type IncompatFlagsFmtSpec = Named < Mapped < Choice < Refined < U8, PredFnSpec < u8 >>, Refined < U8, PredFnSpec < u8 >> >, BiMap < IncompatFlagsForward, IncompatFlagsReverse >> > ;
+pub type IncompatFlagsFmtSpec = Named < Mapped < Refined < U8, PredFnSpec < u8 >>, BiMap < IncompatFlagsForward, IncompatFlagsReverse >> > ;
 
 impl IncompatFlagsFmt {
     # [doc = "specification constructor for `incompat_flags`."] pub open spec fn spec_inner() -> IncompatFlagsFmtSpec {
         Named ("incompat_flags",
         Mapped {
-            inner: Choice (Refined (U8,
-            | x: u8 | x == 1),
-            Refined (U8,
-            | x: u8 | x != 1)),
+            inner: Refined (U8,
+            | x: u8 | (x == 0) || (x == 1)),
             mapper: BiMap (IncompatFlagsForward,
             IncompatFlagsReverse),
         }
@@ -1479,15 +1471,15 @@ impl MavlinkV2MsgSignatureFmt {
     }
 }
 
-pub type MavlinkV2MsgSignatureFmtSpec = Named < Mapped < Sum < Fixed < 13 >, Fixed < 0 > >, BiMap < MavlinkV2MsgSignatureForward, MavlinkV2MsgSignatureReverse >> > ;
+pub type MavlinkV2MsgSignatureFmtSpec = Named < Mapped < Sum < Fixed < 0 >, Fixed < 13 > >, BiMap < MavlinkV2MsgSignatureForward, MavlinkV2MsgSignatureReverse >> > ;
 
 impl MavlinkV2MsgSignatureFmt {
     # [doc = "specification constructor for `mavlink_v2_msg_signature`."] pub open spec fn spec_inner (incompat_flags: IncompatFlagsSpec) -> MavlinkV2MsgSignatureFmtSpec {
         Named ("mavlink_v2_msg_signature",
         Mapped {
             inner: match incompat_flags {
-                IncompatFlagsSpec::Signed => L (Fixed::< 13 >),
-                _ => R (Fixed::< 0 >),
+                IncompatFlagsSpec::Unsigned => L (Fixed::< 0 >),
+                IncompatFlagsSpec::Signed => R (Fixed::< 13 >),
             }
            ,
             mapper: BiMap (MavlinkV2MsgSignatureForward,
@@ -3686,8 +3678,9 @@ mod exec_impls {
 
             let (n, v) = U8.parse(&rest)?;
             let enum_val = match v {
+                0 => IncompatFlags::Unsigned,
                 1 => IncompatFlags::Signed,
-                x => IncompatFlags::Unknown (x),
+                _ => return Err (ParseError::invalid_tag()),
             };
             assert (self.spec_parse (ibuf @) == Some ((n as int, enum_val.deep_view()))) ;
             Ok((n, enum_val))
@@ -3703,8 +3696,8 @@ mod exec_impls {
             let ghost old_obuf = obuf@;
 
             let tag = match *v {
+                IncompatFlags::Unsigned => 0,
                 IncompatFlags::Signed => 1,
-                IncompatFlags::Unknown (x) => x,
             };
             U8.serialize_into(&tag, obuf);
 
@@ -3718,8 +3711,9 @@ mod exec_impls {
             reveal(<IncompatFlags as DeepView>::deep_view);
             reveal(IncompatFlags::into_structural);
             let tag = match *v {
+                IncompatFlags::Unsigned => 0,
                 IncompatFlags::Signed => 1,
-                IncompatFlags::Unknown (x) if x != 1 => x, _ => return Err (PreSerializeError::not_compliant (ComplianceErrorKind::InvalidTag)),
+                _ => return Err (PreSerializeError::not_compliant (ComplianceErrorKind::InvalidTag)),
             };
             U8.prepare(&tag)
         }
@@ -4022,18 +4016,18 @@ mod exec_impls {
             }
 
             let (n, v) = match self.incompat_flags {
+                IncompatFlags::Unsigned => {
+                    let (n,
+                    v) = (Fixed::< 0 >).parse (& rest) ?;
+                    (n,
+                    MavlinkV2MsgSignature::Unsigned (v))
+                }
+                ,
                 IncompatFlags::Signed => {
                     let (n,
                     v) = (Fixed::< 13 >).parse (& rest) ?;
                     (n,
                     MavlinkV2MsgSignature::Signed (v))
-                }
-                ,
-                _ => {
-                    let (n,
-                    v) = (Fixed::< 0 >).parse (& rest) ?;
-                    (n,
-                    MavlinkV2MsgSignature::Default (v))
                 }
                 ,
             };
@@ -4060,13 +4054,13 @@ mod exec_impls {
             }
 
             match (self.incompat_flags, v) {
-                (IncompatFlags::Signed, MavlinkV2MsgSignature::Signed (v)) => {
-                    (Fixed::< 13 >).serialize_into (*v,
+                (IncompatFlags::Unsigned, MavlinkV2MsgSignature::Unsigned (v)) => {
+                    (Fixed::< 0 >).serialize_into (*v,
                     obuf) ;
                 }
                 ,
-                (_, MavlinkV2MsgSignature::Default (v)) => {
-                    (Fixed::< 0 >).serialize_into (*v,
+                (IncompatFlags::Signed, MavlinkV2MsgSignature::Signed (v)) => {
+                    (Fixed::< 13 >).serialize_into (*v,
                     obuf) ;
                 }
                 ,
@@ -4092,8 +4086,8 @@ mod exec_impls {
             }
 
             match (self.incompat_flags, v) {
+                (IncompatFlags::Unsigned, MavlinkV2MsgSignature::Unsigned (v)) => (Fixed::< 0 >).prepare (v),
                 (IncompatFlags::Signed, MavlinkV2MsgSignature::Signed (v)) => (Fixed::< 13 >).prepare (v),
-                (IncompatFlags::Unknown (x), MavlinkV2MsgSignature::Default (v)) if x != 1 => (Fixed::< 0 >).prepare (v),
                  _ => Err(PreSerializeError::not_compliant(ComplianceErrorKind::InvalidTag)),
             }
         }

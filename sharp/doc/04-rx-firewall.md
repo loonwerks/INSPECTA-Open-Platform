@@ -2,6 +2,25 @@
 
 The RX Firewall classifies and routes inbound ethernet frames from the physical network. It has three routing destinations: the ArduPilot VM (via VMM output ports), the Mavlink Firewall (via Mavlink output ports), and the drop action (no output). This is the most complex firewall component, as it must distinguish between ARP, allowed UDP, and MAVLink UDP traffic.
 
+
+## CR-02 implementation
+
+RxFirewall samples Mode once per dispatch. Recovery suppresses all four
+VMM outputs and all four MAVLink outputs. In Normal mode, the shared parser
+rejects incomplete IPv4 UDP headers and inconsistent UDP lengths.
+Well-formed ARP and UDP allowed by the direct-port policy are delivered
+unchanged to the VMM on the corresponding lane. Either reserved MAVLink
+port disqualifies a packet from the direct route. The exact reserved
+source and destination pair selects the MAVLink route.
+
+The MAVLink route logs the routing decision and publishes a
+`MAVLinkUDPMessage_Impl` with the original Ethernet frame and the validated
+UDP payload offset and length. The payload range excludes Ethernet padding.
+
+## Legacy implementation reference
+
+The following sections describe the earlier carrier and routing implementation.
+
 ## Requirements
 
 From `requirements/Inspecta-HLRs.pdf`, Section 1.0:

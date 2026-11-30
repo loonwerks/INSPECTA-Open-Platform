@@ -1,4 +1,3 @@
-
 mavlink_msg = {
 	@magic: protocol_magic,          ///< protocol magic marker
 	msg: choose(@magic) {
@@ -27,9 +26,8 @@ mavlink_v2_msg = {
 	payload: [u8; @len],                ///< A maximum of 255 payload bytes
 	checksum: u16,                      ///< CRC-16/MCRF4XX
 	signature: choose(@incompat_flags) {
-		// TODO: Technically flags are bits, so should figure out how to check specific bits
-		Signed => [u8; 13],                ///< Signature which allows ensuring that the link is tamper-
-		_ => [u8; 0],
+		Unsigned => [u8; 0],
+		Signed => [u8; 13],
 	},
 }
 
@@ -60,8 +58,8 @@ protocol_magic = enum {
 
 // u8
 incompat_flags = enum {
+	Unsigned = 0x00,
 	Signed = 0x01,
-	...
 }
 
 // u24 for mavlink v2

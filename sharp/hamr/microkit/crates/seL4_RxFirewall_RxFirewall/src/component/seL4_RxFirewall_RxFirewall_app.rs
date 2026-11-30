@@ -30,6 +30,12 @@ impl seL4_RxFirewall_RxFirewall {
   }
 
   #[verus_spec(
+    requires
+      // The generated initialization API starts with empty output ports.
+      old(api).VmmOut0.is_none(), old(api).MavlinkOut0.is_none(),
+      old(api).VmmOut1.is_none(), old(api).MavlinkOut1.is_none(),
+      old(api).VmmOut2.is_none(), old(api).MavlinkOut2.is_none(),
+      old(api).VmmOut3.is_none(), old(api).MavlinkOut3.is_none(),
     ensures
       // BEGIN MARKER INITIALIZATION ENSURES
       // guarantee llr_2_no_initial_frames
@@ -158,6 +164,10 @@ impl seL4_RxFirewall_RxFirewall {
     &mut self,
     api: &mut seL4_RxFirewall_RxFirewall_Application_Api<API>)
   {
+    if let SW::OperatingMode::Recovery = api.get_Mode() {
+        return;
+    }
+
     // Rx0 ports
     if let Some(frame) = api.get_EthernetFramesRxIn0() {
         if let Some(eth) = Self::get_frame_packet(&frame) {
@@ -287,9 +297,17 @@ pub const MAV_UDP_SRC_PORT: u16 = 14550;
     fn udp_frame_from_raw_eth(
         value: SW::RawEthernetMessage,
         parsed: &EthFrame,
-    ) -> Option<MAVLinkUDPMessage_Impl>
+    ) -> (r: Option<MAVLinkUDPMessage_Impl>)
+        requires
+            valid_ipv4_udp_mavlink_spec(value),
+            firewall_core::res_is_udp(Some(*parsed)),
+            firewall_core::udp_payload_bounds_match(&value, Some(*parsed)),
+        ensures
+            r.is_some(),
+            input_eq_mav_output_spec(value, r.unwrap()),
     {
         let bounds = parsed.udp_payload_bounds()?;
+        log_info("Routing UDP frame to MavlinkFirewall");
         Some(MAVLinkUDPMessage_Impl {
             ethernet_frame: value,
             payload_offset: bounds.offset,
@@ -362,7 +380,9 @@ pub const MAV_UDP_SRC_PORT: u16 = 14550;
     {
         packet is Ipv4 &&
             packet->Ipv4_0.protocol is Udp &&
-            ipv4_udp_on_allowed_port_quant(packet->Ipv4_0.protocol->Udp_0.repr.dst_port)
+            ipv4_udp_on_allowed_port_quant(packet->Ipv4_0.protocol->Udp_0.repr.dst_port) &&
+            packet->Ipv4_0.protocol->Udp_0.repr.src_port != MAV_UDP_SRC_PORT &&
+            packet->Ipv4_0.protocol->Udp_0.repr.dst_port != MAV_UDP_DST_PORT
     }
 
     fn can_send_to_vmm(packet: &PacketType) -> (r: bool)
@@ -384,7 +404,9 @@ pub const MAV_UDP_SRC_PORT: u16 = 14550;
                 //     allowed
                 // }
                 Ipv4ProtoPacket::Udp(udp) => {
-                    let allowed = udp_port_allowed(udp.repr.dst_port);
+                    let allowed = udp_port_allowed(udp.repr.dst_port)
+                        && udp.repr.src_port != MAV_UDP_SRC_PORT
+                        && udp.repr.dst_port != MAV_UDP_DST_PORT;
                     if !allowed {
                         log_info("UDP packet filtered out");
                     }
@@ -432,6 +454,7 @@ pub const MAV_UDP_SRC_PORT: u16 = 14550;
             valid_ipv4_tcp_spec(*frame) == firewall_core::res_is_tcp(r),
             valid_ipv4_tcp_spec(*frame) ==> firewall_core::tcp_port_bytes_match(frame, r),
             valid_ipv4_udp_spec(*frame) ==> firewall_core::udp_port_bytes_match(frame, r),
+            valid_ipv4_udp_spec(*frame) ==> firewall_core::udp_payload_bounds_match(frame, r),
     {
         let eth = EthFrame::parse(frame);
         if eth.is_none() {

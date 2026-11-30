@@ -29,6 +29,12 @@ impl seL4_TxFirewall_TxFirewall {
   }
 
   #[verus_spec(
+    requires
+      // The generated initialization API starts with empty output ports.
+      old(api).EthernetFramesTxOut0.is_none(),
+      old(api).EthernetFramesTxOut1.is_none(),
+      old(api).EthernetFramesTxOut2.is_none(),
+      old(api).EthernetFramesTxOut3.is_none(),
     ensures
       // BEGIN MARKER INITIALIZATION ENSURES
       // guarantee hlr_16_initial_tx0
