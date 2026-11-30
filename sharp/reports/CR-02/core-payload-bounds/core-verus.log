@@ -1,0 +1,18 @@
+    Checking firewall-core v0.1.0 (/home/microkit/open-platform/hamr/microkit/crates/firewall_core)
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+  --> src/net.rs:32:19
+   |
+32 |             bytes.set(i, data[i]);
+   |                   ^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+  --> src/net.rs:60:19
+   |
+60 |             bytes.set(i, data[i]);
+   |                   ^^^
+
+verification results:: 41 verified, 0 errors
+warning: `firewall-core` (lib) generated 4 warnings (2 duplicates)
+    Finished `release` profile [optimized] target(s) in 1.08s

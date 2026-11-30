@@ -148,6 +148,7 @@ void vmm_virtio_net_tx(void *tx_buf) {
 
 bool get_FirewallRx(uint8_t idx, SW_RawEthernetMessage *data) {
     bool avail = false;
+    SW_MAVLinkUDPMessage_Impl mavlink_carrier;
     switch (idx) {
         case 0:
             avail = !FirewallRx0_is_empty();
@@ -158,7 +159,10 @@ bool get_FirewallRx(uint8_t idx, SW_RawEthernetMessage *data) {
         case 1:
             avail = !MavlinkRx0_is_empty();
             if (avail) {
-                get_MavlinkRx0(data);
+                avail = get_MavlinkRx0(&mavlink_carrier);
+                if (avail) {
+                    memcpy(data, mavlink_carrier.ethernet_frame, sizeof(*data));
+                }
             }
             return avail;
         case 2:
@@ -170,7 +174,10 @@ bool get_FirewallRx(uint8_t idx, SW_RawEthernetMessage *data) {
         case 3:
             avail = !MavlinkRx1_is_empty();
             if (avail) {
-                get_MavlinkRx1(data);
+                avail = get_MavlinkRx1(&mavlink_carrier);
+                if (avail) {
+                    memcpy(data, mavlink_carrier.ethernet_frame, sizeof(*data));
+                }
             }
             return avail;
         case 4:
@@ -182,7 +189,10 @@ bool get_FirewallRx(uint8_t idx, SW_RawEthernetMessage *data) {
         case 5:
             avail = !MavlinkRx2_is_empty();
             if (avail) {
-                get_MavlinkRx2(data);
+                avail = get_MavlinkRx2(&mavlink_carrier);
+                if (avail) {
+                    memcpy(data, mavlink_carrier.ethernet_frame, sizeof(*data));
+                }
             }
             return avail;
         case 6:
@@ -194,7 +204,10 @@ bool get_FirewallRx(uint8_t idx, SW_RawEthernetMessage *data) {
         case 7:
             avail = !MavlinkRx3_is_empty();
             if (avail) {
-                get_MavlinkRx3(data);
+                avail = get_MavlinkRx3(&mavlink_carrier);
+                if (avail) {
+                    memcpy(data, mavlink_carrier.ethernet_frame, sizeof(*data));
+                }
             }
             return avail;
         default:

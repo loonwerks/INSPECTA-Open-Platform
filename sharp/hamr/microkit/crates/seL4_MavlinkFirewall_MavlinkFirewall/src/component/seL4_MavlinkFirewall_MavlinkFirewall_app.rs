@@ -162,30 +162,26 @@ impl seL4_MavlinkFirewall_MavlinkFirewall {
     api: &mut seL4_MavlinkFirewall_MavlinkFirewall_Application_Api<API>)
   {
     if let Some(udp_frame) = api.get_In0() {
-        if can_send(udp_frame.payload) {
-            let output = raw_eth_from_udp_frame(udp_frame);
-            api.put_Out0(output);
+        if can_send(udp_frame) {
+            api.put_Out0(udp_frame);
         }
     }
 
     if let Some(udp_frame) = api.get_In1() {
-        if can_send(udp_frame.payload) {
-            let output = raw_eth_from_udp_frame(udp_frame);
-            api.put_Out1(output);
+        if can_send(udp_frame) {
+            api.put_Out1(udp_frame);
         }
     }
 
     if let Some(udp_frame) = api.get_In2() {
-        if can_send(udp_frame.payload) {
-            let output = raw_eth_from_udp_frame(udp_frame);
-            api.put_Out2(output);
+        if can_send(udp_frame) {
+            api.put_Out2(udp_frame);
         }
     }
 
     if let Some(udp_frame) = api.get_In3() {
-        if can_send(udp_frame.payload) {
-            let output = raw_eth_from_udp_frame(udp_frame);
-            api.put_Out3(output);
+        if can_send(udp_frame) {
+            api.put_Out3(udp_frame);
         }
     }
   }
@@ -326,17 +322,17 @@ verus! {
   /// Developer-supplied Verus realization of the GUMBO spec function `test`.
   /// 
   /// This function may be freely refined as long as it remains a pure Verus `spec fn`.
-  pub open spec fn msg_is_wellformed__developer_verus(msg: SW::UdpPayload) -> (res: bool)
+  pub open spec fn msg_is_wellformed__developer_verus(msg: SW::MAVLinkUDPMessage_Impl) -> (res: bool)
   {
-    spec_mavlink_msg().spec_parse(msg@).is_some()
+    spec_mavlink_msg().spec_parse(spec_carrier_payload(msg)).is_some()
   }
 
   /// Developer-supplied Verus realization of the GUMBO spec function `test`.
   /// 
   /// This function may be freely refined as long as it remains a pure Verus `spec fn`.
-  pub open spec fn msg_is_mav_cmd_flash_bootloader__developer_verus(msg: SW::UdpPayload) -> (res: bool)
+  pub open spec fn msg_is_mav_cmd_flash_bootloader__developer_verus(msg: SW::MAVLinkUDPMessage_Impl) -> (res: bool)
   {
-    match spec_mavlink_msg().spec_parse(msg@) {
+    match spec_mavlink_msg().spec_parse(spec_carrier_payload(msg)) {
         Some((_, msg)) => spec_msg_is_flash_bootloader(msg),
         None => false,
     }
@@ -349,21 +345,28 @@ verus! {
   /// Developer-supplied GUMBOX realization of the GUMBO spec function `test`.
   /// 
   /// This function may be freely refined.
-  pub exec fn msg_is_wellformed__developer_gumbox(msg: SW::UdpPayload) -> (res: bool)
+  pub exec fn msg_is_wellformed__developer_gumbox(msg: SW::MAVLinkUDPMessage_Impl) -> (res: bool)
     ensures
       res == msg_is_wellformed__developer_verus(msg),
   {
-    parse_mavlink_msg(&msg).is_ok()
+    match carrier_payload(&msg) {
+        Some(payload) => parse_mavlink_msg(payload).is_ok(),
+        None => false,
+    }
   }
 
   /// Developer-supplied GUMBOX realization of the GUMBO spec function `test`.
   /// 
   /// This function may be freely refined.
-  pub exec fn msg_is_mav_cmd_flash_bootloader__developer_gumbox(msg: SW::UdpPayload) -> (res: bool)
+  pub exec fn msg_is_mav_cmd_flash_bootloader__developer_gumbox(msg: SW::MAVLinkUDPMessage_Impl) -> (res: bool)
     ensures
       res == msg_is_mav_cmd_flash_bootloader__developer_verus(msg),
   {
-    match parse_mavlink_msg(&msg) {
+    let payload = match carrier_payload(&msg) {
+        Some(payload) => payload,
+        None => return false,
+    };
+    match parse_mavlink_msg(payload) {
         Ok((_, msg)) => msg_is_flash_bootloader(&msg),
         Err(_) => false,
     }
@@ -403,42 +406,17 @@ verus! {
     }
 
     // Exec Code
-    fn raw_eth_from_udp_frame(value: SW::UdpFrame_Impl) -> (r: SW::RawEthernetMessage)
-        ensures
-            GumboLib::mav_input_eq_output_spec(value, r),
-     {
-        let mut frame = [0u8; SW_RawEthernetMessage_DIM_0];
-
-        let mut i = 0;
-        while i < SW_RawEthernetMessage_DIM_0
-            invariant
-                0 <= i <= SW_RawEthernetMessage_DIM_0,
-                forall |j: int| 0 <= j < i ==> {
-                  if j < SW_EthIpUdpHeaders_DIM_0@ {
-                    value.headers[j] == #[trigger] frame[j]
-                  } else {
-                    value.payload[j-SW_EthIpUdpHeaders_DIM_0@] == frame[j]
-                  }
-                },
-            decreases
-                SW_RawEthernetMessage_DIM_0 - i,
-
-        {
-          if i < SW_EthIpUdpHeaders_DIM_0 {
-            frame.set(i, value.headers[i]);
-          } else {
-            frame.set(i, value.payload[i - SW_EthIpUdpHeaders_DIM_0]);
-          }
-            i += 1;
-        }
-        frame
-    }
-
-    fn can_send(payload: SW::UdpPayload) -> (r: bool)
-        ensures
-            (msg_is_wellformed(payload) && !msg_is_blacklisted(payload)) == (r == true)
+    fn can_send(carrier: SW::MAVLinkUDPMessage_Impl) -> bool
     {
-        match parse_mavlink_msg(&payload) {
+        let start = carrier.payload_offset as usize;
+        let length = carrier.payload_length as usize;
+        if start > carrier.ethernet_frame.len() || length > carrier.ethernet_frame.len() - start {
+            log_info("Throw away out-of-bounds MAVLink carrier");
+            return false;
+        }
+        // W1 interface adaptation only: legacy Vest classification remains until
+        // W2 supplies full framing/CRC/dialect/blacklist implementations and proofs.
+        match parse_mavlink_msg(&carrier.ethernet_frame[start..start + length]) {
             Ok((_, msg)) => !ex_msg_is_blacklisted(&msg),
             Err(_) => {
                 log_info("Throw away malformed mavlink");
@@ -583,4 +561,33 @@ mod upstream_vest_tests {
         assert!(!msg_is_wellformed__developer_gumbox(bytes));
         assert!(!can_send(bytes));
     }
+}
+
+// CR-02 W1 scaffolding: W2 must replace this abstract hook and fail-stop oracle
+// with the reviewed SECURE_COMMAND classifier before any functional acceptance.
+verus! {
+    pub uninterp spec fn msg_is_secure_command_flash_bootloader__developer_verus(
+        msg: SW::MAVLinkUDPMessage_Impl) -> bool;
+
+    pub exec fn msg_is_secure_command_flash_bootloader__developer_gumbox(
+        msg: SW::MAVLinkUDPMessage_Impl) -> bool
+    {
+        unimplemented!("CR-02 W2: SECURE_COMMAND classification oracle")
+    }
+
+    pub open spec fn spec_carrier_payload(msg: SW::MAVLinkUDPMessage_Impl) -> Seq<u8> {
+        if msg.payload_offset as int <= msg.ethernet_frame@.len() &&
+            msg.payload_length as int <= msg.ethernet_frame@.len() - msg.payload_offset as int {
+            msg.ethernet_frame@.subrange(msg.payload_offset as int,
+                msg.payload_offset as int + msg.payload_length as int)
+        } else { Seq::empty() }
+    }
+}
+
+fn carrier_payload(msg: &SW::MAVLinkUDPMessage_Impl) -> Option<&[u8]> {
+    let start = msg.payload_offset as usize;
+    let length = msg.payload_length as usize;
+    if start > msg.ethernet_frame.len() || length > msg.ethernet_frame.len() - start {
+        None
+    } else { Some(&msg.ethernet_frame[start..start + length]) }
 }

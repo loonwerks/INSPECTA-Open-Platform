@@ -20,6 +20,36 @@ mod tests {
     crate::seL4_TxFirewall_TxFirewall_initialize();
     crate::seL4_TxFirewall_TxFirewall_timeTriggered();
   }
+
+  #[test]
+  #[serial]
+  fn test_tx_drops_malformed_udp() {
+    use test_apis::*;
+
+    fn udp_frame(ip_length: u16, udp_length: u16) -> SW::RawEthernetMessage {
+      let mut frame = [0; 1600];
+      frame[..6].fill(0xff);
+      frame[12..14].copy_from_slice(&0x0800u16.to_be_bytes());
+      frame[14] = 0x45;
+      frame[16..18].copy_from_slice(&ip_length.to_be_bytes());
+      frame[23] = 17;
+      frame[38..40].copy_from_slice(&udp_length.to_be_bytes());
+      frame
+    }
+
+    crate::seL4_TxFirewall_TxFirewall_initialize();
+    put_EthernetFramesTxIn0(Some(udp_frame(27, 8)));
+    put_EthernetFramesTxIn1(Some(udp_frame(28, 7)));
+    put_EthernetFramesTxIn2(Some(udp_frame(28, 9)));
+    let valid = udp_frame(28, 8);
+    put_EthernetFramesTxIn3(Some(valid));
+    crate::seL4_TxFirewall_TxFirewall_timeTriggered();
+
+    assert!(get_EthernetFramesTxOut0().is_none());
+    assert!(get_EthernetFramesTxOut1().is_none());
+    assert!(get_EthernetFramesTxOut2().is_none());
+    assert_eq!(get_EthernetFramesTxOut3().unwrap().amessage, valid);
+  }
 }
 
 mod GUMBOX_tests {

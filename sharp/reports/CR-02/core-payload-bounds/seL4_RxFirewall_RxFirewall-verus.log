@@ -1,0 +1,96 @@
+make: Entering directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_RxFirewall_RxFirewall'
+RUSTC_BOOTSTRAP=1 cargo-verus verify -Z build-std=core,alloc,compiler_builtins -Z build-std-features=compiler-builtins-mem --target aarch64-unknown-none -- --rlimit 100 --smt-option smt.random_seed=7
+    Checking firewall-core v0.1.0 (/home/microkit/open-platform/hamr/microkit/crates/firewall_core)
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+  --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:32:19
+   |
+32 |             bytes.set(i, data[i]);
+   |                   ^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+  --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:60:19
+   |
+60 |             bytes.set(i, data[i]);
+   |                   ^^^
+
+verification results:: 41 verified, 0 errors
+warning: `firewall-core` (lib) generated 4 warnings (2 duplicates)
+    Checking seL4_RxFirewall_RxFirewall v0.1.0 (/home/microkit/open-platform/hamr/microkit/crates/seL4_RxFirewall_RxFirewall)
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+   --> src/component/seL4_RxFirewall_RxFirewall_app.rs:259:21
+    |
+259 |             headers.set(i, value[i]);
+    |                     ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+   --> src/component/seL4_RxFirewall_RxFirewall_app.rs:280:21
+    |
+280 |             payload.set(i, value[i+SW_EthIpUdpHeaders_DIM_0]);
+    |                     ^^^
+
+error: postcondition not satisfied
+  --> src/component/seL4_RxFirewall_RxFirewall_app.rs:36:7
+   |
+36 | /       ((((((final(api).VmmOut0.is_none() && final(api).MavlinkOut0.is_none()) &&
+37 | |         final(api).VmmOut1.is_none()) &&
+38 | |         final(api).MavlinkOut1.is_none()) &&
+39 | |         final(api).VmmOut2.is_none()) &&
+40 | |         final(api).MavlinkOut2.is_none()) &&
+41 | |         final(api).VmmOut3.is_none()) &&
+42 | |         final(api).MavlinkOut3.is_none(),
+   | |________________________________________^ failed this postcondition
+...
+48 | /   {
+49 | |   }
+   | |___- at the end of the function body
+
+note: function body check: not all errors may have been reported; rerun with a higher value for --multiple-errors to find other potential errors in this function
+   --> src/component/seL4_RxFirewall_RxFirewall_app.rs:157:3
+    |
+157 | /   pub fn timeTriggered<API: seL4_RxFirewall_RxFirewall_Full_Api> (
+158 | |     &mut self,
+159 | |     api: &mut seL4_RxFirewall_RxFirewall_Application_Api<API>)
+    | |______________________________________________________________^
+
+error: precondition not satisfied
+   --> src/component/seL4_RxFirewall_RxFirewall_app.rs:166:21
+    |
+166 |                     api.put_MavlinkOut0(output);
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/bridge/seL4_RxFirewall_RxFirewall_api.rs:281:9
+    |
+281 |         GumboLib::valid_mavlink_carrier_spec(value),
+    |         ------------------------------------------- failed precondition
+
+error: precondition not satisfied
+   --> src/component/seL4_RxFirewall_RxFirewall_app.rs:179:21
+    |
+179 |                     api.put_MavlinkOut1(output);
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/bridge/seL4_RxFirewall_RxFirewall_api.rs:305:9
+    |
+305 |         GumboLib::valid_mavlink_carrier_spec(value),
+    |         ------------------------------------------- failed precondition
+
+error: precondition not satisfied
+   --> src/component/seL4_RxFirewall_RxFirewall_app.rs:192:21
+    |
+192 |                     api.put_MavlinkOut2(output);
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/bridge/seL4_RxFirewall_RxFirewall_api.rs:329:9
+    |
+329 |         GumboLib::valid_mavlink_carrier_spec(value),
+    |         ------------------------------------------- failed precondition
+
+verification results:: 40 verified, 2 errors
+warning: `seL4_RxFirewall_RxFirewall` (lib) generated 2 warnings
+error: could not compile `seL4_RxFirewall_RxFirewall` (lib) due to 4 previous errors; 2 warnings emitted
+make: *** [Makefile:59: verus] Error 101
+make: Leaving directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_RxFirewall_RxFirewall'

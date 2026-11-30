@@ -1,5 +1,26 @@
 # ArduPilot-Basic System Overview
 
+## CR-02 W1 integration snapshot
+
+The current model and generated interfaces have six components: ArduPilot (domain 2),
+TxFirewall (3), LowLevelEthernetDriver (4), RxFirewall (5), MavlinkFirewall (6), and
+ModeManager (7). The generated MCS cycle follows that order, with budgets
+600/300/300/300/300/100 us (1900 us total). Inputs are sampled before each component
+runs; all initialization completes before time-triggered dispatches begin.
+
+ModeManager has one sampled Mode output connected to both firewall Mode inputs;
+MavlinkFirewall returns sampled ErrorStatus. Rx-to-MAVLink-to-VMM traffic uses
+MAVLinkUDPMessage_Impl: unchanged 1600-byte ethernet_frame plus u16 payload_offset
+and payload_length. The VMM extracts ethernet_frame; direct receive and VM-to-Tx
+interfaces keep their existing frame types and four-lane correspondence.
+
+Model/contracts, generated system proofs and compile integration are complete for W1.
+Application Recovery gating, lifetime counting, full MAVLink validation and actual
+R2U2 timeout/reporting remain W2 work. The scaffold is not a functional CR-02 image.
+The older behavioral descriptions below document the baseline until the W2 revisions.
+See [the W1 report](../reports/CR-02/w1-review.md) for evidence and pending work.
+
+
 ## Purpose
 
 The ardupilot-basic system demonstrates how the INSPECTA tool chain secures a legacy UAV autonomy application (ArduPilot) by mediating all network traffic between the UAV and external ground control stations. Three firewall components -- RX Firewall, TX Firewall, and Mavlink Firewall -- enforce security policies on ethernet frames flowing in and out of the ArduPilot virtual machine. Each firewall runs in its own seL4 protection domain, providing spatial isolation enforced by the verified seL4 microkernel.

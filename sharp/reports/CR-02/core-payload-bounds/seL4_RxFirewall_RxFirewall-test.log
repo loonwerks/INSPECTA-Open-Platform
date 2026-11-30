@@ -1,0 +1,164 @@
+make: Entering directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_RxFirewall_RxFirewall'
+RUSTC_BOOTSTRAP=1 cargo test 
+   Compiling firewall-core v0.1.0 (/home/microkit/open-platform/hamr/microkit/crates/firewall_core)
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+ --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:3:7
+  |
+3 | #[cfg(verus_keep_ghost)]
+  |       ^^^^^^^^^^^^^^^^
+  |
+  = help: expected names are: `docsrs`, `feature`, and `test` and 32 more
+  = help: consider using a Cargo feature instead
+  = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+           [lints.rust]
+           unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+  = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+  = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:121:7
+    |
+121 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:151:7
+    |
+151 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:239:7
+    |
+239 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:267:7
+    |
+267 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:309:7
+    |
+309 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:335:7
+    |
+335 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:449:7
+    |
+449 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:493:7
+    |
+493 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+  --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:32:19
+   |
+32 |             bytes.set(i, data[i]);
+   |                   ^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+  --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:60:19
+   |
+60 |             bytes.set(i, data[i]);
+   |                   ^^^
+
+warning: `firewall-core` (lib) generated 11 warnings
+   Compiling seL4_RxFirewall_RxFirewall v0.1.0 (/home/microkit/open-platform/hamr/microkit/crates/seL4_RxFirewall_RxFirewall)
+error: unexpected end of macro invocation
+   --> src/test/tests.rs:65:119
+    |
+ 65 |       api_EthernetFramesRxIn3: generators::option_strategy_default(generators::SW_RawEthernetMessage_strategy_default())
+    |                                                                                                                         ^ missing tokens in macro arguments
+    |
+   ::: src/test/util/cb_apis.rs:124:1
+    |
+124 | / macro_rules!
+125 | | testComputeCB_macro {
+126 | |   (
+127 | |     $test_name: ident,
+...   |
+156 | |   };
+157 | | }
+    | |_- when calling this macro
+    |
+note: while trying to match `,`
+   --> src/test/util/cb_apis.rs:132:65
+    |
+132 |     api_EthernetFramesRxIn3: $api_EthernetFramesRxIn3_strat:expr,
+    |                                                                 ^
+
+error: could not compile `seL4_RxFirewall_RxFirewall` (lib test) due to 1 previous error
+make: *** [Makefile:75: test] Error 101
+make: Leaving directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_RxFirewall_RxFirewall'

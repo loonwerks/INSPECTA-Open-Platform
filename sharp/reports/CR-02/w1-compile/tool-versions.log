@@ -1,0 +1,12 @@
+r2u2_cli 4.2.4
+Verus
+  Version: 0.2026.08.23.fbbbbcf
+  Profile: release
+  Platform: linux_x86_64
+  Toolchain: 1.97.1-x86_64-unknown-linux-gnu
+
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+Ubuntu clang version 18.1.3 (1ubuntu1)
+Target: x86_64-pc-linux-gnu
+Thread model: posix
+InstalledDir: /usr/bin

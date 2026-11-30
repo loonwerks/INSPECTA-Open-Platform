@@ -1,0 +1,14 @@
+[
+  {
+    "board": "zcu102",
+    "translation_units": 32,
+    "failures": 1,
+    "log": "zcu102-c-compile.log"
+  },
+  {
+    "board": "qemu_virt_aarch64",
+    "translation_units": 32,
+    "failures": 1,
+    "log": "qemu_virt_aarch64-c-compile.log"
+  }
+]

@@ -1,0 +1,20 @@
+make: Entering directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver'
+RUSTC_BOOTSTRAP=1 SEL4_INCLUDE_DIRS=/home/microkit/provers/microkit-sdk-2.3.0/board/zcu102/debug/include cargo build --features sel4 -Z build-std=core,alloc,compiler_builtins -Z build-std-features=compiler-builtins-mem --target aarch64-unknown-none --release
+   Compiling psm v0.1.24
+   Compiling sel4-config-data v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling data v0.1.0 (/home/microkit/open-platform/hamr/microkit/crates/data)
+   Compiling stacker v0.1.25
+   Compiling GumboLib v0.1.0 (/home/microkit/open-platform/hamr/microkit/crates/GumboLib)
+   Compiling sel4-config v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4-config-macros v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling pest_stack_guard v1.0.0
+   Compiling pest v2.9.5
+   Compiling pest_meta v2.9.5
+   Compiling pest_generator v2.9.5
+   Compiling pest_derive v2.9.5
+   Compiling sel4-sys v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4 v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4-microkit-base v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling seL4_LowLevelEthernetDriver_LowLevelEthernetDriver v0.1.0 (/home/microkit/open-platform/hamr/microkit/crates/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver)
+    Finished `release` profile [optimized] target(s) in 2.88s
+make: Leaving directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver'

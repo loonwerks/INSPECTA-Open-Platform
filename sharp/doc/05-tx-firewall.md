@@ -23,7 +23,7 @@ From `requirements/Inspecta-HLRs.pdf`, Section 2.0:
 **IPv4 frame** (HLR-12):
 - Ethernet header: valid EtherType and destination MAC not all zeros
 - EtherType is IPv4 (`0x0800`)
-- IPv4: version+IHL = `0x45`, total length <= 9000, protocol is one of the 10 allowed values
+- IPv4: version+IHL = `0x45`, total length fits the Ethernet carrier, and the protocol is one of the 10 allowed values. UDP requires a complete header and a UDP length equal to the IPv4 payload length.
 
 See [01-ethernet-frame-formats.md](01-ethernet-frame-formats.md) for complete byte-level details.
 

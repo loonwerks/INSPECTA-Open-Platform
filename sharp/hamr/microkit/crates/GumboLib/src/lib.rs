@@ -267,7 +267,10 @@ pub fn valid_arp(aframe: SW::RawEthernetMessage) -> bool
 pub fn valid_ipv4(aframe: SW::RawEthernetMessage) -> bool
 {
   frame_is_wellformed_eth2(aframe) & frame_has_ipv4(aframe) &
-    wellformed_ipv4_frame(aframe)
+    wellformed_ipv4_frame(aframe) &&
+    (!ipv4_is_udp(aframe) ||
+      (ipv4_contains_udp_header(aframe) && udp_contains_header(aframe) &&
+        udp_length_matches_ipv4_payload(aframe)))
 }
 
 pub fn ipv4_length(aframe: SW::RawEthernetMessage) -> u16
@@ -676,7 +679,10 @@ verus! {
   pub open spec fn valid_ipv4_spec(aframe: SW::RawEthernetMessage) -> bool
   {
     (frame_is_wellformed_eth2_spec(aframe) && frame_has_ipv4_spec(aframe)) &&
-      wellformed_ipv4_frame_spec(aframe)
+      wellformed_ipv4_frame_spec(aframe) &&
+      (!ipv4_is_udp_spec(aframe) ||
+        (ipv4_contains_udp_header_spec(aframe) && udp_contains_header_spec(aframe) &&
+          udp_length_matches_ipv4_payload_spec(aframe)))
   }
 
   pub open spec fn ipv4_length_spec(aframe: SW::RawEthernetMessage) -> u16

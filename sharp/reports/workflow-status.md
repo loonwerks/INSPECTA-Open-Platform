@@ -15,7 +15,6 @@ Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-19
 | ChangeExec(cr=CR-02-add-mode-manager) | in-progress | 2026-11-19 | Audited W1 started; approved plan and authorized requirements drift reconciled |
 | CR-02 scoped LLR updates | done | 2026-11-19 | Developer authorized the five proposed edits to LLR-6/11/13/19/20; HLRs, IDs, dictionary and source archives unchanged; other RD-4 restrictions retained |
 | ChangeExec(cr=CR-02-add-mode-manager).1 | done | 2026-11-19 | Approved/no open RD rows; source/model unchanged since plan baseline; authorized LLR and planning-record drift reconciled at 1c4be605c50885c78109d5cdd2c3a0e1aed5c074 |
-| ChangeExec(cr=CR-02-add-mode-manager).W1 | in-progress | 2026-11-19 | Baseline capture and structural SysModeling; no generation or deployment yet |
 | SysModeling(CR-02).1 | done | 2026-11-19 | Reuse sysml/ and vendored aadl-lib; no folder migration |
 | SysModeling(CR-02).2 | done | 2026-11-19 | OperatingMode and bounded frame/offset/length carrier defined; requirements unchanged |
 | SysModeling(CR-02).3 | done | 2026-11-19 | ModeManager native domain 7; single sampled Mode output fans out to Rx/Mavlink (developer requested); ErrorStatus feedback |
@@ -69,5 +68,10 @@ Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-19
 | CodeGen(CR-02) | done | 2026-11-19 | In-place output reviewed; no manual generated-source patches; runtime-codegen-review.md |
 | CR-02 schedule correction | done | 2026-11-19 | Developer requested retaining generated manager-last order; 1900 us unchanged; no override; LLR-20 reconciliation developer-owned |
 | SysGUMBOSysSpecCheck(CR-02)/manager-last | in-progress | 2026-11-19 | Revised schema and cyclic carries verify 45/0; three negative controls fail as intended; property re-review pending |
-| SysGUMBOSysSpecCheck(CR-02)/manager-last.AP1 | blocked | 2026-11-19 | Corrected schema/result review combined with CodeGen boundary; runtime-codegen-review.md |
-| ChangeExec(CR-02)/CodeGen boundary | blocked | 2026-11-19 | Await audited generation and corrected-proof review; carrier/VMM adaptation and both-board compile gate remain W1 work |
+| SysGUMBOSysSpecCheck(CR-02)/manager-last.AP1 | done | 2026-11-19 | Developer: “approve”; corrected cyclic schema/results accepted |
+| ChangeExec(CR-02)/CodeGen boundary | done | 2026-11-19 | Developer: “approve”; proceed with W1 carrier/VMM compile integration |
+| ChangeExec(CR-02)/W1 carrier adaptation | done | 2026-11-19 | 10 Rust board builds and 31 C units per board pass; carrier/VMM adapted; explicit W2 hook scaffold retained |
+| ChangeExec(cr=CR-02-add-mode-manager).W1 | done | 2026-11-19 | Model/contracts/proofs/generation/carrier integration and both-board compile gates complete; w1-review.md; functional W2 work pending |
+| ChangeExec(cr=CR-02-add-mode-manager).AP1/W1 | blocked | 2026-11-19 | Await W1 wave approval; developer-owned LLR-20 wording reconciliation remains pending |
+| ChangeExec(cr=CR-02-add-mode-manager).W2 | not-started | 2026-11-19 | Await W1 approval; implementation, protocol hook refinement, actual monitor tests, proofs and coverage |
+| CR-02 core-owned UDP payload bounds | done | 2026-11-30 | Developer-requested follow-up: core 24 tests/41 verified; Rx/Tx both-board builds and Tx tests pass; existing W2 component/test gaps retained; core-payload-bounds.md |

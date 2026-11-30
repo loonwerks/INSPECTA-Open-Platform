@@ -1,0 +1,56 @@
+make: Entering directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_TxFirewall_TxFirewall'
+RUSTC_BOOTSTRAP=1 cargo-verus verify -Z build-std=core,alloc,compiler_builtins -Z build-std-features=compiler-builtins-mem --target aarch64-unknown-none -- --rlimit 100 --smt-option smt.random_seed=7
+    Checking data v0.1.0 (/home/microkit/open-platform/hamr/microkit/crates/data)
+    Checking firewall-core v0.1.0 (/home/microkit/open-platform/hamr/microkit/crates/firewall_core)
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+  --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:32:19
+   |
+32 |             bytes.set(i, data[i]);
+   |                   ^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+  --> /home/microkit/open-platform/hamr/microkit/crates/firewall_core/src/net.rs:60:19
+   |
+60 |             bytes.set(i, data[i]);
+   |                   ^^^
+
+verification results:: 10 verified, 0 errors
+    Checking GumboLib v0.1.0 (/home/microkit/open-platform/hamr/microkit/crates/GumboLib)
+verification results:: 41 verified, 0 errors
+verification results:: 0 verified, 0 errors
+warning: `firewall-core` (lib) generated 4 warnings (2 duplicates)
+    Checking seL4_TxFirewall_TxFirewall v0.1.0 (/home/microkit/open-platform/hamr/microkit/crates/seL4_TxFirewall_TxFirewall)
+note: function body check: not all errors may have been reported; rerun with a higher value for --multiple-errors to find other potential errors in this function
+  --> src/component/seL4_TxFirewall_TxFirewall_app.rs:44:3
+   |
+44 | /   pub fn initialize<API: seL4_TxFirewall_TxFirewall_Put_Api> (
+45 | |     &mut self,
+46 | |     api: &mut seL4_TxFirewall_TxFirewall_Application_Api<API>)
+   | |______________________________________________________________^
+
+error: postcondition not satisfied
+  --> src/component/seL4_TxFirewall_TxFirewall_app.rs:35:7
+   |
+35 |         final(api).EthernetFramesTxOut0.is_none(),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ failed this postcondition
+...
+47 | /   {
+48 | |   }
+   | |___- at the end of the function body
+
+error: postcondition not satisfied
+  --> src/component/seL4_TxFirewall_TxFirewall_app.rs:37:7
+   |
+37 |         final(api).EthernetFramesTxOut1.is_none(),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ failed this postcondition
+...
+47 | /   {
+48 | |   }
+   | |___- at the end of the function body
+
+verification results:: 19 verified, 1 errors
+error: could not compile `seL4_TxFirewall_TxFirewall` (lib) due to 2 previous errors
+make: *** [Makefile:59: verus] Error 101
+make: Leaving directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_TxFirewall_TxFirewall'

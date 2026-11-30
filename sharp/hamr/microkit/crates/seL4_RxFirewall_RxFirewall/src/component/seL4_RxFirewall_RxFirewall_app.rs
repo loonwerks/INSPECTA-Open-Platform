@@ -8,7 +8,7 @@ use vstd::prelude::*;
 use log::{debug, error, info, trace, warn};
 // use vstd::slice::slice_subrange;
 use SW::{
-    EthIpUdpHeaders, SW_EthIpUdpHeaders_DIM_0, SW_UdpPayload_DIM_0, UdpFrame_Impl, UdpPayload,
+    EthIpUdpHeaders, SW_EthIpUdpHeaders_DIM_0, SW_UdpPayload_DIM_0, MAVLinkUDPMessage_Impl, UdpPayload,
 };
 
 use crate::SW::SW_RawEthernetMessage_DIM_0;
@@ -162,8 +162,9 @@ impl seL4_RxFirewall_RxFirewall {
     if let Some(frame) = api.get_EthernetFramesRxIn0() {
         if let Some(eth) = Self::get_frame_packet(&frame) {
             if can_send_to_mavlink(&eth.eth_type) {
-                let output = udp_frame_from_raw_eth(frame);
-                api.put_MavlinkOut0(output);
+                if let Some(output) = udp_frame_from_raw_eth(frame, &eth) {
+                    api.put_MavlinkOut0(output);
+                }
             } else if can_send_to_vmm(&eth.eth_type) {
                 api.put_VmmOut0(frame);
             }
@@ -174,8 +175,9 @@ impl seL4_RxFirewall_RxFirewall {
     if let Some(frame) = api.get_EthernetFramesRxIn1() {
         if let Some(eth) = Self::get_frame_packet(&frame) {
             if can_send_to_mavlink(&eth.eth_type) {
-                let output = udp_frame_from_raw_eth(frame);
-                api.put_MavlinkOut1(output);
+                if let Some(output) = udp_frame_from_raw_eth(frame, &eth) {
+                    api.put_MavlinkOut1(output);
+                }
             } else if can_send_to_vmm(&eth.eth_type) {
                 api.put_VmmOut1(frame);
             }
@@ -186,8 +188,9 @@ impl seL4_RxFirewall_RxFirewall {
     if let Some(frame) = api.get_EthernetFramesRxIn2() {
         if let Some(eth) = Self::get_frame_packet(&frame) {
             if can_send_to_mavlink(&eth.eth_type) {
-                let output = udp_frame_from_raw_eth(frame);
-                api.put_MavlinkOut2(output);
+                if let Some(output) = udp_frame_from_raw_eth(frame, &eth) {
+                    api.put_MavlinkOut2(output);
+                }
             } else if can_send_to_vmm(&eth.eth_type) {
                 api.put_VmmOut2(frame);
             }
@@ -198,8 +201,9 @@ impl seL4_RxFirewall_RxFirewall {
     if let Some(frame) = api.get_EthernetFramesRxIn3() {
         if let Some(eth) = Self::get_frame_packet(&frame) {
             if can_send_to_mavlink(&eth.eth_type) {
-                let output = udp_frame_from_raw_eth(frame);
-                api.put_MavlinkOut3(output);
+                if let Some(output) = udp_frame_from_raw_eth(frame, &eth) {
+                    api.put_MavlinkOut3(output);
+                }
             } else if can_send_to_vmm(&eth.eth_type) {
                 api.put_VmmOut3(frame);
             }
@@ -279,14 +283,18 @@ pub const MAV_UDP_SRC_PORT: u16 = 14550;
         payload
     }
 
-    fn udp_frame_from_raw_eth(value: SW::RawEthernetMessage) -> (r: UdpFrame_Impl)
-        ensures
-            r.headers@ =~= value@.subrange(0, SW_EthIpUdpHeaders_DIM_0 as int),
-            r.payload@ =~= value@.subrange(SW_EthIpUdpHeaders_DIM_0 as int, SW_RawEthernetMessage_DIM_0 as int),
-     {
-        let headers = udp_headers_from_raw_eth(value);
-        let payload = udp_payload_from_raw_eth(value);
-        UdpFrame_Impl { headers, payload}
+    // firewall_core owns network parsing and validates payload bounds once.
+    fn udp_frame_from_raw_eth(
+        value: SW::RawEthernetMessage,
+        parsed: &EthFrame,
+    ) -> Option<MAVLinkUDPMessage_Impl>
+    {
+        let bounds = parsed.udp_payload_bounds()?;
+        Some(MAVLinkUDPMessage_Impl {
+            ethernet_frame: value,
+            payload_offset: bounds.offset,
+            payload_length: bounds.length,
+        })
     }
 
     // mod config;
@@ -354,7 +362,7 @@ pub const MAV_UDP_SRC_PORT: u16 = 14550;
     {
         packet is Ipv4 &&
             packet->Ipv4_0.protocol is Udp &&
-            ipv4_udp_on_allowed_port_quant(packet->Ipv4_0.protocol->Udp_0.dst_port)
+            ipv4_udp_on_allowed_port_quant(packet->Ipv4_0.protocol->Udp_0.repr.dst_port)
     }
 
     fn can_send_to_vmm(packet: &PacketType) -> (r: bool)
@@ -376,7 +384,7 @@ pub const MAV_UDP_SRC_PORT: u16 = 14550;
                 //     allowed
                 // }
                 Ipv4ProtoPacket::Udp(udp) => {
-                    let allowed = udp_port_allowed(udp.dst_port);
+                    let allowed = udp_port_allowed(udp.repr.dst_port);
                     if !allowed {
                         log_info("UDP packet filtered out");
                     }
@@ -398,8 +406,8 @@ pub const MAV_UDP_SRC_PORT: u16 = 14550;
     {
         packet is Ipv4 &&
             packet->Ipv4_0.protocol is Udp &&
-            packet->Ipv4_0.protocol->Udp_0.src_port == MAV_UDP_SRC_PORT &&
-            packet->Ipv4_0.protocol->Udp_0.dst_port == MAV_UDP_DST_PORT
+            packet->Ipv4_0.protocol->Udp_0.repr.src_port == MAV_UDP_SRC_PORT &&
+            packet->Ipv4_0.protocol->Udp_0.repr.dst_port == MAV_UDP_DST_PORT
     }
 
     fn can_send_to_mavlink(packet: &PacketType) -> (r: bool)
@@ -408,7 +416,7 @@ pub const MAV_UDP_SRC_PORT: u16 = 14550;
     {
         if let PacketType::Ipv4(ip) = packet {
             if let Ipv4ProtoPacket::Udp(udp) = &ip.protocol {
-                return udp.src_port == MAV_UDP_SRC_PORT && udp.dst_port == MAV_UDP_DST_PORT;
+                return udp.repr.src_port == MAV_UDP_SRC_PORT && udp.repr.dst_port == MAV_UDP_DST_PORT;
             }
         }
         false

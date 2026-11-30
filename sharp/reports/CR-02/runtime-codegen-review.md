@@ -93,3 +93,7 @@ Accept the generated-output preservation review and corrected cyclic system-proo
 schema/results, then continue W1 with carrier/VMM integration and both-board compile
 checks. This is the audited CodeGen sub-workflow boundary and the revised
 SysGUMBOSysSpecCheck property-review gate; neither closes W1 as a whole.
+
+## Approval
+
+Developer (user): “approve”, accepting the generation review and corrected cyclic proofs. Continue W1 carrier/VMM adaptation and both-board compile checks.

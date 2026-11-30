@@ -1,0 +1,22 @@
+[
+  {
+    "board": "zcu102",
+    "component": "seL4_RxFirewall_RxFirewall",
+    "exit_code": 0
+  },
+  {
+    "board": "zcu102",
+    "component": "seL4_TxFirewall_TxFirewall",
+    "exit_code": 0
+  },
+  {
+    "board": "qemu_virt_aarch64",
+    "component": "seL4_RxFirewall_RxFirewall",
+    "exit_code": 0
+  },
+  {
+    "board": "qemu_virt_aarch64",
+    "component": "seL4_TxFirewall_TxFirewall",
+    "exit_code": 0
+  }
+]

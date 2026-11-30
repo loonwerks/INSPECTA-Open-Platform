@@ -9,8 +9,8 @@ verus! {
 #[derive(Debug)]
 pub struct Ipv4Address(pub [u8; 4]);
 
-/// Define the max possible MTU. Use standard Jumbo size as maximum possible.
-pub const MAX_MTU: u16 = 9000;
+/// Maximum IPv4 packet in the supported 1600-byte Ethernet carrier (minus 14-byte header).
+pub const MAX_MTU: u16 = 1586;
 
 impl Ipv4Address {
     pub fn from_bytes(data: &[u8]) -> (r: Ipv4Address)
@@ -553,7 +553,7 @@ impl Ipv4Repr {
         if packet[0] != 0x45 {
             return None;
         }
-        if length > MAX_MTU {
+        if length < Self::SIZE as u16 || length > MAX_MTU {
             return None;
         }
         Some(Ipv4Repr { protocol, length })
@@ -586,10 +586,12 @@ impl TcpRepr {
 pub struct UdpRepr {
     pub src_port: u16,
     pub dst_port: u16,
+    /// Declared datagram length, including the UDP header.
+    pub length: u16,
 }
 
 impl UdpRepr {
-    pub const SIZE: usize = 20;
+    pub const SIZE: usize = 8;
 
     pub fn parse(packet: &[u8]) -> (r: UdpRepr)
         requires
@@ -597,10 +599,12 @@ impl UdpRepr {
         ensures
             r.src_port == spec_u16_from_be_bytes(packet@.subrange(0, 2)),
             r.dst_port == spec_u16_from_be_bytes(packet@.subrange(2, 4)),
+            r.length == spec_u16_from_be_bytes(packet@.subrange(4, 6)),
     {
         let src_port =  u16_from_be_bytes(slice_subrange(packet, 0, 2));
         let dst_port =  u16_from_be_bytes(slice_subrange(packet, 2, 4));
-        UdpRepr { src_port, dst_port }
+        let length = u16_from_be_bytes(slice_subrange(packet, 4, 6));
+        UdpRepr { src_port, dst_port, length }
     }
 }
 
@@ -758,7 +762,9 @@ pub open spec fn ipv4_is_udp(frame: Seq<u8>) -> bool
 }
 
 pub open spec fn valid_ipv4_length(frame: Seq<u8>) -> bool {
-    spec_u16_from_be_bytes(frame.subrange(16,18)) <= MAX_MTU
+    Ipv4Repr::SIZE <= spec_u16_from_be_bytes(frame.subrange(16,18)) &&
+    spec_u16_from_be_bytes(frame.subrange(16,18)) <= MAX_MTU &&
+    spec_u16_from_be_bytes(frame.subrange(16,18)) as int <= frame.len() - EthernetRepr::SIZE
 }
 
 pub open spec fn valid_ipv4_protocol(frame: Seq<u8>) -> bool {
@@ -789,7 +795,7 @@ pub open spec fn ipv4_length_subrange(bytes: Seq<u8>) -> u16 {
 }
 
 pub open spec fn valid_ipv4_length_subrange(bytes: Seq<u8>) -> bool {
-    ipv4_length_subrange(bytes) <= MAX_MTU
+    Ipv4Repr::SIZE <= ipv4_length_subrange(bytes) && ipv4_length_subrange(bytes) <= MAX_MTU
 }
 
 pub open spec fn valid_ipv4_protocol_subrange(bytes: Seq<u8>) -> bool {

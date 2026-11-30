@@ -21,7 +21,7 @@ pub enum PacketType {
 #[derive(Debug)]
 pub enum Ipv4ProtoPacket {
     Tcp(TcpRepr),
-    Udp(UdpRepr),
+    Udp(ProtoUdp),
     HopByHop,
     Icmp,
     Igmp,
@@ -34,9 +34,24 @@ pub enum Ipv4ProtoPacket {
 
 #[cfg_attr(test, derive(PartialEq))]
 #[derive(Debug)]
+pub struct ProtoUdp {
+    pub repr: UdpRepr,
+    pub payload_bounds: PayloadBounds,
+}
+
+#[cfg_attr(test, derive(PartialEq))]
+#[derive(Debug)]
 pub struct Ipv4Packet {
     pub header: Ipv4Repr,
     pub protocol: Ipv4ProtoPacket,
+}
+
+/// Validated byte range relative to the original Ethernet frame, not a borrow
+/// or a copy of its bytes. EthFrame::parse establishes validity for its input frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PayloadBounds {
+    pub offset: u16,
+    pub length: u16,
 }
 
 #[cfg_attr(test, derive(PartialEq))]
@@ -66,6 +81,7 @@ impl EthFrame {
             valid_tcp_frame(frame) ==> tcp_port_bytes_match(frame, r),
             valid_udp_frame(frame) ==> udp_port_bytes_match(frame, r),
             valid_ipv4_frame(frame) ==> ipv4_length_bytes_match(frame, r),
+            valid_udp_payload(frame) ==> udp_payload_bounds_match(frame, r),
     {
         let header = EthernetRepr::parse(slice_subrange(frame, 0, EthernetRepr::SIZE))?;
         let eth_type = match header.ethertype {
@@ -75,14 +91,30 @@ impl EthFrame {
              }
             EtherType::Ipv4 => {
                 let ip = Ipv4Repr::parse(slice_subrange(frame, EthernetRepr::SIZE, IPV4_TOTAL))?;
-                // TODO: Check that the entire IPv4 Packet is not malformed
+                if ip.length as usize > frame.len() - EthernetRepr::SIZE {
+                    return None;
+                }
                 let protocol = match ip.protocol {
                     IpProtocol::Tcp => Ipv4ProtoPacket::Tcp(TcpRepr::parse(
                         slice_subrange(frame, IPV4_TOTAL, TCP_TOTAL),
                     )),
-                    IpProtocol::Udp => Ipv4ProtoPacket::Udp(UdpRepr::parse(
-                        slice_subrange(frame, IPV4_TOTAL, UDP_TOTAL),
-                    )),
+                    IpProtocol::Udp => {
+                        // The declared IPv4 payload must contain the UDP header.
+                        if ip.length < (Ipv4Repr::SIZE + UdpRepr::SIZE) as u16 {
+                            return None;
+                        }
+                        let udp = UdpRepr::parse(slice_subrange(frame, IPV4_TOTAL, UDP_TOTAL));
+                        if udp.length != ip.length - Ipv4Repr::SIZE as u16 {
+                            return None;
+                        }
+                        Ipv4ProtoPacket::Udp(ProtoUdp {
+                            payload_bounds: PayloadBounds {
+                                offset: UDP_TOTAL as u16,
+                                length: udp.length - UdpRepr::SIZE as u16,
+                            },
+                            repr: udp,
+                        })
+                    },
                     IpProtocol::HopByHop => Ipv4ProtoPacket::HopByHop,
                     IpProtocol::Icmp => Ipv4ProtoPacket::Icmp,
                     IpProtocol::Igmp => Ipv4ProtoPacket::Igmp,
@@ -102,6 +134,21 @@ impl EthFrame {
         };
 
         Some(EthFrame { header, eth_type })
+    }
+
+    /// Validated UDP payload range in the frame used to produce this parse result.
+    /// None for non-UDP packets.
+    pub fn udp_payload_bounds(&self) -> (r: Option<PayloadBounds>)
+        ensures
+            r.is_some() == (self.eth_type is Ipv4 && self.eth_type->Ipv4_0.protocol is Udp),
+            r.is_some() ==> r.unwrap() == parsed_udp_payload_bounds(*self),
+    {
+        if let PacketType::Ipv4(ip) = &self.eth_type {
+            if let Ipv4ProtoPacket::Udp(udp) = &ip.protocol {
+                return Some(udp.payload_bounds);
+            }
+        }
+        None
     }
 }
 
@@ -124,6 +171,7 @@ pub open spec fn valid_ipv4_frame(frame: &[u8]) -> bool
     && net::frame_is_wellformed_eth2(frame)
     && net::frame_ipv4(frame)
     && net::wellformed_ipv4_frame(frame@)
+    && (net::ipv4_is_udp(frame@) ==> udp_length_valid(frame))
 }
 
 pub open spec fn valid_ipv6_frame(frame: &[u8]) -> bool
@@ -141,6 +189,53 @@ pub open spec fn valid_tcp_frame(frame: &[u8]) -> bool
 pub open spec fn valid_udp_frame(frame: &[u8]) -> bool
 {
     valid_ipv4_frame(frame) && net::ipv4_is_udp(frame@)
+}
+
+/// Network-layer length validity, independent of destination-port policy or MAVLink.
+pub open spec fn valid_udp_payload(frame: &[u8]) -> bool {
+    valid_udp_frame(frame)
+}
+
+/// Total IPv4 packet length in bytes, read at Ethernet frame offsets 16–17.
+pub open spec fn ipv4_total_length_bytes(frame: &[u8]) -> u16 {
+    net::spec_u16_from_be_bytes(frame@.subrange(16, 18))
+}
+
+/// UDP header and payload length in bytes, read at UDP header offsets 4–5.
+pub open spec fn udp_length_bytes(frame: &[u8]) -> u16 {
+    net::spec_u16_from_be_bytes(frame@.subrange(IPV4_TOTAL + 4, IPV4_TOTAL + 6))
+}
+
+pub open spec fn udp_length_valid(frame: &[u8]) -> bool {
+    let ipv4_total_length = ipv4_total_length_bytes(frame);
+    let udp_length = udp_length_bytes(frame);
+    ipv4_total_length >= Ipv4Repr::SIZE + UdpRepr::SIZE &&
+    udp_length >= UdpRepr::SIZE &&
+    udp_length == ipv4_total_length - Ipv4Repr::SIZE
+}
+
+/// Selects the UDP payload range from a parsed IPv4 UDP frame.
+pub open spec fn parsed_udp_payload_bounds(parsed: EthFrame) -> PayloadBounds {
+    parsed.eth_type->Ipv4_0.protocol->Udp_0.payload_bounds
+}
+
+/// The parsed UDP payload starts after the headers, matches the declared length,
+/// and fits in the supplied Ethernet frame.
+pub open spec fn udp_payload_bounds_match(frame: &[u8], parsed: Option<EthFrame>) -> bool {
+    let bounds = parsed_udp_payload_bounds(parsed.unwrap());
+    bounds.offset == UDP_TOTAL &&
+    bounds.length == udp_length_bytes(frame) - UdpRepr::SIZE &&
+    bounds.offset as int + bounds.length as int <= frame@.len()
+}
+
+/// TCP and UDP store the destination port at transport header offsets 2–3.
+pub open spec fn transport_dst_port_bytes(frame: &[u8]) -> u16 {
+    net::spec_u16_from_be_bytes(frame@.subrange(36, 38))
+}
+
+/// UDP source port at UDP header offsets 0–1.
+pub open spec fn udp_src_port_bytes(frame: &[u8]) -> u16 {
+    net::spec_u16_from_be_bytes(frame@.subrange(34, 36))
 }
 
 pub open spec fn res_is_arp(r: Option<EthFrame>) -> bool
@@ -172,21 +267,20 @@ pub open spec fn res_is_udp(r: Option<EthFrame>) -> bool
 
 pub open spec fn tcp_port_bytes_match(frame: &[u8], r: Option<EthFrame>) -> bool
 {
-    net::spec_u16_from_be_bytes(frame@.subrange(36, 38)) ==
+    transport_dst_port_bytes(frame) ==
         r.unwrap().eth_type->Ipv4_0.protocol->Tcp_0.dst_port
 }
 
 pub open spec fn udp_port_bytes_match(frame: &[u8], r: Option<EthFrame>) -> bool
 {
-    (net::spec_u16_from_be_bytes(frame@.subrange(36, 38)) ==
-        r.unwrap().eth_type->Ipv4_0.protocol->Udp_0.dst_port) &&
-    (net::spec_u16_from_be_bytes(frame@.subrange(34, 36)) ==
-        r.unwrap().eth_type->Ipv4_0.protocol->Udp_0.src_port)
+    let udp_header = r.unwrap().eth_type->Ipv4_0.protocol->Udp_0.repr;
+    transport_dst_port_bytes(frame) == udp_header.dst_port &&
+    udp_src_port_bytes(frame) == udp_header.src_port
 }
 
 pub open spec fn ipv4_length_bytes_match(frame: &[u8], r: Option<EthFrame>) -> bool
 {
-    net::spec_u16_from_be_bytes(frame@.subrange(16, 18)) ==
+    ipv4_total_length_bytes(frame) ==
         r.unwrap().eth_type->Ipv4_0.header.length
 }
 
@@ -451,11 +545,91 @@ mod eth_frame_tests {
 
         // UDP
         frame[23] = 0x11;
+        frame[38..40].copy_from_slice(&21u16.to_be_bytes());
         if let PacketType::Ipv4(pack) = &mut expected.eth_type {
             pack.header.protocol = IpProtocol::Udp;
-            pack.protocol = Ipv4ProtoPacket::Udp(UdpRepr { dst_port: 443 });
+            pack.protocol = Ipv4ProtoPacket::Udp(ProtoUdp {
+                repr: UdpRepr { src_port: 50291, dst_port: 443, length: 21 },
+                payload_bounds: PayloadBounds { offset: UDP_TOTAL as u16, length: 13 },
+            });
         }
         let res = EthFrame::parse(&frame);
         assert_eq!(res.as_ref(), Some(&expected));
+    }
+}
+
+#[cfg(test)]
+mod udp_payload_bounds_tests {
+    use super::*;
+
+    fn frame(ip_length: u16, udp_length: u16) -> [u8; 1600] {
+        let mut bytes = [0u8; 1600];
+        bytes[..6].fill(0xff);
+        bytes[12..14].copy_from_slice(&0x0800u16.to_be_bytes());
+        bytes[14] = 0x45;
+        bytes[16..18].copy_from_slice(&ip_length.to_be_bytes());
+        bytes[23] = 17;
+        bytes[34..36].copy_from_slice(&14550u16.to_be_bytes());
+        bytes[36..38].copy_from_slice(&14562u16.to_be_bytes());
+        bytes[38..40].copy_from_slice(&udp_length.to_be_bytes());
+        bytes
+    }
+
+    #[test]
+    fn udp_header_is_eight_bytes_and_exposes_declared_length() {
+        let udp = UdpRepr::parse(&[0x38, 0xd6, 0x38, 0xe2, 0, 9, 0, 0]);
+        assert_eq!((udp.src_port, udp.dst_port, udp.length), (14550, 14562, 9));
+    }
+
+    #[test]
+    fn bounds_exclude_padding_and_preserve_the_original_frame() {
+        for payload_length in [0, 1, 33, 1558] {
+            let mut bytes = frame(28 + payload_length, 8 + payload_length);
+            bytes[42..].fill(0xa5);
+            let original = bytes;
+            let parsed = EthFrame::parse(&bytes).unwrap();
+            assert_eq!(parsed.udp_payload_bounds(), Some(PayloadBounds {
+                offset: 42,
+                length: payload_length,
+            }));
+            assert_eq!(bytes, original);
+        }
+    }
+
+    #[test]
+    fn invalid_udp_lengths_are_rejected() {
+        for (ip_length, udp_length) in [(28, 0), (28, 7), (28, 9), (40, 8), (28, 65535)] {
+            assert!(EthFrame::parse(&frame(ip_length, udp_length)).is_none());
+        }
+    }
+
+    #[test]
+    fn ipv4_length_must_fit_supported_carrier_and_include_its_header() {
+        for ip_length in [0, 19, 1587, 9000, 65535] {
+            assert!(EthFrame::parse(&frame(ip_length, 8)).is_none());
+        }
+        assert!(EthFrame::parse(&frame(1586, 1566)).is_some());
+    }
+
+    #[test]
+    fn incomplete_udp_header_does_not_parse_padding_as_ports() {
+        for ip_length in [20, 27] {
+            assert!(EthFrame::parse(&frame(ip_length, 8)).is_none());
+        }
+    }
+
+    #[test]
+    fn declared_packet_cannot_extend_beyond_supplied_frame() {
+        let bytes = frame(100, 80);
+        assert!(EthFrame::parse(&bytes[..64]).is_none());
+    }
+
+    #[test]
+    fn non_udp_packets_have_no_udp_bounds() {
+        let mut bytes = frame(40, 20);
+        bytes[23] = 6;
+        assert_eq!(EthFrame::parse(&bytes).unwrap().udp_payload_bounds(), None);
+        bytes[12..14].copy_from_slice(&0x86ddu16.to_be_bytes());
+        assert_eq!(EthFrame::parse(&bytes).unwrap().udp_payload_bounds(), None);
     }
 }

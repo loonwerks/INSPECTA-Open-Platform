@@ -137,7 +137,10 @@ package GumboLib {
         frame_is_wellformed_eth2(aframe) & frame_has_arp(aframe) & wellformed_arp_frame(aframe);
 
       def valid_ipv4(aframe: SW::RawEthernetMessage): Base_Types::Boolean :=
-        frame_is_wellformed_eth2(aframe) & frame_has_ipv4(aframe) & wellformed_ipv4_frame(aframe);
+        frame_is_wellformed_eth2(aframe) & frame_has_ipv4(aframe) & wellformed_ipv4_frame(aframe) and
+        ((ipv4_is_udp(aframe)) implies
+          (ipv4_contains_udp_header(aframe) and udp_contains_header(aframe) and
+            udp_length_matches_ipv4_payload(aframe)));
 
       def ipv4_length(aframe: SW::RawEthernetMessage): Base_Types::Unsigned_16 :=
         two_bytes_to_u16_le(aframe#(16),aframe#(17));
