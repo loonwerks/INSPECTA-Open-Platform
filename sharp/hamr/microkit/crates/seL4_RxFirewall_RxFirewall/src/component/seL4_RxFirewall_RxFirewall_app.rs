@@ -307,7 +307,6 @@ pub const MAV_UDP_SRC_PORT: u16 = 14550;
             input_eq_mav_output_spec(value, r.unwrap()),
     {
         let bounds = parsed.udp_payload_bounds()?;
-        log_info("Routing UDP frame to MavlinkFirewall");
         Some(MAVLinkUDPMessage_Impl {
             ethernet_frame: value,
             payload_offset: bounds.offset,
@@ -315,9 +314,7 @@ pub const MAV_UDP_SRC_PORT: u16 = 14550;
         })
     }
 
-    // mod config;
 
-    // Testing
     mod config {
     pub mod tcp {
         pub const ALLOWED_PORTS: [u16; 1] = [5760u16];
@@ -328,7 +325,6 @@ pub const MAV_UDP_SRC_PORT: u16 = 14550;
         pub const ALLOWED_PORTS: [u16; NUM_UDP_PORTS] = [68u16];
     }
   }
-    // End Testing
 
     const NUM_MSGS: usize = 4;
 

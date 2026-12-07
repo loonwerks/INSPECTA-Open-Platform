@@ -93,5 +93,12 @@ Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-30
 | CompDev(component=TxFirewall)/VerifyOnly | done | 2026-11-30 | 20 verified, 0 errors on each board feature set |
 | CompDev(component=LowLevelEthernetDriver)/TestOnly | done | 2026-11-30 | 3 mocked QEMU component and 8 driver-core tests pass; all four TX lanes and six size cases |
 | CompDev(component=LowLevelEthernetDriver)/VerifyOnly | done | 2026-11-30 | 18 verified, 0 errors on each board feature set at the existing hardware boundary |
-| ChangeExec(cr=CR-02-add-mode-manager).AP1/W2 | blocked | 2026-11-30 | Await audited W2 approval and review of documented coverage gaps; w2-review.md |
-| ChangeExec(cr=CR-02-add-mode-manager).W3 | not-started | 2026-11-30 | Await W2 approval; loader images, QEMU timing/traffic, and developer-operated ZCU102 acceptance pending |
+| ChangeExec(cr=CR-02-add-mode-manager).AP1/W2 | done | 2026-11-30 | Developer approved W2 and documented coverage gaps; w2-review.md |
+| ChangeExec(cr=CR-02-add-mode-manager).W3 | in-progress | 2026-11-30 | Verified loader images and QEMU bidirectional smoke test pass; deployed Recovery/D2 timing and ZCU102 hardware acceptance pending |
+| SysSchedDef(CR-02).1 | done | 2026-11-30 | Actual meta.py slots match SysML domains, budgets, 1900 us frame and system-proof schema; w3-schedule-review.md |
+| SysSchedDef(CR-02) | done | 2026-11-30 | Draft workflow static exit criteria met; runtime timing remains a W3 gate |
+| ChangeExec(CR-02)/SysSchedDef boundary | done | 2026-11-30 | Developer approved static schedule; image builds and runtime checks authorized |
+| ChangeExec(CR-02)/W3 loader builds | done | 2026-11-30 | QEMU and ZCU102 verified loaders built; embedded schedule and monitor binaries checked; w3-build-and-runtime.md |
+| ChangeExec(CR-02)/W3 QEMU smoke test | done | 2026-11-30 | Scheduler and guest boot; 1939 MAVLink v2 datagrams and one successful read-only request/ACK round trip; w3-build-and-runtime.md |
+| ChangeExec(CR-02)/W3 deployed timing | pending | 2026-11-30 | Host generated monitor timing passed; deployed Recovery/D2 timing remains open |
+| ChangeExec(CR-02)/W3 ZCU102 acceptance | blocked | 2026-11-30 | Verified loader built; developer-operated physical acceptance pending |
