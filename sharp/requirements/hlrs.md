@@ -658,12 +658,10 @@ wall-clock bound.
 
  
 
-The initial MCS schedule shall order ModeManager, ArduPilot, TxFirewall,
-LowLevelEthernetDriver, RxFirewall and MAVLinkFirewall. Their respective
-scheduled time allocations shall be 100, 600, 300, 300, 300 and 300
-microseconds, giving a 1900-microsecond cycle. Each periodic component
-shall be dispatched once per cycle. Deployed timing shall be validated
-against HLR-30, including the monitor runtime and memory cost.
+Each MCS cycle shall dispatch ArduPilot, TxFirewall, LowLevelEthernetDriver,
+RxFirewall, MAVLinkFirewall, and ModeManager once, in that order. Their
+respective slot allocations shall be 600, 300, 300, 300, 300, and 100
+microseconds, for a total cycle duration of 1,900 microseconds.
 
 ### Independent implementation and regression evidence ([*RC\_INSPECTA\_00-LLR-21*])
 
