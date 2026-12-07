@@ -1,6 +1,6 @@
 # ArduPilot-Basic System Overview
 
-## CR-02 W1 integration snapshot
+## CR-02 deployment and verification
 
 The current model and generated interfaces have six components: ArduPilot (domain 2),
 TxFirewall (3), LowLevelEthernetDriver (4), RxFirewall (5), MavlinkFirewall (6), and
@@ -14,11 +14,17 @@ MAVLinkUDPMessage_Impl: unchanged 1600-byte ethernet_frame plus u16 payload_offs
 and payload_length. The VMM extracts ethernet_frame; direct receive and VM-to-Tx
 interfaces keep their existing frame types and four-lane correspondence.
 
-Model/contracts, generated system proofs and compile integration are complete for W1.
-Application Recovery gating, lifetime counting, full MAVLink validation and actual
-R2U2 timeout/reporting remain W2 work. The scaffold is not a functional CR-02 image.
-The older behavioral descriptions below document the baseline until the W2 revisions.
-See [the W1 report](../reports/CR-02/w1-review.md) for evidence and pending work.
+RxFirewall suppresses ingress forwarding during Recovery. MavlinkFirewall skips
+classification in Recovery and continues publishing ErrorStatus from the retained
+count. ModeManager publishes Normal on initialization and latches Recovery after
+sampling an asserted ErrorStatus. The generated R2U2 monitor tracks the Recovery
+deadline in dispatches. Both board loaders built with verification enabled, and
+QEMU passed a bidirectional MAVLink smoke test.
+
+The developer closed W3 with deployed Recovery/D2 timing and post-Recovery
+suppression evidence deferred. The sections below retain the legacy architecture
+as context. See the [CR-02 closeout](../reports/CR-02-add-mode-manager.md).
+
 
 
 ## Purpose

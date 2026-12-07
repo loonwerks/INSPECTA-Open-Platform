@@ -1,6 +1,6 @@
 # Workflow Status
 
-Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-30
+Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-12-07
 
 | Step | Status | Updated | Notes |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-30
 | ChangePlan(cr=CR-02-add-mode-manager).5 | done | 2026-11-19 | Three gated waves proposed; no execution started |
 | ChangePlan(cr=CR-02-add-mode-manager).6 | done | 2026-11-19 | Approved plan reflects resolved RD-1..5; original sketch/history preserved |
 | ChangePlan(cr=CR-02-add-mode-manager).AP1 | done | 2026-11-19 | Approved by Developer (user); requirements edits and hardware acceptance remain developer-owned |
-| ChangeExec(cr=CR-02-add-mode-manager) | in-progress | 2026-11-19 | Audited W1 started; approved plan and authorized requirements drift reconciled |
+| ChangeExec(cr=CR-02-add-mode-manager) | done | 2026-12-07 | W1–W3 closed; developer accepted final ChangeExec report and recorded deferrals |
 | CR-02 scoped LLR updates | done | 2026-11-19 | Developer authorized the five proposed edits to LLR-6/11/13/19/20; HLRs, IDs, dictionary and source archives unchanged; other RD-4 restrictions retained |
 | ChangeExec(cr=CR-02-add-mode-manager).1 | done | 2026-11-19 | Approved/no open RD rows; source/model unchanged since plan baseline; authorized LLR and planning-record drift reconciled at 1c4be605c50885c78109d5cdd2c3a0e1aed5c074 |
 | SysModeling(CR-02).1 | done | 2026-11-19 | Reuse sysml/ and vendored aadl-lib; no folder migration |
@@ -94,11 +94,17 @@ Project: sharp / INSPECTA-Open-Platform | Profile: audited | Updated: 2026-11-30
 | CompDev(component=LowLevelEthernetDriver)/TestOnly | done | 2026-11-30 | 3 mocked QEMU component and 8 driver-core tests pass; all four TX lanes and six size cases |
 | CompDev(component=LowLevelEthernetDriver)/VerifyOnly | done | 2026-11-30 | 18 verified, 0 errors on each board feature set at the existing hardware boundary |
 | ChangeExec(cr=CR-02-add-mode-manager).AP1/W2 | done | 2026-11-30 | Developer approved W2 and documented coverage gaps; w2-review.md |
-| ChangeExec(cr=CR-02-add-mode-manager).W3 | in-progress | 2026-11-30 | Verified loader images and QEMU bidirectional smoke test pass; deployed Recovery/D2 timing and ZCU102 hardware acceptance pending |
+| ChangeExec(cr=CR-02-add-mode-manager).W3 | done | 2026-12-07 | Developer closed W3 with deployed Recovery/D2 and post-transition evidence deferred; w3-build-and-runtime.md |
 | SysSchedDef(CR-02).1 | done | 2026-11-30 | Actual meta.py slots match SysML domains, budgets, 1900 us frame and system-proof schema; w3-schedule-review.md |
 | SysSchedDef(CR-02) | done | 2026-11-30 | Draft workflow static exit criteria met; runtime timing remains a W3 gate |
 | ChangeExec(CR-02)/SysSchedDef boundary | done | 2026-11-30 | Developer approved static schedule; image builds and runtime checks authorized |
 | ChangeExec(CR-02)/W3 loader builds | done | 2026-11-30 | QEMU and ZCU102 verified loaders built; embedded schedule and monitor binaries checked; w3-build-and-runtime.md |
 | ChangeExec(CR-02)/W3 QEMU smoke test | done | 2026-11-30 | Scheduler and guest boot; 1939 MAVLink v2 datagrams and one successful read-only request/ACK round trip; w3-build-and-runtime.md |
-| ChangeExec(CR-02)/W3 deployed timing | pending | 2026-11-30 | Host generated monitor timing passed; deployed Recovery/D2 timing remains open |
-| ChangeExec(CR-02)/W3 ZCU102 acceptance | blocked | 2026-11-30 | Verified loader built; developer-operated physical acceptance pending |
+| ChangeExec(CR-02)/W3 deployed timing | waived | 2026-12-07 | Deferred by developer for W3 closeout; interleaved ZCU102 diagnostics lack dispatch correlation |
+| ChangeExec(CR-02)/W3 ZCU102 acceptance | done | 2026-12-07 | Hardware evidence reviewed for boot, routing and five rejections; deployed timing and post-Recovery suppression evidence deferred |
+| ChangeExec(cr=CR-02-add-mode-manager).AP1/W3 | done | 2026-12-07 | Developer: “We will defer this issue and close out W3” |
+| CR-02 LLR-20 schedule reconciliation | done | 2026-12-07 | Developer updated LLR-20; dispatch order, slot budgets, and cycle match the approved schedule |
+| ChangeExec(cr=CR-02-add-mode-manager).3 | done | 2026-12-07 | LLR-20 developer reconciliation checked; overview, model documentation and build guide updated |
+| ChangeExec(cr=CR-02-add-mode-manager).4 | done | 2026-12-07 | 71 tests pass; Verus zero-error results for five components on both boards, shared crates and 45 system obligations; final-pass logs |
+| ChangeExec(cr=CR-02-add-mode-manager).5 | done | 2026-12-07 | Consolidated change report written; reports/CR-02-add-mode-manager.md |
+| ChangeExec(cr=CR-02-add-mode-manager).AP2 | done | 2026-12-07 | Developer: “accept”; final report approved with documented W3 deferral |

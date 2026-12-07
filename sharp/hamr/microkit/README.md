@@ -15,6 +15,14 @@ From this directory run:
 
 Then you can either (a) run the QEMU simulation, (b) run on the ZCU102 board, or (c) run tests and Verus verification:
 
+### Build verified loader images
+
+In the toolchain container, run `make CONFIG=qemu.mk` for QEMU or
+`make CONFIG=zcu102.mk` for ZCU102. Each command produces `build/loader.img`
+using the default Verus-enabled build. Use separate build trees to keep
+both loader artifacts. The [CR-02 build report](../../reports/CR-02/w3-build-and-runtime.md)
+records the toolchain, R2U2 generation command, image hashes, and runtime evidence.
+
 ### (a) Run the QEMU board
 
 1. Inside the container, build and run QEMU:

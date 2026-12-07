@@ -36,8 +36,8 @@ completion. W3 deployment evidence must measure the timing of sampled input,
 compute, publication, and the monitor/log path on the actual images. The D2
 requirement is expressed in dispatches.
 
-LLR-20 still describes a manager-first initial slot. The developer previously
-approved the generated manager-last cycle rotation. The requirements wording
-remains developer-owned. The schedule review leaves the generated order and
-budgets intact and submits the static review at the audited sub-workflow
-boundary before image builds and runtime testing.
+At the schedule review, LLR-20 still described a manager-first initial slot.
+The developer has since updated LLR-20 to match the approved manager-last
+order, with one dispatch per component and a 1,900 µs cycle. The deployed
+Recovery/D2 timing evidence remains deferred as recorded in the
+[W3 closeout](w3-build-and-runtime.md).

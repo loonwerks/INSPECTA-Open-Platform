@@ -56,9 +56,31 @@ recorded the request from UDP port 14550 to port 14562 and the serial log
 recorded the RxFirewall MAVLink route. The QEMU serial and probe logs are
 in the staging directory. [MAVLink command protocol](https://mavlink.io/en/services/command.html)
 
-## Pending acceptance
+## ZCU102 hardware run, 2026-12-07
 
-The deployed Recovery transition and D2 timing have yet to be measured in
-QEMU. The host test is evidence for the generated monitor's logical behavior.
-ZCU102 was built and verified in Docker. Physical ZCU102 boot, traffic, and
-timing acceptance require the developer-operated board run. W3 remains open.
+The [developer-supplied serial log](../../action-requests/CR-02-add-mode-manager/logs/26_12_07_sharp_zcu102.log)
+shows the scheduler passing its readiness barrier (line 308), the Linux
+guest starting, and RxFirewall routing MAVLink traffic. MavlinkFirewall
+logged five firmware-command rejections (lines 2277, 2324, 2385, 2431,
+and 2490). Immediately after the fifth rejection, lines 2491–2492 contain
+interleaved messages consistent with a ModeManager transition to Recovery
+and one MAVLink mode-transition timeout diagnostic.
+
+The serial capture has no dispatch identifiers or timestamps for those
+messages. Their proximity on the console cannot establish when either
+firewall sampled Recovery relative to D2. The timeout is a hardware finding
+that needs investigation before timing acceptance. The capture also lacks
+a loader digest, a ground-station acknowledgement trace, and evidence of
+continued test traffic after the transition to confirm ingress suppression.
+
+## W3 closeout — 2026-12-07
+
+The developer approved closing W3 and deferred investigation of the
+apparent ZCU102 timeout and the associated deployed Recovery/D2 evidence.
+The hardware run establishes boot, MAVLink routing, and the rejection
+sequence. Post-Recovery ingress suppression remains unverified.
+A dispatch-correlated trace of ErrorStatus publication, ModeManager's
+sample and publication, and MavlinkFirewall's frozen Mode and monitor
+verdict would distinguish late propagation from an unexpected monitor
+verdict. The host monitor test establishes logical D2 behavior, and the
+QEMU smoke test establishes bidirectional traffic in Normal mode.

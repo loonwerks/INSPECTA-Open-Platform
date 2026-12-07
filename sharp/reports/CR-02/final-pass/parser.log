@@ -1,0 +1,7 @@
+   Compiling vstd v0.0.0-2026-08-23-0033
+verification results:: 1891 verified, 0 errors
+    Checking vest_lib v0.2.0 (https://github.com/secure-foundations/vest?rev=e0671fbbec7c7a4daeb5581fd12d21ec89ec005c#e0671fbb)
+verification results:: 3177 verified, 0 errors
+    Checking mavlink_parser_vest v0.1.0 (/project/hamr/microkit/crates/mavlink_parser_vest)
+verification results:: 231 verified, 0 errors
+    Finished `release` profile [optimized] target(s) in 46.41s

@@ -1,0 +1,3 @@
+    Checking seL4_MavlinkFirewall_MavlinkFirewall v0.1.0 (/project/hamr/microkit/crates/seL4_MavlinkFirewall_MavlinkFirewall)
+verification results:: 43 verified, 0 errors
+    Finished `release` profile [optimized] target(s) in 4.33s
