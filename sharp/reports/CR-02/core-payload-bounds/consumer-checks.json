@@ -1,0 +1,22 @@
+[
+  {
+    "component": "seL4_TxFirewall_TxFirewall",
+    "target": "test",
+    "exit_code": 0
+  },
+  {
+    "component": "seL4_TxFirewall_TxFirewall",
+    "target": "verus",
+    "exit_code": 2
+  },
+  {
+    "component": "seL4_RxFirewall_RxFirewall",
+    "target": "test",
+    "exit_code": 2
+  },
+  {
+    "component": "seL4_RxFirewall_RxFirewall",
+    "target": "verus",
+    "exit_code": 2
+  }
+]

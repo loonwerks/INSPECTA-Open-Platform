@@ -1,0 +1,17 @@
+[
+  {
+    "property": "carrier_bounds_and_preservation",
+    "removed_component_premises": "rx",
+    "removed_premise_lines": 28
+  },
+  {
+    "property": "tx_to_driver_size",
+    "removed_component_premises": "tx",
+    "removed_premise_lines": 20
+  },
+  {
+    "property": "recovery_propagation",
+    "removed_component_premises": "manager",
+    "removed_premise_lines": 2
+  }
+]

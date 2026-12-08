@@ -1,0 +1,18 @@
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+  --> /project/hamr/microkit/crates/firewall_core/src/net.rs:32:19
+   |
+32 |             bytes.set(i, data[i]);
+   |                   ^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+  --> /project/hamr/microkit/crates/firewall_core/src/net.rs:60:19
+   |
+60 |             bytes.set(i, data[i]);
+   |                   ^^^
+
+warning: `firewall-core` (lib) generated 4 warnings (2 duplicates)
+    Checking seL4_TxFirewall_TxFirewall v0.1.0 (/project/hamr/microkit/crates/seL4_TxFirewall_TxFirewall)
+verification results:: 20 verified, 0 errors
+    Finished `release` profile [optimized] target(s) in 1.85s

@@ -1,0 +1,14 @@
+[
+  {
+    "component": "firewall-core",
+    "exit_code": 2
+  },
+  {
+    "component": "mavlink-parser",
+    "exit_code": 0
+  },
+  {
+    "component": "ethernet-core",
+    "exit_code": 0
+  }
+]

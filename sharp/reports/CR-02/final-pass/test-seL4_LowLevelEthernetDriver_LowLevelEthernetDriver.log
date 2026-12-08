@@ -1,0 +1,11 @@
+   Compiling seL4_LowLevelEthernetDriver_LowLevelEthernetDriver v0.1.0 (/home/robertvanvossen/dev/INSPECTA-Open-Platform/sharp/hamr/microkit/crates/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running unittests src/lib.rs (/tmp/sharp-cr02-final-tests-target/debug/deps/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver-042addcb55fa8635)
+
+running 3 tests
+test test::tests::tests::test_initialization ... ok
+test test::tests::tests::test_compute ... ok
+test test::tests::qemu_tx_tests::test_tx_carrier_size_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,12 @@
+    Checking negative_carrier_bounds_and_preservation v0.1.0 (/tmp/cr02-system-proof/proof-harness/negative_carrier_bounds_and_preservation)
+error: postcondition not satisfied
+   --> ../../negative/carrier_bounds_and_preservation/src/carrier_bounds_and_preservation/vc_sequential.rs:112:5
+    |
+106 | pub proof fn vc_next_assert_task_rx(pre: SystemState, post: SystemState)
+    | ------------------------------------------------------------------------ at the end of the function body
+...
+112 |     sys_assert_carrier_bounds_and_preservation_after_rx(post),
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ failed this postcondition
+
+verification results:: 44 verified, 1 errors
+error: could not compile `negative_carrier_bounds_and_preservation` (lib) due to 1 previous error

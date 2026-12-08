@@ -1,0 +1,11 @@
+make: Entering directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver'
+RUSTC_BOOTSTRAP=1 SEL4_INCLUDE_DIRS=/home/microkit/provers/microkit-sdk-2.3.0/board/qemu_virt_aarch64/debug/include cargo-verus verify --no-default-features --features sel4,qemu-virtio -Z build-std=core,alloc,compiler_builtins -Z build-std-features=compiler-builtins-mem --target aarch64-unknown-none -- --rlimit 100 --smt-option smt.random_seed=7
+   Compiling sel4-config-data v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4-config v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4-config-macros v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4-sys v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+    Checking sel4 v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+    Checking seL4_LowLevelEthernetDriver_LowLevelEthernetDriver v0.1.0 (/home/microkit/open-platform/hamr/microkit/crates/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver)
+verification results:: 18 verified, 0 errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.38s
+make: Leaving directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver'

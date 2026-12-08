@@ -1,0 +1,14 @@
+{
+  "rust_component_board_builds": 10,
+  "rust_failures": 0,
+  "c_translation_units_per_board": 31,
+  "c_failures": 0,
+  "boards": [
+    "zcu102",
+    "qemu_virt_aarch64"
+  ],
+  "mode": "compile-only (cargo build, not cargo-verus)",
+  "monitor_compiler_install": "cargo +1.97.1 install r2u2_cli --version 4.2.4 --locked",
+  "monitor_make_option": "-o r2u2_cli (skip repeated install of the already pinned compiler)",
+  "monitor_binary_sha256": "d46fb7a585a85c88486ac312dde8e891042beb7bcf64ac97698e4c23d05f2202"
+}

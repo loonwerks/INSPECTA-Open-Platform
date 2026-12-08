@@ -1,0 +1,27 @@
+    Checking stable_deref_trait v1.2.1
+    Checking num-traits v0.2.19
+    Checking tock-registers v0.9.0
+    Checking hash32 v0.3.1
+    Checking hash32 v0.2.1
+    Checking serde_core v1.0.229
+    Checking nb v1.1.0
+    Checking embedded-hal v1.0.0
+    Checking bitflags v1.3.2
+    Checking managed v0.8.0
+    Checking sel4-immutable-cell v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+    Checking sel4-microkit-base v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+    Checking heapless v0.9.3
+    Checking zynqmp_pac v0.1.0 (https://github.com/dornerworks/zynqmp_hal.git#b56412de)
+    Checking eth_phy v0.1.0 (https://github.com/dornerworks/zynqmp_hal.git#b56412de)
+    Checking embedded-hal-nb v1.0.0
+    Checking heapless v0.7.17
+    Checking smoltcp v0.10.0
+    Checking chrono v0.4.45
+    Checking rtcc v0.4.0
+    Checking serde v1.0.229
+    Checking sel4-driver-interfaces v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+    Checking zynqmp_hal v0.1.0 (https://github.com/dornerworks/zynqmp_hal.git#b56412de)
+    Checking eth-driver-core v0.1.0 (/project/hamr/microkit/crates/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver/core)
+    Checking seL4_LowLevelEthernetDriver_LowLevelEthernetDriver v0.1.0 (/project/hamr/microkit/crates/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver)
+verification results:: 18 verified, 0 errors
+    Finished `release` profile [optimized] target(s) in 2.88s

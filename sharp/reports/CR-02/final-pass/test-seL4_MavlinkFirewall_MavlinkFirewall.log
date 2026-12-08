@@ -1,0 +1,42 @@
+   Compiling libm v0.2.16
+   Compiling const_env_impl v0.1.5
+   Compiling dlmalloc v0.2.14
+   Compiling byteorder v1.5.0
+   Compiling one-shot-mutex v0.2.1
+   Compiling data v0.1.0 (/home/robertvanvossen/dev/INSPECTA-Open-Platform/sharp/hamr/microkit/crates/data)
+   Compiling mavlink_parser_vest v0.1.0 (/home/robertvanvossen/dev/INSPECTA-Open-Platform/sharp/hamr/microkit/crates/mavlink_parser_vest)
+   Compiling GumboLib v0.1.0 (/home/robertvanvossen/dev/INSPECTA-Open-Platform/sharp/hamr/microkit/crates/GumboLib)
+   Compiling sel4-dlmalloc v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling const_env v0.1.5
+warning: unused imports: `MavlinkMsgMsgSpec` and `MavlinkMsgSpec`
+ --> /home/robertvanvossen/dev/INSPECTA-Open-Platform/sharp/hamr/microkit/crates/mavlink_parser_vest/src/wire.rs:2:40
+  |
+2 | use crate::{MavlinkMsg, MavlinkMsgMsg, MavlinkMsgMsgSpec, MavlinkMsgSpec, MessageIdsV1, MessageIdsV2};
+  |                                        ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mavlink_parser_vest` (lib) generated 1 warning (run `cargo fix --lib -p mavlink_parser_vest` to apply 1 suggestion)
+   Compiling r2u2_core v4.2.4
+   Compiling seL4_MavlinkFirewall_MavlinkFirewall v0.1.0 (/home/robertvanvossen/dev/INSPECTA-Open-Platform/sharp/hamr/microkit/crates/seL4_MavlinkFirewall_MavlinkFirewall)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.14s
+     Running unittests src/lib.rs (/tmp/sharp-cr02-final-tests-target/debug/deps/seL4_MavlinkFirewall_MavlinkFirewall-860fe7146cd1f03f)
+
+running 14 tests
+test component::seL4_MavlinkFirewall_MavlinkFirewall_app::upstream_vest_tests::flash_bootloader_commands_are_blocked_for_both_versions ... ok
+test component::seL4_MavlinkFirewall_MavlinkFirewall_app::upstream_vest_tests::other_commands_are_not_blacklisted ... ok
+test component::seL4_MavlinkFirewall_MavlinkFirewall_app::upstream_vest_tests::malformed_magic_and_truncated_payload_are_rejected ... ok
+test component::seL4_MavlinkFirewall_MavlinkFirewall_app::upstream_vest_tests::signed_v2_requires_the_signature_bytes ... ok
+test component::seL4_MavlinkFirewall_MavlinkFirewall_app::upstream_vest_tests::rejects_carrier_overflow_and_invalid_sender_fields ... ok
+test component::seL4_MavlinkFirewall_MavlinkFirewall_app::upstream_vest_tests::secure_command_classifies_the_decoded_operation_with_zero_extension ... ok
+test test::tests::tests::test_compute ... ok
+test test::tests::GUMBOX_tests::prop_testComputeCB_macro ... ok
+test test::tests::GUMBOX_tests::prop_testInitializeCB_macro ... ok
+test test::tests::tests::test_generated_recovery_deadline_on_d2_and_reset_on_reboot ... ok
+test test::tests::tests::test_initialization ... ok
+test test::tests::tests::test_normal_counts_all_lanes_and_publishes_post_count_status ... ok
+test test::tests::tests::test_recovery_retains_count_and_publishes_status_with_input ... ok
+test test::tests::tests::test_valid_file_transfer_is_preserved_only_in_normal ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+

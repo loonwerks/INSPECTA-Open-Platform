@@ -1,0 +1,188 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling verus_prettyplease v0.0.0-2026-08-09-0044
+   Compiling hashbrown v0.17.1
+   Compiling equivalent v1.0.3
+   Compiling vstd v0.0.0-2026-08-23-0033
+   Compiling convert_case v0.4.0
+   Compiling verus_builtin v0.0.0-2026-08-09-0044
+   Compiling indexmap v2.14.2
+   Compiling verus_syn v0.0.0-2026-08-02-0125
+   Compiling syn v2.0.119
+   Compiling synstructure v0.13.2
+   Compiling verus_state_machines_macros v0.0.0-2026-08-02-0125
+   Compiling verus_builtin_macros v0.0.0-2026-08-23-0033
+   Compiling firewall-core v0.1.0 (/home/robertvanvossen/dev/INSPECTA-Open-Platform/sharp/hamr/microkit/crates/firewall_core)
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+ --> src/net.rs:3:7
+  |
+3 | #[cfg(verus_keep_ghost)]
+  |       ^^^^^^^^^^^^^^^^
+  |
+  = help: expected names are: `docsrs`, `feature`, and `test` and 32 more
+  = help: consider using a Cargo feature instead
+  = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+           [lints.rust]
+           unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+  = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+  = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> src/net.rs:121:7
+    |
+121 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> src/net.rs:151:7
+    |
+151 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> src/net.rs:239:7
+    |
+239 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> src/net.rs:267:7
+    |
+267 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> src/net.rs:309:7
+    |
+309 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> src/net.rs:335:7
+    |
+335 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> src/net.rs:449:7
+    |
+449 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `verus_keep_ghost`
+   --> src/net.rs:493:7
+    |
+493 | #[cfg(verus_keep_ghost)]
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(verus_keep_ghost)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+  --> src/net.rs:32:19
+   |
+32 |             bytes.set(i, data[i]);
+   |                   ^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+  --> src/net.rs:60:19
+   |
+60 |             bytes.set(i, data[i]);
+   |                   ^^^
+
+warning: `firewall-core` (lib) generated 11 warnings
+warning: `firewall-core` (lib test) generated 11 warnings (11 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.05s
+     Running unittests src/lib.rs (/tmp/sharp-cr02-final-tests-target/debug/deps/firewall_core-ba70467e70375318)
+
+running 24 tests
+test eth_frame_tests::eth_type_ipv6 ... ok
+test eth_frame_tests::dest_mac_empty ... ok
+test eth_frame_tests::malformed_eth_header ... ok
+test eth_frame_tests::malformed_arp ... ok
+test eth_frame_tests::valid_arp_reply ... ok
+test eth_frame_tests::valid_arp_request ... ok
+test eth_frame_tests::valid_ipv4_protocols ... ok
+test eth_frame_tests::malformed_ipv4 ... ok
+test net::arp_tests::valid_ptype ... ok
+test net::arp_tests::parse ... ok
+test net::ethernet_repr_tests::parse ... ok
+test net::ethertype_from_bytes_test ... ok
+test net::from_arpop_to_u16_test ... ok
+test net::from_ethertype_to_u16_test ... ok
+test net::from_hardwaretype_to_u16_test ... ok
+test net::from_ipprotocol_to_u8_test ... ok
+test net::mac_address_from_bytes_test ... ok
+test udp_payload_bounds_tests::bounds_exclude_padding_and_preserve_the_original_frame ... ok
+test udp_payload_bounds_tests::declared_packet_cannot_extend_beyond_supplied_frame ... ok
+test udp_payload_bounds_tests::invalid_udp_lengths_are_rejected ... ok
+test udp_payload_bounds_tests::ipv4_length_must_fit_supported_carrier_and_include_its_header ... ok
+test udp_payload_bounds_tests::non_udp_packets_have_no_udp_bounds ... ok
+test udp_payload_bounds_tests::udp_header_is_eight_bytes_and_exposes_declared_length ... ok
+test udp_payload_bounds_tests::incomplete_udp_header_does_not_parse_padding_as_ports ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests firewall_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

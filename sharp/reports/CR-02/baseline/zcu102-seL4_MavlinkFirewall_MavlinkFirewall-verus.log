@@ -1,0 +1,19 @@
+make: Entering directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_MavlinkFirewall_MavlinkFirewall'
+RUSTC_BOOTSTRAP=1 cargo-verus verify -Z build-std=core,alloc,compiler_builtins -Z build-std-features=compiler-builtins-mem --target aarch64-unknown-none -- --rlimit 100 --smt-option smt.random_seed=7
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+   --> src/component/seL4_MavlinkFirewall_MavlinkFirewall_app.rs:336:19
+    |
+336 |             frame.set(i, value.headers[i]);
+    |                   ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+   --> src/component/seL4_MavlinkFirewall_MavlinkFirewall_app.rs:338:19
+    |
+338 |             frame.set(i, value.payload[i - SW_EthIpUdpHeaders_DIM_0]);
+    |                   ^^^
+
+warning: `seL4_MavlinkFirewall_MavlinkFirewall` (lib) generated 4 warnings (2 duplicates)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
+make: Leaving directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_MavlinkFirewall_MavlinkFirewall'

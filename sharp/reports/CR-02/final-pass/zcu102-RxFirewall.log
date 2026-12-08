@@ -1,0 +1,42 @@
+    Checking sel4-bitfield-ops v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+    Checking sel4-logging v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4-config-data v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+    Checking firewall-core v0.1.0 (/project/hamr/microkit/crates/firewall_core)
+   Compiling sel4-config v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4-config-macros v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4-sys v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+  --> /project/hamr/microkit/crates/firewall_core/src/net.rs:32:19
+   |
+32 |             bytes.set(i, data[i]);
+   |                   ^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+  --> /project/hamr/microkit/crates/firewall_core/src/net.rs:60:19
+   |
+60 |             bytes.set(i, data[i]);
+   |                   ^^^
+
+verification results:: 41 verified, 0 errors
+warning: `firewall-core` (lib) generated 4 warnings (2 duplicates)
+    Checking sel4 v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+    Checking seL4_RxFirewall_RxFirewall v0.1.0 (/project/hamr/microkit/crates/seL4_RxFirewall_RxFirewall)
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+   --> src/component/seL4_RxFirewall_RxFirewall_app.rs:269:21
+    |
+269 |             headers.set(i, value[i]);
+    |                     ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+   --> src/component/seL4_RxFirewall_RxFirewall_app.rs:290:21
+    |
+290 |             payload.set(i, value[i+SW_EthIpUdpHeaders_DIM_0]);
+    |                     ^^^
+
+verification results:: 42 verified, 0 errors
+warning: `seL4_RxFirewall_RxFirewall` (lib) generated 4 warnings (2 duplicates)
+    Finished `release` profile [optimized] target(s) in 8.30s

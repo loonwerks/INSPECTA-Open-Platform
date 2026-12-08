@@ -1,0 +1,3 @@
+    Checking seL4_LowLevelEthernetDriver_LowLevelEthernetDriver v0.1.0 (/project/hamr/microkit/crates/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver)
+verification results:: 18 verified, 0 errors
+    Finished `release` profile [optimized] target(s) in 0.70s

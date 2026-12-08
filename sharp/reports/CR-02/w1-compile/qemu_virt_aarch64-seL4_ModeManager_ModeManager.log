@@ -1,0 +1,10 @@
+make: Entering directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_ModeManager_ModeManager'
+RUSTC_BOOTSTRAP=1 SEL4_INCLUDE_DIRS=/home/microkit/provers/microkit-sdk-2.3.0/board/qemu_virt_aarch64/debug/include cargo build --features sel4 -Z build-std=core,alloc,compiler_builtins -Z build-std-features=compiler-builtins-mem --target aarch64-unknown-none --release
+   Compiling sel4-config-data v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4-config v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4-config-macros v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4-sys v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4 v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling seL4_ModeManager_ModeManager v0.1.0 (/home/microkit/open-platform/hamr/microkit/crates/seL4_ModeManager_ModeManager)
+    Finished `release` profile [optimized] target(s) in 1.50s
+make: Leaving directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_ModeManager_ModeManager'

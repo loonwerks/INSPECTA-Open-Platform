@@ -1,0 +1,33 @@
+make: Entering directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_MavlinkFirewall_MavlinkFirewall'
+RUSTC_BOOTSTRAP=1 cargo test 
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+   --> src/component/seL4_MavlinkFirewall_MavlinkFirewall_app.rs:336:19
+    |
+336 |             frame.set(i, value.headers[i]);
+    |                   ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `vstd::array::ArrayAdditionalExecFns::set`: use `array[i] = value` instead
+   --> src/component/seL4_MavlinkFirewall_MavlinkFirewall_app.rs:338:19
+    |
+338 |             frame.set(i, value.payload[i - SW_EthIpUdpHeaders_DIM_0]);
+    |                   ^^^
+
+warning: `seL4_MavlinkFirewall_MavlinkFirewall` (lib test) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/deps/seL4_MavlinkFirewall_MavlinkFirewall-4730166071680b2d)
+
+running 8 tests
+test component::seL4_MavlinkFirewall_MavlinkFirewall_app::upstream_vest_tests::flash_bootloader_commands_are_blocked_for_both_versions ... ok
+test component::seL4_MavlinkFirewall_MavlinkFirewall_app::upstream_vest_tests::signed_v2_requires_the_signature_bytes ... ok
+test component::seL4_MavlinkFirewall_MavlinkFirewall_app::upstream_vest_tests::malformed_magic_and_truncated_payload_are_rejected ... ok
+test component::seL4_MavlinkFirewall_MavlinkFirewall_app::upstream_vest_tests::other_commands_and_unknown_messages_remain_allowed ... ok
+test test::tests::GUMBOX_tests::prop_testInitializeCB_macro ... ok
+test test::tests::tests::test_compute ... ok
+test test::tests::tests::test_initialization ... ok
+test test::tests::GUMBOX_tests::prop_testComputeCB_macro ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+make: Leaving directory '/home/microkit/open-platform/hamr/microkit/crates/seL4_MavlinkFirewall_MavlinkFirewall'

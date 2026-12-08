@@ -1,0 +1,11 @@
+{
+  "hamr/microkit/crates/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver/src/test/tests.rs": true,
+  "hamr/microkit/crates/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver/src/component/seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_app.rs": true,
+  "hamr/microkit/crates/seL4_TxFirewall_TxFirewall/src/test/tests.rs": true,
+  "hamr/microkit/crates/seL4_TxFirewall_TxFirewall/src/component/seL4_TxFirewall_TxFirewall_app.rs": true,
+  "hamr/microkit/crates/seL4_MavlinkFirewall_MavlinkFirewall/src/test/tests.rs": true,
+  "hamr/microkit/crates/seL4_MavlinkFirewall_MavlinkFirewall/src/component/seL4_MavlinkFirewall_MavlinkFirewall_app.rs": true,
+  "hamr/microkit/crates/seL4_RxFirewall_RxFirewall/src/test/tests.rs": true,
+  "hamr/microkit/crates/seL4_RxFirewall_RxFirewall/src/component/seL4_RxFirewall_RxFirewall_app.rs": true,
+  "meta.py custom tail": true
+}

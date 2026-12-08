@@ -1,0 +1,33 @@
+   Compiling regex-syntax v0.8.12
+   Compiling smallvec v1.16.6
+   Compiling pin-project-lite v0.2.18
+   Compiling syn v3.0.10
+   Compiling jiff-core v0.1.8
+   Compiling bit-vec v0.10.2
+   Compiling rand v0.10.4
+   Compiling futures-util v0.3.34
+   Compiling parking_lot_core v0.9.12
+   Compiling bit-set v0.11.1
+   Compiling parking_lot v0.12.5
+   Compiling jiff v0.2.46
+   Compiling regex-automata v0.4.19
+   Compiling proptest v1.12.0
+   Compiling futures-executor v0.3.34
+   Compiling serial_test_derive v4.0.1
+   Compiling serial_test v4.0.1
+   Compiling regex v1.13.2
+   Compiling env_filter v2.0.0
+   Compiling env_logger v0.11.11
+   Compiling seL4_ModeManager_ModeManager v0.1.0 (/home/robertvanvossen/dev/INSPECTA-Open-Platform/sharp/hamr/microkit/crates/seL4_ModeManager_ModeManager)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.17s
+     Running unittests src/lib.rs (/tmp/sharp-cr02-final-tests-target/debug/deps/seL4_ModeManager_ModeManager-c8c0e981fab3042a)
+
+running 5 tests
+test test::tests::tests::test_oracles_reject_incorrect_state_or_publication ... ok
+test test::tests::GUMBOX_tests::prop_testComputeCB_macro ... ok
+test test::tests::GUMBOX_tests::prop_testComputeCBwGSV_macro ... ok
+test test::tests::tests::test_mode_publication_transition_retention_and_reboot ... ok
+test test::tests::GUMBOX_tests::prop_testInitializeCB_macro ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

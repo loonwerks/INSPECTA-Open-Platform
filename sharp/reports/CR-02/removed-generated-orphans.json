@@ -1,0 +1,17 @@
+[
+  {
+    "path": "hamr/microkit/types/include/sb_queue_SW_UdpFrame_Impl_1.h",
+    "sha256": "f6318732d85b70a5ba8ac66c327c95f637c2bf3dfdbdabad6a45b5da76514fe7",
+    "reason": "No live queue/type module reference after bounded carrier regeneration"
+  },
+  {
+    "path": "hamr/microkit/types/src/sb_queue_SW_UdpFrame_Impl_1.c",
+    "sha256": "0ded3b580af533b9fb825654251b9f678dad9ea660987f7175e6367bfc96a072",
+    "reason": "No live queue/type module reference after bounded carrier regeneration"
+  },
+  {
+    "path": "hamr/microkit/crates/data/src/SW/UdpFrame_Impl.rs",
+    "sha256": "4e078452153e60e4c13037c687cbc990786f05d961264526a29bd29572ffa986",
+    "reason": "No live queue/type module reference after bounded carrier regeneration"
+  }
+]

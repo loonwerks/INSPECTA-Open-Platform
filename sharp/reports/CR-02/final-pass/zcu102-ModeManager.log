@@ -1,0 +1,8 @@
+   Compiling sel4-config-data v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4-config v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4-config-macros v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+   Compiling sel4-sys v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+    Checking sel4 v0.1.0 (https://github.com/seL4/rust-sel4?tag=v5.0.0#d441a880)
+    Checking seL4_ModeManager_ModeManager v0.1.0 (/project/hamr/microkit/crates/seL4_ModeManager_ModeManager)
+verification results:: 9 verified, 0 errors
+    Finished `release` profile [optimized] target(s) in 2.25s

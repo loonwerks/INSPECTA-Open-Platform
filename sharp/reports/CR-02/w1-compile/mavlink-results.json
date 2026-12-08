@@ -1,0 +1,12 @@
+[
+  {
+    "board": "zcu102",
+    "exit_code": 0,
+    "log": "zcu102-mavlink.log"
+  },
+  {
+    "board": "qemu_virt_aarch64",
+    "exit_code": 0,
+    "log": "qemu_virt_aarch64-mavlink.log"
+  }
+]
