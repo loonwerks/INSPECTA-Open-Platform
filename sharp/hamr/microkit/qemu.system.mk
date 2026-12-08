@@ -22,7 +22,9 @@ ARDUPILOT_START_SCRIPT := $(ARDUPILOT_QEMU_BOARD_DIR)/ardupilot/startArdu.sh
 ARDUPILOT_DATA_IMAGE_SCRIPT := $(ARDUPILOT_QEMU_BOARD_DIR)/create-ardupilot-data-image.sh
 ARDUPILOT_DATA_IMAGE := $(TOP_BUILD_DIR)/ardupilot-data.img
 ARDUPILOT_DATA_IMAGE_SIZE ?= 4G
-QGC_HOST_IP := $(shell getent hosts host.docker.internal 2>/dev/null | awk 'NR == 1 { print $$1 }')
+QGC_HOST ?= $(or $(QGC_HOST_IP),host.docker.internal)
+QEMU_GCS_IP := 10.0.2.2
+QEMU_GCS_RELAY := $(TOP_DIR)/util/qemu-mavlink-relay.py
 QGC_HOST_CONFIG := $(TOP_BUILD_DIR)/qgc-host-ip
 
 $(QEMU_NETWORK_IMAGES): libsddf_util_debug.a ${CHECK_FLAGS_BOARD_MD5}
@@ -47,10 +49,8 @@ $(QEMU_NETWORK_CONFIG_STAMP): $(SYSTEM_FILE) $(QEMU_NETWORK_IMAGES) \
 
 $(IMAGE_FILE) $(REPORT_FILE): $(QEMU_NETWORK_CONFIG_STAMP)
 
-# ArduPilot sends telemetry through QEMU's user network to the Docker host on
-# UDP port 14550, where QGroundControl runs on the same machine.
-# QGroundControl replies over that established UDP path, and the model routes
-# its source-14550, destination-14562 frames through the receive firewalls.
+# QEMU exposes the container loopback at 10.0.2.2. The relay returns
+# ground-station replies over the guest's original UDP flow.
 override QEMU_ARCH_ARGS += $(QEMU_NET_ARGS) \
 	-netdev user,id=netdev0 \
 	-drive if=none,file=$(ARDUPILOT_DATA_IMAGE),format=raw,id=ardupilot_data \
@@ -64,9 +64,7 @@ $(DOCKARDU_TAR):
 qgc-host-config-force:
 
 $(QGC_HOST_CONFIG): qgc-host-config-force
-	@test -n "$(QGC_HOST_IP)" || \
-		(echo "Could not resolve host.docker.internal"; exit 1)
-	@printf '%s\n' "$(QGC_HOST_IP)" > $@.tmp
+	@printf '%s\n' "$(QEMU_GCS_IP)" > $@.tmp
 	@cmp -s $@.tmp $@ || mv $@.tmp $@
 	@rm -f $@.tmp
 
@@ -75,9 +73,10 @@ $(ARDUPILOT_DATA_IMAGE): $(DOCKARDU_TAR) $(ARDUPILOT_COMPOSE_TEMPLATE) \
 		$(ARDUPILOT_DATA_IMAGE_SCRIPT)
 	$(ARDUPILOT_DATA_IMAGE_SCRIPT) \
 		$@ $(ARDUPILOT_DATA_IMAGE_SIZE) $(DOCKARDU_TAR) \
-		$(ARDUPILOT_COMPOSE_TEMPLATE) $(QGC_HOST_IP) \
+		$(ARDUPILOT_COMPOSE_TEMPLATE) $(QEMU_GCS_IP) \
 		$(ARDUPILOT_START_SCRIPT)
 
+qemu: override QEMU := $(PYTHON) $(QEMU_GCS_RELAY) "$(QGC_HOST)" qemu-system-aarch64
 qemu: $(ARDUPILOT_DATA_IMAGE)
 
 clean::

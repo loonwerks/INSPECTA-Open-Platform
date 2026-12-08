@@ -13,6 +13,12 @@ From this directory run:
    docker compose -f docker_compose.yml run -P microkit_provers
    ```
 
+If this gives you a permission error, then you might need to run the docker container like this instead:
+
+```sh
+   docker compose -f docker_compose.yml run -u "1001:$(id -g)" -P microkit_provers
+   ```
+
 Then you can either (a) run the QEMU simulation, (b) run on the ZCU102 board, or (c) run tests and Verus verification:
 
 ### Build verified loader images
@@ -43,18 +49,17 @@ records the toolchain, R2U2 generation command, image hashes, and runtime eviden
       - Vehicle: Multi-Rotor / ArduCopter
       - Vehicle system ID: `1` (normally discovered automatically)
 
-   The guest sends telemetry to the Docker host automatically. Allow incoming
-   UDP traffic if the host operating system asks.
+   The container relays MAVLink UDP between QEMU and the ground station.
+   Use the ground station's UDP listener on port `14550` and let it reply to
+   the endpoint it learns from telemetry. Allow incoming UDP traffic if the
+   host firewall prompts you. The default destination, `host.docker.internal`,
+   uses Docker's `host-gateway` mapping on Linux and Docker Desktop. If the
+   ground station runs on a different machine, set `QGC_HOST` to its hostname
+   or IPv4 address when running `make`.
 
-   The outer build container uses bridge `172.29.240.0/24`, with
-   `host.docker.internal` set to its host gateway `172.29.240.1`. This avoids
-   the guest's own Docker networks (`172.17.0.0/16` and `172.18.0.0/16`) and
-   keeps QGroundControl's reply source consistent with the telemetry destination.
-   If this subnet conflicts with your network, change both the bridge IPAM
-   settings and `extra_hosts` in `docker_compose.yml` together. Normally no
-   `QGC_HOST_IP` override is needed.
-   After changing Compose networking, exit the old container and start a new
-   one with the command above.
+   This path supports bidirectional MAVLink UDP. The guest address is on
+   QEMU's private network and cannot be pinged directly from the host
+   through this setup.
 
 3. Stop QEMU with `Ctrl-A`, then `X`. Exit the container with `exit`.
 
