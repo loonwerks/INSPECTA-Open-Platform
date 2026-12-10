@@ -396,6 +396,23 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
             net_copier,
             mac_addr="00:0a:35:03:78:a1")
 
+        # For QEMU, increase the ArduPilot slot length by 100x and the other components by 10x due to QEMU limitations
+        ts_seL4_ArduPilot_ArduPilot_MON = (channel_seL4_ArduPilot_ArduPilot_MON, 60000000, True)
+        ts_seL4_TxFirewall_TxFirewall_MON = (channel_seL4_TxFirewall_TxFirewall_MON, 3000000, True)
+        ts_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON = (channel_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON, 3000000, True)
+        ts_seL4_RxFirewall_RxFirewall_MON = (channel_seL4_RxFirewall_RxFirewall_MON, 3000000, True)
+        ts_seL4_MavlinkFirewall_MavlinkFirewall_MON = (channel_seL4_MavlinkFirewall_MavlinkFirewall_MON, 3000000, True)
+        ts_seL4_ModeManager_ModeManager_MON = (channel_seL4_ModeManager_ModeManager_MON, 1000000, True)
+
+        user_schedule = schedule(
+          ts_seL4_ArduPilot_ArduPilot_MON,
+          ts_seL4_TxFirewall_TxFirewall_MON,
+          ts_seL4_LowLevelEthernetDriver_LowLevelEthernetDriver_MON,
+          ts_seL4_RxFirewall_RxFirewall_MON,
+          ts_seL4_MavlinkFirewall_MavlinkFirewall_MON,
+          ts_seL4_ModeManager_ModeManager_MON
+        )
+
     sdf.add_pd(timer_driver)
     sdf.add_pd(scheduler)
     timer_system.add_client(scheduler)
